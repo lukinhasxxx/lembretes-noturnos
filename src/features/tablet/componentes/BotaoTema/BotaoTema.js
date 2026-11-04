@@ -7,7 +7,8 @@ import { TEMAS } from '../../hooks/useTemaSistema'
 import LuaEclipse from './LuaEclipse'
 import ChoqueLua from './ChoqueLua'
 import TransicaoTema from './TransicaoTema'
-import IconePixel, { DURACAO_ANEL_MS } from './IconePixel'
+import IconePixel from './IconePixel'
+import TransicaoPixel, { ENTRANDO_NO_PIXEL, SAINDO_DO_PIXEL } from './TransicaoPixel'
 
 // clique na lua: quanto a penumbra segura antes do raio, e quanto o raio + o sumiço da penumbra duram
 const ATRASO_ANTES_DO_RAIO_MS = 400
@@ -16,8 +17,10 @@ const DURACAO_RAIO_MS = 750
 // Botões dos temas, só com o ícone de cada um: o logo do CyberOS (tema padrão), a lua em eclipse do NightOS e a
 // janela com o sol do PixelOS. O do tema ativo fica aceso. Hover na lua anima (~2 s, com o choquezinho em volta e
 // a penumbra na tela) e volta sozinho ao tirar o mouse; clique liga o tema noturno. Hover na janela: o sol sobe e
-// ela despixela; clique: o anel enche e o tema vira o PixelOS (o efeito na tela ainda está por definir; o 1º boot
-// depois de entrar ou sair do PixelOS é que mostra a passagem pixelada, ver PassagemPixel.js).
+// ela despixela; clique: o anel enche, a tela pixela, o tema vira o PixelOS e ela despixela (TransicaoPixel.js).
+// Saindo do PixelOS, o tema novo entra com a animação dele e a tela só despixela, rápido. O 1º boot depois de
+// entrar ou sair do PixelOS ainda
+// mostra a passagem pixelada (ver PassagemPixel.js).
 const BotaoTema = () => {
     const { tema, setTema, telaDoModal } = useSistemaTablet()
     const [mouseNaLua, setMouseNaLua] = useState(false)
@@ -29,12 +32,12 @@ const BotaoTema = () => {
     const [faseTransicao, setFaseTransicao] = useState(null)
     // ponto da lua dentro da tela do tablet, de onde o raio sai (array novo a cada clique = raio novo)
     const [origemRaio, setOrigemRaio] = useState(null)
-    // clique na janela do PixelOS: o anel enchendo antes do tema trocar
-    const [enchendoAnel, setEnchendoAnel] = useState(false)
+    // entrando ou saindo do PixelOS: { para: o tema novo, pixelandoMs, despixelandoMs } (null = sem troca)
+    const [trocaPixel, setTrocaPixel] = useState(null)
     const timersTransicao = useRef([])
     const aplicandoTema = faseTransicao === 'carregando' || faseTransicao === 'raio'
-    const ocupado = aplicandoTema || enchendoAnel
-    const indoPara = aplicandoTema ? TEMAS.noturno : enchendoAnel ? TEMAS.pixel : null
+    const ocupado = aplicandoTema || trocaPixel !== null
+    const indoPara = aplicandoTema ? TEMAS.noturno : trocaPixel?.para ?? null
     // o botão aceso: o do tema que está entrando, ou o do tema atual
     const acesoNo = indoPara ?? tema
 
@@ -54,6 +57,7 @@ const BotaoTema = () => {
     // clique na lua: segura a penumbra ~0.4 s, aí o raio e o tema de verdade, e a penumbra some
     const aplicarNoturno = (botao) => {
         if (tema === TEMAS.noturno || ocupado) return
+        const vindoDoPixel = tema === TEMAS.pixel
         const origem = centroNaTela(botao)
         setFaseTransicao('carregando')
         timersTransicao.current = [
@@ -61,6 +65,7 @@ const BotaoTema = () => {
                 setOrigemRaio(origem)
                 setFaseTransicao('raio')
                 setTema(TEMAS.noturno)
+                if (vindoDoPixel) despixelarSaindo(TEMAS.noturno)
             }, ATRASO_ANTES_DO_RAIO_MS),
             setTimeout(() => setFaseTransicao(null), ATRASO_ANTES_DO_RAIO_MS + DURACAO_RAIO_MS),
         ]
@@ -69,19 +74,25 @@ const BotaoTema = () => {
     // logo do CyberOS: por enquanto sem efeito, só o mesmo respiro de ~0.4 s antes de voltar
     const voltarAoCyber = () => {
         if (ocupado || tema === TEMAS.padrao) return
-        timersTransicao.current = [setTimeout(() => setTema(TEMAS.padrao), ATRASO_ANTES_DO_RAIO_MS)]
+        const vindoDoPixel = tema === TEMAS.pixel
+        timersTransicao.current = [setTimeout(() => {
+            setTema(TEMAS.padrao)
+            if (vindoDoPixel) despixelarSaindo(TEMAS.padrao)
+        }, ATRASO_ANTES_DO_RAIO_MS)]
     }
 
-    // janela do PixelOS: o anel enche e aí o tema troca (por enquanto sem efeito na tela)
+    // saindo do PixelOS: o tema novo entra com a animação dele (raio da lua, holograma do CyberOS) e a tela, que
+    // começa em blocos, só despixela rápido (ver TransicaoPixel.js)
+    function despixelarSaindo(paraOTema) {
+        setTrocaPixel({ para: paraOTema, ...SAINDO_DO_PIXEL })
+    }
+
+    // janela do PixelOS: o anel enche junto com a tela pixelando; o tema troca no auge e ela despixela
     const aplicarPixel = () => {
         if (ocupado || tema === TEMAS.pixel) return
-        setEnchendoAnel(true)
-        timersTransicao.current = [
-            setTimeout(() => {
-                setTema(TEMAS.pixel)
-                setEnchendoAnel(false)
-            }, DURACAO_ANEL_MS),
-        ]
+        // a penumbra do hover na lua sai: quem cobre a tela agora são os blocos
+        setFaseTransicao(null)
+        setTrocaPixel({ para: TEMAS.pixel, ...ENTRANDO_NO_PIXEL })
     }
 
     const entrarNaLua = () => {
@@ -135,6 +146,14 @@ const BotaoTema = () => {
             </button>
 
             <TransicaoTema tela={telaDoModal} fase={faseTransicao} origemRaio={origemRaio} />
+            <TransicaoPixel
+                tela={telaDoModal}
+                ativa={trocaPixel !== null}
+                pixelandoMs={trocaPixel?.pixelandoMs}
+                despixelandoMs={trocaPixel?.despixelandoMs}
+                aoTrocar={() => setTema(trocaPixel.para)}
+                aoTerminar={() => setTrocaPixel(null)}
+            />
         </div>
     )
 }

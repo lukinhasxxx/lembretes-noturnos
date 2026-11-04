@@ -735,3 +735,10 @@
         scrollbar-color: #f6e7a1 transparent;
     }
 }
+
+/* o título ("Lembretes Noturnos") na fonte pixel, como os títulos do tablet: menor, porque ela é larga */
+.painel[data-tema='pixel'] > p {
+    font-family: 'Press Start 2P', monospace;
+    font-size: max(10px, 1.05cqw);
+    line-height: 1.6;
+}
