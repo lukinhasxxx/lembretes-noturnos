@@ -16,6 +16,12 @@
     cursor: pointer;
 }
 
+/* PixelOS: os três ícones (logo, lua e janelinha) pixelados em blocos de 3 px, brilho incluso (filtro no
+   BotaoTema.js) */
+.tablet-tela[data-tema='pixel'] .botao-tema {
+    filter: url(#filtro-icones-tema);
+}
+
 /* Config aberto pelo "Experimentar" da notificação: a lua pulsa um halo lilás algumas vezes */
 .espaco-botao-tema.destacada .lua-eclipse {
     animation: lua-destacada 0.8s ease-in-out 3;

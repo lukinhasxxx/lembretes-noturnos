@@ -9,8 +9,9 @@ const MAIOR_BLOCO_EXATO = 6
 // O filtro SVG que pixela: pega 1 ponto de cada bloco (feFlood + feTile), apaga o resto e espalha cada ponto pelo
 // bloco todo. Quem usa aponta para ele com `filter: url(#id)`. bloco > 1.
 // niveis (opcional): quantos tons por canal de cor sobram (feComponentTransfer discreto) — os degradês viram faixas,
-// como num console antigo
-export const FiltroPixelar = ({ id, bloco, niveis }) => {
+// como num console antigo. sobra (opcional, em %): aumenta a área do filtro em volta do elemento, para não cortar
+// um brilho (drop-shadow) que passa da caixa dele
+export const FiltroPixelar = ({ id, bloco, niveis, sobra = 0 }) => {
     const exato = bloco <= MAIOR_BLOCO_EXATO
     // no exato o ponto é o canto de cima/esquerda do bloco e as cópias vão para a direita e para baixo; no outro é o
     // meio do bloco, que a dilatação espalha para todos os lados
@@ -22,9 +23,17 @@ export const FiltroPixelar = ({ id, bloco, niveis }) => {
         <svg className='pixelar-tela-filtro' aria-hidden='true'>
             {/* sRGB: o padrão (linearRGB) faz as cores escuras valerem quase zero, e com poucos tons o fundo
                 azul-escuro dos boots virava preto */}
-            <filter id={id} x='0' y='0' width='100%' height='100%' colorInterpolationFilters='sRGB'>
+            <filter
+                id={id}
+                x={`-${sobra}%`}
+                y={`-${sobra}%`}
+                width={`${100 + 2 * sobra}%`}
+                height={`${100 + 2 * sobra}%`}
+                colorInterpolationFilters='sRGB'
+            >
                 <feFlood x={ponto} y={ponto} width='1' height='1' />
-                <feComposite width={bloco} height={bloco} />
+                {/* a célula que o feTile repete começa no canto do elemento (e não no da área com sobra), onde está o ponto */}
+                <feComposite x='0' y='0' width={bloco} height={bloco} />
                 <feTile result='pontos' />
                 {/* no exato, o ponto leva a média do bloco (soma do bloco à direita/abaixo dele ÷ tamanho²) em vez
                     da cor de 1 pixel: senão um padrão fino (as listrinhas de tubo do boot, a cada 2 px) cai sempre

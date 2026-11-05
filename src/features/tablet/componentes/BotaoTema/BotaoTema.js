@@ -9,6 +9,7 @@ import ChoqueLua from './ChoqueLua'
 import TransicaoTema from './TransicaoTema'
 import IconePixel from './IconePixel'
 import TransicaoPixel, { ENTRANDO_NO_PIXEL, SAINDO_DO_PIXEL } from './TransicaoPixel'
+import { FiltroPixelar } from '../../sistema/TelaBoot/PixelarTela'
 
 // clique na lua: quanto a penumbra segura antes do raio, e quanto o raio + o sumiço da penumbra duram
 const ATRASO_ANTES_DO_RAIO_MS = 400
@@ -144,6 +145,9 @@ const BotaoTema = () => {
             >
                 <IconePixel aceso={mouseNaJanela || acesoNo === TEMAS.pixel} anelCheio={acesoNo === TEMAS.pixel} />
             </button>
+
+            {/* PixelOS: os três ícones dos temas pixelados, com o brilho junto (BotaoTema.css) */}
+            {tema === TEMAS.pixel && <FiltroPixelar id='filtro-icones-tema' bloco={3} sobra={30} />}
 
             <TransicaoTema tela={telaDoModal} fase={faseTransicao} origemRaio={origemRaio} />
             <TransicaoPixel
