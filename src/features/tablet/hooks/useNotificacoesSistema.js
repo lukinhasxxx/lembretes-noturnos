@@ -4,9 +4,15 @@ import { ESTADOS_SISTEMA } from '../tablet.config'
 import { TEMAS } from './useTemaSistema'
 
 // "instalação" dos temas na primeira vez que a pessoa chega na área de trabalho:
-// espera um pouco, avisa que está instalando e, depois de ~10 s, que o tema noturno está pronto
+// espera um pouco e instala um tema de cada vez (a notificação vai mostrando qual), ~5 s cada; no fim, avisa que
+// os dois estão prontos
 const ESPERA_ANTES_DE_INSTALAR_MS = 3000
-const DURACAO_INSTALACAO_MS = 10000
+const DURACAO_INSTALACAO_POR_TEMA_MS = 5000
+// cada tema instalado, na ordem: a notificação de "instalando" de cada um (chaves do i18n)
+const PASSOS_DA_INSTALACAO = [
+    { titulo: 'notificacoes.instalandoTema1', texto: 'notificacoes.instalandoNoturno' },
+    { titulo: 'notificacoes.instalandoTema2', texto: 'notificacoes.instalandoPixel' },
+]
 // quanto tempo o balão (a notificação que sobe sozinha na bandeja) fica na tela
 export const DURACAO_BALAO_MS = 7000
 
@@ -56,26 +62,26 @@ export const useNotificacoesSistema = (estadoSistema, tema) => {
     useEffect(() => {
         if (temasDisponiveis || estadoSistema !== ESTADOS_SISTEMA.areaDeTrabalho) return
 
-        const comecar = setTimeout(() => notificar({
+        // um "instalando" por tema, na mesma notificação (troca o texto no lugar)
+        const passos = PASSOS_DA_INSTALACAO.map((passo, indice) => setTimeout(() => notificar({
             id: ID_NOTIFICACAO_TEMAS,
-            titulo: 'notificacoes.instalandoTemas',
-            texto: 'notificacoes.instalandoTemasTexto',
+            ...passo,
             progresso: true,
-        }), ESPERA_ANTES_DE_INSTALAR_MS)
+        }), ESPERA_ANTES_DE_INSTALAR_MS + indice * DURACAO_INSTALACAO_POR_TEMA_MS))
 
         const terminar = setTimeout(() => {
             setTemasInstalados(true)
             notificar({
                 id: ID_NOTIFICACAO_TEMAS,
-                titulo: 'notificacoes.temaInstalado',
-                texto: 'notificacoes.temaInstaladoTexto',
+                titulo: 'notificacoes.temasInstalados',
+                texto: 'notificacoes.temasInstaladosTexto',
                 acao: 'experimentarTema',
                 rotuloAcao: 'notificacoes.experimentar',
             })
-        }, ESPERA_ANTES_DE_INSTALAR_MS + DURACAO_INSTALACAO_MS)
+        }, ESPERA_ANTES_DE_INSTALAR_MS + PASSOS_DA_INSTALACAO.length * DURACAO_INSTALACAO_POR_TEMA_MS)
 
         return () => {
-            clearTimeout(comecar)
+            passos.forEach(clearTimeout)
             clearTimeout(terminar)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
