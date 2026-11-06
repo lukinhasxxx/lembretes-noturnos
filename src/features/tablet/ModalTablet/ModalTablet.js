@@ -14,6 +14,7 @@ import TelaBoasVindas from '../sistema/TelaBoasVindas/TelaBoasVindas'
 import TelaBloqueio from '../sistema/TelaBloqueio/TelaBloqueio'
 import TelaFormatando from '../sistema/TelaFormatando/TelaFormatando'
 import CarregandoApp from '../sistema/CarregandoApp/CarregandoApp'
+import CenaMata from '../sistema/CenaMata/CenaMata'
 import { ESTADOS_SISTEMA } from '../tablet.config'
 import { APPS, appDaTela } from '../apps.config'
 import { useSistemaTablet } from '../contexts/SistemaTablet'
@@ -30,6 +31,10 @@ const Jogo2048 = lazy(comEsperaMinima(() => import('../componentes/Jogo2048/Jogo
 const JogoSudoku = lazy(comEsperaMinima(() => import('../componentes/JogoSudoku/JogoSudoku')))
 const JogoXadrez = lazy(comEsperaMinima(() => import('../componentes/JogoXadrez/JogoXadrez')))
 const JogoDoom = lazy(comEsperaMinima(() => import('../componentes/JogoDoom/JogoDoom')))
+
+// PixelOS: a hora da mata atrás de cada janela do app de lembretes (0 = manhã, 1 = noite; ver CenaMata.js)
+const HORA_DA_MATA_NO_ABOUT = 0
+const HORA_DA_MATA_NOS_LEMBRETES = 1
 
 // Modal do tablet: desenha o sistema (área de trabalho, apps, barra, telas do sistema).
 // O estado do sistema (ligado/bloqueado..., tela na frente, apps abertos, wallpaper) vem do SistemaTabletProvider,
@@ -256,6 +261,9 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                     </div>
                 </WindowBar>
 
+                    {/* PixelOS: a mata atrás, de noite (lembretes noturnos); o About fica de manhã */}
+                    {tema === TEMAS.pixel && <CenaMata className='cena-janela' hora={HORA_DA_MATA_NOS_LEMBRETES} />}
+
                     <form onSubmit={aoSalvar}>
      
                     <h2>Deixe seu lembrete para ser incluído no painel.</h2>
@@ -323,6 +331,8 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                 <p>Lembretes</p> 
         </div>
     </WindowBar>
+
+            {tema === TEMAS.pixel && <CenaMata className='cena-janela' hora={HORA_DA_MATA_NO_ABOUT} />}
 
             <div className='tela-about'>
                         <h2>Sobre o projeto</h2>

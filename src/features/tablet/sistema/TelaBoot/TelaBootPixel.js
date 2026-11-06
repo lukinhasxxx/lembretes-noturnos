@@ -284,12 +284,16 @@ const NOME_APARECE = [0.74, 0.82]
 const JANELA_DESCE = [0.8, 0.92]
 const JANELA_QUICA = [0.92, 0.96]
 const RAIO_DO_O = 7
+// teste (extra do boot): enquanto a janela desce e vira o "O", a paisagem de dentro dela se espalha e vira o fundo
+// da tela toda, nascendo do "O" para fora em pontilhado. false = fundo escuro como antes
+const FUNDO_SE_FORMANDO = true
 
 // cena(telinha, progresso, quadro) desenha a paisagem de dentro da janela
 const desenharJanela = (cena) => {
     const telasDaJanela = new WeakMap()
+    const telasDoFundo = new WeakMap()
     return (tela, progresso, quadro) => {
-        const { largura: L, pixel, imagem } = tela
+        const { largura: L, altura: A, pixel, imagem } = tela
         tela.fundo(FUNDO_ESCURO)
         const inicial = { x: Math.floor(L / 2), y: TOPO_JANELA + 22 }
 
@@ -299,6 +303,21 @@ const desenharJanela = (cena) => {
 
         // a janela: parada no meio até o fim do carregamento, depois desce encolhendo até o lugar do "O" e quica
         const descida = suave(limitar((progresso - JANELA_DESCE[0]) / (JANELA_DESCE[1] - JANELA_DESCE[0])))
+
+        // o fundo se formando: a paisagem de dia na tela toda, aparecendo primeiro perto do "O" (a distância até ele
+        // decide a vez de cada pixel, com o pontilhado misturando a borda)
+        if (FUNDO_SE_FORMANDO && descida > 0) {
+            if (!telasDoFundo.has(tela)) telasDoFundo.set(tela, criarTela(L, A))
+            const fundo = telasDoFundo.get(tela)
+            cena(fundo, 1, quadro)
+            const maiorDistancia = Math.hypot(Math.max(final.x, L - final.x), Math.max(final.y, A - final.y))
+            for (let y = 0; y < A; y += 1) {
+                for (let x = 0; x < L; x += 1) {
+                    const vez = (Math.hypot(x - final.x, y - final.y) / maiorDistancia) * 0.75 + limiarDe(x, y) * 0.25
+                    if (descida * 1.05 > vez) pixel(x, y, fundo.ler(x, y))
+                }
+            }
+        }
         const quique = Math.sin(limitar((progresso - JANELA_QUICA[0]) / (JANELA_QUICA[1] - JANELA_QUICA[0])) * Math.PI) * 2
         const centro = { x: Math.round(entre(inicial.x, final.x, descida)), y: Math.round(entre(inicial.y, final.y, descida) - quique) }
         const raio = entre(RAIO_JANELA, RAIO_DO_O, descida)

@@ -67,6 +67,80 @@
     background: #b98cff;
 }
 
+/* PixelOS: a moldura dos pop-ups da barra (mata em faixas, borda creme com os cantos em degraus), "Abrindo..." em
+   Press Start e a barrinha em blocos que anda em passos. O fundo e a borda vão num ::before recortado */
+.tablet-tela[data-tema='pixel'] .carregando-app-cartao {
+    isolation: isolate;
+    position: relative;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: #fdf6d8;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    animation-timing-function: steps(3);
+}
+
+.tablet-tela[data-tema='pixel'] .carregando-app-cartao::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(to bottom, #24572a 0 34%, #1f4d26 34% 67%, #1a4321 67% 100%);
+    border: 2px solid #f6e7a1;
+    clip-path: polygon(
+        0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0,
+        calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px,
+        100% calc(100% - 6px), calc(100% - 2px) calc(100% - 6px), calc(100% - 2px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 2px), calc(100% - 6px) calc(100% - 2px), calc(100% - 6px) 100%,
+        6px 100%, 6px calc(100% - 2px), 4px calc(100% - 2px), 4px calc(100% - 4px), 2px calc(100% - 4px), 2px calc(100% - 6px), 0 calc(100% - 6px)
+    );
+}
+
+/* os degraus da borda: 8 quadradinhos de 2px, dois em cada canto */
+.tablet-tela[data-tema='pixel'] .carregando-app-cartao::after {
+    --degrau: linear-gradient(#f6e7a1, #f6e7a1);
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+        var(--degrau) 4px 2px / 2px 2px no-repeat,
+        var(--degrau) 2px 4px / 2px 2px no-repeat,
+        var(--degrau) right 4px top 2px / 2px 2px no-repeat,
+        var(--degrau) right 2px top 4px / 2px 2px no-repeat,
+        var(--degrau) left 4px bottom 2px / 2px 2px no-repeat,
+        var(--degrau) left 2px bottom 4px / 2px 2px no-repeat,
+        var(--degrau) right 4px bottom 2px / 2px 2px no-repeat,
+        var(--degrau) right 2px bottom 4px / 2px 2px no-repeat;
+    pointer-events: none;
+}
+
+.tablet-tela[data-tema='pixel'] .carregando-app-cartao img {
+    animation-timing-function: steps(2);
+}
+
+.tablet-tela[data-tema='pixel'] .carregando-app-barra {
+    height: 6px;
+    border-radius: 0;
+    background: rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 2px rgba(246, 231, 161, 0.35);
+}
+
+/* 3 blocos amarelos com um vão entre eles, andando de bloco em bloco */
+.tablet-tela[data-tema='pixel'] .carregando-app-barra::after {
+    width: 30px;
+    border-radius: 0;
+    background: repeating-linear-gradient(to right, #ffd166 0 8px, transparent 8px 11px);
+    animation: carregando-app-indo-pixel 1.2s steps(15) infinite;
+}
+
+/* os blocos atravessam a barra inteira (120px) */
+@keyframes carregando-app-indo-pixel {
+    from { translate: -30px 0; }
+    to   { translate: 120px 0; }
+}
+
 @keyframes carregando-app-aparecendo {
     from { opacity: 0.85; scale: 0.97; }
     to   { opacity: 1; scale: 1; }

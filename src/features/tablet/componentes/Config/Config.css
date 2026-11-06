@@ -122,9 +122,12 @@
     transition: background-color 1.2s ease;
 }
 
-/* a mata (CenaMata) atrás do conteúdo, ao lado do menu */
+/* a mata (CenaMata) atrás do conteúdo, ao lado do menu. z-index -1 (dentro da janela, que isola as camadas): fica
+   atrás do conteúdo sem o conteúdo precisar de position, senão a caixinha do instalador de idioma passava a rolar
+   junto com ele em vez de ficar fixa sobre o Config */
 .tablet-tela[data-tema='pixel'] .config-cena {
     position: absolute;
+    z-index: -1;
     top: 0;
     left: var(--config-menu-largura);
     width: calc(100% - var(--config-menu-largura));
@@ -135,8 +138,6 @@
 .tablet-tela[data-tema='pixel'] .config-corpo .janela-configuracao-led {
     --config-icone-ativo: var(--pixel-titulo);
     --config-brilho: var(--pixel-sombra-titulo);
-    position: relative;
-    z-index: 1;
     background: transparent;
     color: var(--pixel-texto);
 }
@@ -214,6 +215,93 @@
 
 .tablet-tela[data-tema='pixel'] .janela-config .config-botao:hover {
     box-shadow: 2px 2px 0 var(--pixel-destaque);
+}
+
+/* upload do wallpaper: o brilho roxo do hover vira uma sombra de pixel na cor de destaque da hora, e o
+   "↺ Padrão" acende nela também (o BotaoUpload.css continua o original) */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .imagem-upload:hover {
+    filter: drop-shadow(2px 2px 0 var(--pixel-destaque));
+}
+
+/* prévia do wallpaper escolhido: os títulos em Press Start são mais largos e chegavam até ela, então aqui ela fica
+   menor, mais à direita e um pouco mais para baixo (entre os dois títulos), com cantos de 6 px, contorno escuro e a
+   sombra leve da galeria. O "↺ Padrão" passa para a esquerda dela (à direita não cabia) */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .previa-wallpaper {
+    margin-left: 286px;
+    margin-top: calc(-8% + 8px);
+    width: 130px;
+    height: 80px;
+    object-fit: cover;
+    border: 2px solid #2b2a1f;
+    border-radius: 6px;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--pixel-sombra-letra) 45%, transparent);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .botao-wallpaper-padrao {
+    left: 210px;
+    top: 34px;
+    border-radius: 0;
+    color: var(--pixel-texto-suave);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .botao-wallpaper-padrao:hover {
+    border-color: var(--pixel-destaque);
+    color: var(--pixel-texto);
+}
+
+/* botão "Wallpapers": o mesmo botão de canto cortado, em mata escura com o texto creme em Press Start e sombra de
+   pixel (no lugar do preto com brilho roxo); o glitch do hover continua, nas cores da mata */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa {
+    background: linear-gradient(45deg, transparent 17%, #1f4d26 17%);
+    border-radius: 0;
+    color: #fdf6d8;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    filter: drop-shadow(2px 2px 0 var(--pixel-borda));
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa:after {
+    background: linear-gradient(45deg, transparent 3%, #ffd166 3%, #ffd166 5%, #1a4321 5%);
+    border-radius: 0;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    text-shadow: -2px -2px 0 #ffd166;
+}
+
+/* com a galeria aberta o Config.js põe um brilho azul direto no botão (style): aqui ele dá lugar à sombra de pixel
+   na cor de destaque, a mesma do hover */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa {
+    box-shadow: none !important;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa:hover,
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa:has(+ .area-galeria-presets) {
+    filter: drop-shadow(2px 2px 0 var(--pixel-destaque));
+}
+
+/* galeria de wallpapers: moldura escura reta com sombra de pixel na cor da hora, no lugar do brilho roxo; no hover
+   ela só cresce um pouco (no original vai de 0,9 a 1,11, aqui ficava enorme no papel). O fundo que aparece atrás
+   das miniaturas no hover vira tons da mata */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .container-galeria-presets {
+    background: conic-gradient(#3f9a45 0deg 90deg, #f6e7a1 90deg 180deg, #24572a 180deg 270deg, #5aa8e8 270deg 360deg);
+    border: 2px solid #2b2a1f;
+    border-radius: 0;
+    /* sombra leve e esfumada na cor da hora (a sombra de pixel dura deixava tudo quadradão demais) */
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--pixel-sombra-letra) 45%, transparent);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .container-galeria-presets:hover {
+    border: 2px solid #2b2a1f;
+    border-radius: 0;
+    box-shadow: 0 5px 18px color-mix(in srgb, var(--pixel-destaque) 55%, transparent);
+    transform: scale(0.93);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .container-galeria-presets .miniatura-preset:hover {
+    border-radius: 0;
+    box-shadow: 0 0 0 2px #fdf6d8;
 }
 
 /* rolagem: sem trilho, barrinha quadrada na cor da hora */
@@ -536,6 +624,28 @@
     bottom: 0;
     height: 9px;
     background: rgba(10, 14, 30, 0.85);
+}
+
+/* PixelOS: a mesma prévia, só com a cara do tema. Moldura reta com borda e sombra de pixel na cor da hora; a
+   janelinha creme com contorno escuro e a barra de cima na cor da barra do Config; a barra de tarefas no verde-mata */
+.tablet-tela[data-tema='pixel'] .config-previa {
+    border-radius: 0;
+    background: #1a1f16;
+    box-shadow: 0 0 0 2px var(--pixel-borda), 3px 3px 0 2px var(--pixel-sombra-letra);
+}
+
+.tablet-tela[data-tema='pixel'] .config-previa-tela {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .config-previa-janela {
+    border-radius: 0;
+    background: rgba(253, 249, 232, 0.9);
+    box-shadow: inset 0 7px 0 var(--pixel-barra), 0 0 0 1px #2b2a1f;
+}
+
+.tablet-tela[data-tema='pixel'] .config-previa-barra {
+    background: rgba(10, 32, 16, 0.8);
 }
 
 /* a galeria de wallpapers era centralizada numa janela mais larga: aqui ela encosta mais à esquerda
