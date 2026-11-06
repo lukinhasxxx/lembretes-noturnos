@@ -125,14 +125,23 @@
 
 .barra-de-tarefas-apps-abertos {
     display: flex;
+    /* mais um vão de 3px entre os apps, além do respiro de cada um */
+    gap: 3px;
     margin-left: 10px;
 }
 
 /* apps abertos: hover 34px de largura (3px menor de cada lado que o padrão de 40px) e 2px de respiro de cada
-   lado (4px entre um ícone e outro) */
+   lado (4px entre um ícone e outro, 7px com o vão) */
 .barra-de-tarefas-apps-abertos .botao-barra-de-tarefas {
     width: calc(var(--largura-padrao-botao-barra-de-tarefas) - 6px);
     margin: 0 2px;
+}
+
+/* o app da janela da frente: um claro leve subindo da parte de baixo do botão, com um filete embaixo
+   (como o risquinho do Windows) */
+.barra-de-tarefas-apps-abertos .botao-barra-de-tarefas.na-frente {
+    background-image: linear-gradient(to top, rgba(255, 255, 255, 0.16), transparent 55%);
+    box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.5);
 }
 
 .barra-de-tarefas-bandeja {

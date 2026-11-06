@@ -8,7 +8,7 @@ import LuaIniciar from '../LuaIniciar/LuaIniciar'
 import SolIniciar from '../SolIniciar/SolIniciar'
 import { PainelBateria, PainelIdioma, PainelVolume, PainelWifi, sortearNomeDeWifi } from '../PainelBandeja/PaineisDaBandeja'
 import { BalaoNotificacao, CentralDeNotificacoes } from '../Notificacoes/Notificacoes'
-import { APPS } from '../../apps.config'
+import { APPS, appDaTela } from '../../apps.config'
 import { ESTADOS_SISTEMA } from '../../tablet.config'
 import { useSistemaTablet } from '../../contexts/SistemaTablet'
 import { TEMAS } from '../../hooks/useTemaSistema'
@@ -68,7 +68,9 @@ const usePainelDaBarra = () => {
 // aoAbrirApp(idDoApp): abre um app pelo menu iniciar; aoBloquear / aoDesligar / aoReiniciar: ações do menu iniciar
 // aoMostrarAreaDeTrabalho: faixinha do canto direito (minimiza todos os apps)
 const BarraDeTarefas = ({ appsAbertos, aoClicarNoApp, aoAbrirApp, aoBloquear, aoDesligar, aoReiniciar, aoVoltarParaAreaDeTrabalho, aoMostrarAreaDeTrabalho }) => {
-    const { estadoSistema, notificacoes, esconderBalao, setDestacarTemas, setDestacarWallpaper, tema, idiomaTeclado, setDestacarIdioma } = useSistemaTablet()
+    const { estadoSistema, notificacoes, esconderBalao, setDestacarTemas, setDestacarWallpaper, tema, idiomaTeclado, setDestacarIdioma, telaAtiva } = useSistemaTablet()
+    // o app da janela que está na frente (ganha a marquinha embaixo do ícone)
+    const appNaFrente = appDaTela(telaAtiva)
 
     const menuIniciar = usePainelDaBarra()
     const calendario = usePainelDaBarra()
@@ -161,6 +163,7 @@ const BarraDeTarefas = ({ appsAbertos, aoClicarNoApp, aoAbrirApp, aoBloquear, ao
                         alt={`Abrir ${APPS[idDoApp].nome}`}
                         tamanhoIcone={APPS[idDoApp].tamanhoIconeBarra}
                         aoClicar={() => aoClicarNoApp(idDoApp)}
+                        className={idDoApp === appNaFrente ? 'na-frente' : ''}
                         data-app={idDoApp}
                     />
                 ))}
