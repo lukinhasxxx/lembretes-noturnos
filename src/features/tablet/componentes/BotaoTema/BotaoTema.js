@@ -7,6 +7,7 @@ import { TEMAS } from '../../hooks/useTemaSistema'
 import LuaEclipse from './LuaEclipse'
 import ChoqueLua from './ChoqueLua'
 import TransicaoTema from './TransicaoTema'
+import TransicaoCyber, { GLITCH_MS, VARREDURA_MS } from './TransicaoCyber'
 import IconePixel from './IconePixel'
 import TransicaoPixel, { ENTRANDO_NO_PIXEL, SAINDO_DO_PIXEL } from './TransicaoPixel'
 import { FiltroPixelar } from '../../sistema/TelaBoot/PixelarTela'
@@ -35,10 +36,13 @@ const BotaoTema = () => {
     const [origemRaio, setOrigemRaio] = useState(null)
     // entrando ou saindo do PixelOS: { para: o tema novo, pixelandoMs, despixelandoMs } (null = sem troca)
     const [trocaPixel, setTrocaPixel] = useState(null)
+    // volta para o CyberOS (ver TransicaoCyber.js): null | 'interferencia' | 'glitch' | 'varredura'
+    const [faseCyber, setFaseCyber] = useState(null)
     const timersTransicao = useRef([])
     const aplicandoTema = faseTransicao === 'carregando' || faseTransicao === 'raio'
-    const ocupado = aplicandoTema || trocaPixel !== null
-    const indoPara = aplicandoTema ? TEMAS.noturno : trocaPixel?.para ?? null
+    const aplicandoCyber = faseCyber === 'glitch' || faseCyber === 'varredura'
+    const ocupado = aplicandoTema || aplicandoCyber || trocaPixel !== null
+    const indoPara = aplicandoTema ? TEMAS.noturno : aplicandoCyber ? TEMAS.padrao : trocaPixel?.para ?? null
     // o botão aceso: o do tema que está entrando, ou o do tema atual
     const acesoNo = indoPara ?? tema
 
@@ -72,15 +76,27 @@ const BotaoTema = () => {
         ]
     }
 
-    // logo do CyberOS: por enquanto sem efeito, só o mesmo respiro de ~0.4 s antes de voltar
+    // logo do CyberOS: a imagem falha (glitch), o tema troca no auge e uma linha de varredura desce a tela
     const voltarAoCyber = () => {
         if (ocupado || tema === TEMAS.padrao) return
         const vindoDoPixel = tema === TEMAS.pixel
-        timersTransicao.current = [setTimeout(() => {
-            setTema(TEMAS.padrao)
-            if (vindoDoPixel) despixelarSaindo(TEMAS.padrao)
-        }, ATRASO_ANTES_DO_RAIO_MS)]
+        setFaseTransicao(null)
+        setFaseCyber('glitch')
+        timersTransicao.current = [
+            setTimeout(() => {
+                setTema(TEMAS.padrao)
+                setFaseCyber('varredura')
+                if (vindoDoPixel) despixelarSaindo(TEMAS.padrao)
+            }, GLITCH_MS),
+            setTimeout(() => setFaseCyber(null), GLITCH_MS + VARREDURA_MS),
+        ]
     }
+
+    // mouse no logo (fora do CyberOS): a interferência chega, como a penumbra da lua
+    const entrarNoLogo = () => {
+        if (tema !== TEMAS.padrao && !ocupado) setFaseCyber('interferencia')
+    }
+    const sairDoLogo = () => setFaseCyber(fase => (fase === 'interferencia' ? null : fase))
 
     // saindo do PixelOS: o tema novo entra com a animação dele (raio da lua, holograma do CyberOS) e a tela, que
     // começa em blocos, só despixela rápido (ver TransicaoPixel.js)
@@ -91,8 +107,9 @@ const BotaoTema = () => {
     // janela do PixelOS: o anel enche junto com a tela pixelando; o tema troca no auge e ela despixela
     const aplicarPixel = () => {
         if (ocupado || tema === TEMAS.pixel) return
-        // a penumbra do hover na lua sai: quem cobre a tela agora são os blocos
+        // a penumbra do hover na lua (ou a interferência do logo) sai: quem cobre a tela agora são os blocos
         setFaseTransicao(null)
+        setFaseCyber(null)
         setTrocaPixel({ para: TEMAS.pixel, ...ENTRANDO_NO_PIXEL })
     }
 
@@ -117,6 +134,8 @@ const BotaoTema = () => {
                 aria-label={SISTEMA.nome}
                 title={SISTEMA.nome}
                 onClick={voltarAoCyber}
+                onMouseEnter={entrarNoLogo}
+                onMouseLeave={sairDoLogo}
             >
                 <LogoSistema className='botao-tema-logo' />
             </button>
@@ -150,6 +169,7 @@ const BotaoTema = () => {
             {tema === TEMAS.pixel && <FiltroPixelar id='filtro-icones-tema' bloco={3} sobra={30} />}
 
             <TransicaoTema tela={telaDoModal} fase={faseTransicao} origemRaio={origemRaio} />
+            <TransicaoCyber tela={telaDoModal} fase={faseCyber} />
             <TransicaoPixel
                 tela={telaDoModal}
                 ativa={trocaPixel !== null}
