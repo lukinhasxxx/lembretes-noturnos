@@ -330,8 +330,9 @@ const PAINEIS = { sistema: AbaSistema, aparelho: AbaAparelho, desempenho: AbaDes
 // Sistema = o tablet, no jeito do "Sobre o telefone" do Android (emblema grande + cartões);
 // Seu aparelho = o hardware de verdade de quem está visitando (useEspecificacoesAparelho), no estilo CPU-Z;
 // Desempenho = teste na hora, com a nota e o que ela quer dizer; Tecnologias = as principais do projeto.
-const SobreSistema = () => {
-    const [aba, setAba] = useState(ABAS[0].id)
+// abaInicial: id da aba em que abre (pesquisa do menu iniciar); sem ela, a primeira
+const SobreSistema = ({ abaInicial }) => {
+    const [aba, setAba] = useState(() => (ABAS.some(({ id }) => id === abaInicial) ? abaInicial : ABAS[0].id))
     const Painel = PAINEIS[aba]
 
     return (

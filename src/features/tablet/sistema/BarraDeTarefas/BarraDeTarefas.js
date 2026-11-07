@@ -68,7 +68,7 @@ const usePainelDaBarra = () => {
 // aoAbrirApp(idDoApp): abre um app pelo menu iniciar; aoBloquear / aoDesligar / aoReiniciar: ações do menu iniciar
 // aoMostrarAreaDeTrabalho: faixinha do canto direito (minimiza todos os apps)
 const BarraDeTarefas = ({ appsAbertos, aoClicarNoApp, aoAbrirApp, aoBloquear, aoDesligar, aoReiniciar, aoVoltarParaAreaDeTrabalho, aoMostrarAreaDeTrabalho }) => {
-    const { estadoSistema, notificacoes, esconderBalao, setDestacarTemas, setDestacarWallpaper, tema, idiomaTeclado, setDestacarIdioma, telaAtiva } = useSistemaTablet()
+    const { estadoSistema, notificacoes, esconderBalao, setDestacarTemas, setDestacarWallpaper, tema, idiomaTeclado, setDestacarIdioma, telaAtiva, setDestinoConfig } = useSistemaTablet()
     // o app da janela que está na frente (ganha a marquinha embaixo do ícone)
     const appNaFrente = appDaTela(telaAtiva)
 
@@ -103,14 +103,31 @@ const BarraDeTarefas = ({ appsAbertos, aoClicarNoApp, aoAbrirApp, aoBloquear, ao
         }, ATRASO_ABRIR_CONFIG_IDIOMA_MS)
     }
 
-    // botão de ação de uma notificação
-    const agirNaNotificacao = (acao) => {
-        if (acao !== 'experimentarTema' && acao !== 'personalizarWallpaper') return
+    // abre um app ou um lugar do Config (pesquisa do menu iniciar e botões das notificações).
+    // destino: { app } ou { categoria, aba?, secao?, destacar?: 'temas' | 'wallpaper' | 'idioma' } (ver pesquisaMenuIniciar.js)
+    const abrirDestino = (destino) => {
+        if (destino.app && destino.app !== 'app_config') {
+            aoAbrirApp(destino.app)
+            return
+        }
+        if (destino.destacar === 'temas') setDestacarTemas(true)
+        else if (destino.destacar === 'wallpaper') setDestacarWallpaper(true)
+        else if (destino.destacar === 'idioma') setDestacarIdioma(true)
+        else if (destino.categoria) setDestinoConfig({ categoria: destino.categoria, aba: destino.aba, secao: destino.secao })
+        aoAbrirApp('app_config')
+    }
+
+    // botão de ação de uma notificação: as de antes têm a ação pelo nome; as dicas trazem o destino
+    const DESTINO_DA_ACAO = {
+        experimentarTema: { destacar: 'temas' },
+        personalizarWallpaper: { destacar: 'wallpaper' },
+    }
+    const agirNaNotificacao = (acao, notificacao) => {
+        const destino = notificacao?.destino ?? DESTINO_DA_ACAO[acao]
+        if (!destino) return
         central.fechar()
         esconderBalao()
-        if (acao === 'experimentarTema') setDestacarTemas(true)
-        else setDestacarWallpaper(true)
-        aoAbrirApp('app_config')
+        abrirDestino(destino)
     }
 
     return (
@@ -137,6 +154,7 @@ const BarraDeTarefas = ({ appsAbertos, aoClicarNoApp, aoAbrirApp, aoBloquear, ao
                 {menuIniciar.montado && (
                     <MenuIniciar
                         aoAbrirApp={aoAbrirApp}
+                        aoAbrirDestino={abrirDestino}
                         aoBloquear={aoBloquear}
                         aoDesligar={aoDesligar}
                         aoReiniciar={aoReiniciar}

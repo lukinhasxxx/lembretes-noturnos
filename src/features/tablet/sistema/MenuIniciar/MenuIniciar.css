@@ -217,6 +217,119 @@
     object-fit: contain;
 }
 
+/* ---------- pesquisa: campo em cima da lista de apps; os resultados ocupam o lugar dos fixados ---------- */
+
+.menu-iniciar-pesquisa {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 4px 8px;
+    padding: 4px 6px;
+    border: 1px solid var(--cor-borda-neon-sistema);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.25);
+    cursor: text;
+}
+
+.menu-iniciar-pesquisa:focus-within {
+    border-color: var(--cor-destaque-sistema);
+}
+
+.menu-iniciar-pesquisa svg {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    opacity: 0.7;
+}
+
+.menu-iniciar-pesquisa input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    user-select: text;
+}
+
+.menu-iniciar-pesquisa input::placeholder {
+    color: currentColor;
+    opacity: 0.5;
+}
+
+/* o "x" de limpar do navegador não combina com o menu (Esc limpa) */
+.menu-iniciar-pesquisa input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.menu-iniciar-resultados {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+}
+
+.menu-iniciar .menu-iniciar-resultado {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 8px;
+    border-left: 2px solid transparent;
+}
+
+.menu-iniciar .menu-iniciar-resultado:hover,
+.menu-iniciar .menu-iniciar-resultado:focus-visible {
+    background-color: var(--cor-hover-sistema);
+    border-left-color: var(--cor-destaque-sistema);
+}
+
+/* o primeiro é o que o Enter abre: fica marcado */
+.menu-iniciar .menu-iniciar-resultado.primeiro {
+    background-color: var(--cor-hover-sistema);
+}
+
+.menu-iniciar-resultado img {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.menu-iniciar-resultado-textos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.menu-iniciar-resultado-titulo {
+    font-size: 12px;
+}
+
+.menu-iniciar-resultado small {
+    font-size: 10px;
+    opacity: 0.6;
+}
+
+.menu-iniciar-sem-resultados {
+    margin: 4px 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 0.7;
+}
+
+.tablet-tela[data-tema='pixel'] .menu-iniciar-pesquisa {
+    border-width: 2px;
+    border-radius: 0;
+    background: rgba(4, 18, 10, 0.35);
+}
+
 /* ---------- blocos fixados (direita) ---------- */
 
 .menu-iniciar-blocos {

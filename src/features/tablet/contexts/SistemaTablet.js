@@ -30,17 +30,20 @@ export const SistemaTabletProvider = ({ children }) => {
     // o jeito de abrir/minimizar as janelas muda com o tema (no noturno: em círculo, como uma lua)
     const areaDeTrabalho = useAreaDeTrabalho(estado.estadoSistema, ANIMACAO_JANELA_POR_TEMA[tema.tema])
     const wallpaper = useWallpaperSistema(tema.tema)
-    const notificacoes = useNotificacoesSistema(estado.estadoSistema, tema.tema)
+    const notificacoes = useNotificacoesSistema(estado.estadoSistema, tema.tema, areaDeTrabalho.telaAtiva)
     const relogio = useRelogioSistema()
     const resolucao = useResolucaoTablet()
     const idiomaSistema = useIdiomaSistema()
     // elemento da tela do modal (.tablet-tela): o espelho da mesa copia o HTML dele.
     // Fica em state (e não em ref) para o espelho começar assim que o modal aparece pela primeira vez.
     const [telaDoModal, registrarTelaDoModal] = useState(null)
+    // onde o Config abre na próxima vez (pesquisa do menu iniciar e notificações): { categoria, aba?, secao? } ou null.
+    // O Config lê e limpa
+    const [destinoConfig, setDestinoConfig] = useState(null)
 
     return (
         <SistemaTabletContext.Provider
-            value={{ ...estado, ...areaDeTrabalho, ...wallpaper, ...tema, ...notificacoes, ...relogio, ...resolucao, ...idiomaSistema, telaDoModal, registrarTelaDoModal }}
+            value={{ ...estado, ...areaDeTrabalho, ...wallpaper, ...tema, ...notificacoes, ...relogio, ...resolucao, ...idiomaSistema, telaDoModal, registrarTelaDoModal, destinoConfig, setDestinoConfig }}
         >
             {children}
         </SistemaTabletContext.Provider>

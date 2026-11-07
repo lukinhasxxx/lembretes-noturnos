@@ -243,11 +243,40 @@ const Sistema = () => {
 
 // Config.exe: menu de ícones na esquerda (o nome aparece no hover) e a categoria escolhida na direita,
 // sempre com um cabeçalho. Vindo do "Experimentar" da notificação de temas, abre direto em Personalização.
+// Vindo da pesquisa do menu iniciar ou de uma notificação (destinoConfig), abre na categoria (e aba do Sobre) pedida
+// e, se tiver secao (o título da seção, ex.: 'Formatar'), já rola até ela, como se a pessoa tivesse descido até lá.
 const Config = ({ fecharApp, minimizarApp, classeAnimacao, radioLigado, musicaTocando, corNeon, volume, aoMudarVolume, aoDesligarRadio }) => {
-    const { tema, destacarTemas, destacarIdioma, destacarWallpaper } = useSistemaTablet()
-    const [idCategoria, setIdCategoria] = useState(() => (destacarIdioma ? 'sistema' : 'personalizacao'))
+    const { tema, destacarTemas, destacarIdioma, destacarWallpaper, destinoConfig, setDestinoConfig } = useSistemaTablet()
+    const [idCategoria, setIdCategoria] = useState(() => destinoConfig?.categoria ?? (destacarIdioma ? 'sistema' : 'personalizacao'))
+    // aba em que o Sobre abre (vem do destinoConfig); o pedido muda a cada destino, para o Sobre abrir de novo nela
+    const [abaDoSobre, setAbaDoSobre] = useState(() => ({ aba: destinoConfig?.aba, pedido: 0 }))
+    // seção até onde rolar depois de abrir a categoria (título do <h3>); null = fica no topo
+    const [secaoPedida, setSecaoPedida] = useState(() => destinoConfig?.secao ?? null)
     const conteudoRef = useRef(null)
     const categoria = CATEGORIAS.find(item => item.id === idCategoria)
+
+    // o destino vale uma vez: aplica (mesmo com o Config já aberto) e limpa
+    useEffect(() => {
+        if (!destinoConfig) return
+        setIdCategoria(destinoConfig.categoria)
+        setAbaDoSobre(atual => ({ aba: destinoConfig.aba, pedido: atual.pedido + 1 }))
+        setSecaoPedida(destinoConfig.secao ?? null)
+        if (conteudoRef.current) conteudoRef.current.scrollTop = 0
+        setDestinoConfig(null)
+    }, [destinoConfig, setDestinoConfig])
+
+    // com a categoria já na tela: acha o título da seção e desce até ele (do mesmo jeito que o Idioma, vindo da
+    // bandeja), deslizando
+    useEffect(() => {
+        if (!secaoPedida) return
+        const quadro = requestAnimationFrame(() => {
+            const conteudo = conteudoRef.current
+            const titulo = [...(conteudo?.querySelectorAll('h3') ?? [])].find(h3 => h3.textContent.trim() === secaoPedida)
+            if (titulo) conteudo.scrollTo({ top: titulo.offsetTop - 12, behavior: 'smooth' })
+            setSecaoPedida(null)
+        })
+        return () => cancelAnimationFrame(quadro)
+    }, [secaoPedida, idCategoria])
 
     useEffect(() => {
         if (destacarTemas || destacarWallpaper) setIdCategoria('personalizacao')
@@ -260,6 +289,8 @@ const Config = ({ fecharApp, minimizarApp, classeAnimacao, radioLigado, musicaTo
 
     const escolher = (id) => {
         setIdCategoria(id)
+        // escolhendo pelo menu, o Sobre volta a abrir na primeira aba
+        setAbaDoSobre(atual => ({ ...atual, aba: undefined }))
         if (conteudoRef.current) conteudoRef.current.scrollTop = 0
     }
 
@@ -300,7 +331,7 @@ const Config = ({ fecharApp, minimizarApp, classeAnimacao, radioLigado, musicaTo
                             />
                         )}
                         {idCategoria === 'sistema' && <Sistema />}
-                        {idCategoria === 'sobre' && <SobreSistema />}
+                        {idCategoria === 'sobre' && <SobreSistema key={abaDoSobre.pedido} abaInicial={abaDoSobre.aba} />}
                     </div>
                 </div>
             </div>
