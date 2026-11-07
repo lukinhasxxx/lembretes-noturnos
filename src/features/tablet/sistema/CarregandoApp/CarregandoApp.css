@@ -1,5 +1,10 @@
-/* ocupa o lugar da janela (barra da janela 34px + corpo 319px) */
+/* ocupa o lugar da janela (barra da janela 34px + corpo 319px), preso no topo da tela: nos temas que animam ao
+   abrir, a área de trabalho continua desenhada durante a animação e empurrava o cartão para baixo dos ícones */
 .carregando-app {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
     display: flex;
     align-items: center;
     justify-content: center;

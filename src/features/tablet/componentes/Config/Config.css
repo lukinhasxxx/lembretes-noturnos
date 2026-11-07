@@ -237,11 +237,23 @@
     box-shadow: 0 4px 14px color-mix(in srgb, var(--pixel-sombra-letra) 45%, transparent);
 }
 
+/* "↺ Padrão" vira só a seta, colada à direita da prévia, com um destaque mínimo (fundo e borda bem fracos na cor
+   da hora): o texto some (font-size 0, continua sendo o nome do botão para leitor de tela) e a seta volta num
+   ::before */
 .tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .botao-wallpaper-padrao {
-    left: 210px;
+    left: 426px;
     top: 34px;
+    padding: 2px 6px;
+    border: 2px solid color-mix(in srgb, var(--pixel-destaque) 35%, transparent);
     border-radius: 0;
+    background: color-mix(in srgb, var(--pixel-destaque) 12%, transparent);
     color: var(--pixel-texto-suave);
+    font-size: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .botao-wallpaper-padrao::before {
+    content: '↺';
+    font-size: 16px;
 }
 
 .tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .botao-wallpaper-padrao:hover {

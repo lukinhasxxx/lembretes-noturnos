@@ -7,6 +7,7 @@ import { useNotificacoesSistema } from '../hooks/useNotificacoesSistema'
 import { useRelogioSistema } from '../hooks/useRelogioSistema'
 import { useResolucaoTablet } from '../hooks/useResolucaoTablet'
 import { useIdiomaSistema } from '../hooks/useIdiomaSistema'
+import { DURACAO_FECHAR_PIXEL_MS, DURACAO_JANELA_PIXEL_MS } from '../sistema/PixelarJanela/PixelarJanela'
 
 // Tudo que o sistema do tablet "é" num lugar só: estado (ligado, boot, bloqueado...), área de trabalho
 // (tela na frente, apps abertos), wallpaper, tema, notificações, relógio, resolução (tamanho do modal) e idioma do sistema. O modal e o tablet da mesa (espelho) leem daqui,
@@ -15,11 +16,12 @@ const SistemaTabletContext = createContext(null)
 
 // animação das janelas por tema (o CSS de cada uma fica no ModalTablet.css):
 // original — encolhe até o ícone (minimizar/restaurar); noturno — abre e fecha em círculo, inclusive ao abrir um app
-// (o PixelOS, por enquanto, usa a do original)
+// PixelOS — pixela e despixela no lugar, e vira pó ao fechar
 const ANIMACAO_JANELA_POR_TEMA = {
     [TEMAS.padrao]: {},
     [TEMAS.noturno]: { duracaoAnimacaoMs: 340, animarAoAbrir: true },
-    [TEMAS.pixel]: {},
+    // PixelOS: a janela pixela/despixela (PixelarJanela), também ao abrir, e pulveriza ao fechar
+    [TEMAS.pixel]: { duracaoAnimacaoMs: DURACAO_JANELA_PIXEL_MS, animarAoAbrir: true, animarAoFechar: true, duracaoFecharMs: DURACAO_FECHAR_PIXEL_MS },
 }
 
 export const SistemaTabletProvider = ({ children }) => {

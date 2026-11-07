@@ -14,6 +14,7 @@ import TelaBoasVindas from '../sistema/TelaBoasVindas/TelaBoasVindas'
 import TelaBloqueio from '../sistema/TelaBloqueio/TelaBloqueio'
 import TelaFormatando from '../sistema/TelaFormatando/TelaFormatando'
 import CarregandoApp from '../sistema/CarregandoApp/CarregandoApp'
+import PixelarJanela from '../sistema/PixelarJanela/PixelarJanela'
 import CenaMata from '../sistema/CenaMata/CenaMata'
 import { ESTADOS_SISTEMA } from '../tablet.config'
 import { APPS, appDaTela } from '../apps.config'
@@ -142,6 +143,8 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
         ref={registrarTelaDoModal}
         style={origemJanelaX !== null ? { '--origem-janela-x': `${origemJanelaX}px` } : undefined}
     >
+            {/* PixelOS: a janela pixela ao minimizar e despixela ao abrir/restaurar */}
+            {tema === TEMAS.pixel && <PixelarJanela animacao={animacaoJanela} tela={telaDoModal} />}
             <div 
                 className='area-de-trabalho' 
                 style={{ backgroundImage: `url(${wallpaperAtual})` }}

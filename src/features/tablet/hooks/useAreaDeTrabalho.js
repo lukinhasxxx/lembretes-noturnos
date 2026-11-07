@@ -18,8 +18,9 @@ export const DURACAO_ANIMACAO_JANELA_MS = 150
 // Fica no contexto do tablet (e não dentro do modal) para o espelho do tablet da mesa ler a mesma coisa.
 // estadoSistema: vem do useEstadoSistema; ao ligar/reiniciar, tudo volta ao começo
 // opcoes (vêm do tema): duracaoAnimacaoMs — tempo de minimizar/restaurar; animarAoAbrir — abrir um app
-// também anima, saindo do ícone dele na barra (o noturno faz isso, em círculo)
-export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_ANIMACAO_JANELA_MS, animarAoAbrir = false } = {}) => {
+// também anima, saindo do ícone dele na barra (o noturno faz isso, em círculo); animarAoFechar — fechar um app
+// anima a janela antes de ela sumir ('fechando'; o PixelOS pulveriza ela), em duracaoFecharMs
+export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_ANIMACAO_JANELA_MS, animarAoAbrir = false, animarAoFechar = false, duracaoFecharMs = duracaoAnimacaoMs } = {}) => {
     const [telaAtiva, setTelaAtiva] = useState('desktop')
     const [appsAbertos, setAppsAbertos] = useState([])
     const [ultimaTela, setUltimaTela] = useState(ULTIMA_TELA_INICIAL)
@@ -28,7 +29,7 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
     // apps minimizados pela barra: ficam de fora quando outro app é minimizado, então minimizar um por um
     // acaba na área de trabalho (sem ficar pulando entre dois apps)
     const appsMinimizadosRef = useRef(new Set())
-    // janela animando agora: { idDoApp, tipo: 'minimizando' | 'restaurando', tela } (null = nenhuma).
+    // janela animando agora: { idDoApp, tipo: 'minimizando' | 'restaurando' | 'fechando', tela } (null = nenhuma).
     // tela: a que continua desenhada junto até a animação acabar (sem ela, o fundo "pisca" no meio):
     // - minimizando: a própria janela que está descendo (por cima da tela de baixo, que já aparece)
     // - restaurando: a tela que estava na frente antes (por baixo da janela que está subindo)
@@ -73,7 +74,11 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
     }
 
     const fecharApp = (idDoAppParaFechar) => {
+        // com a animação de fechar, a janela fica na tela até ela acabar (no lugar da espera de sempre)
+        const animarFechando = animarAoFechar && !animacaoJanela
+        if (animarFechando) setAnimacaoJanela({ idDoApp: idDoAppParaFechar, tipo: 'fechando', tela: telaAtiva })
         setTimeout(() => {
+            if (animarFechando) setAnimacaoJanela(null)
             const novosAppsAbertos = appsAbertos.filter(app => app !== idDoAppParaFechar)
             setAppsAbertos(novosAppsAbertos)
             if (novosAppsAbertos.length > 0) {
@@ -81,7 +86,7 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
             } else {
                 setTelaAtiva('desktop')
             }
-        }, 300)
+        }, animarFechando ? duracaoFecharMs : 300)
     }
 
     // troca de aba dentro de um app (ex.: About ↔ Lembretes): mostra a tela e lembra dela para a barra de tarefas

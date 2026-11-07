@@ -1,0 +1,45 @@
+/* PixelOS: a janela pixela no lugar ao minimizar e despixela ao abrir/restaurar (PixelarJanela.js troca o tamanho
+   do bloco do filtro). Ela não encolhe até a barra: só some no fim, já em blocos, e aparece no começo, ainda em
+   blocos. 0.42s = DURACAO_JANELA_PIXEL_MS */
+.tablet-tela[data-tema='pixel'] .janela-minimizando,
+.tablet-tela[data-tema='pixel'] .janela-restaurando,
+.tablet-tela[data-tema='pixel'] .janela-fechando {
+    filter: var(--filtro-janela, none);
+}
+
+/* fechar: pixela, se desfaz no pontilhado (máscara do PixelarJanela.js) e sobe um pouco, como poeira.
+   0.22s = DURACAO_FECHAR_PIXEL_MS */
+.tablet-tela[data-tema='pixel'] .janela-fechando {
+    pointer-events: none;
+    -webkit-mask-image: var(--pontilhado-janela, none);
+    mask-image: var(--pontilhado-janela, none);
+    -webkit-mask-size: 16px 16px;
+    mask-size: 16px 16px;
+    animation: janela-pixel-pulverizando 0.22s steps(6, end) forwards;
+}
+
+@keyframes janela-pixel-pulverizando {
+    0%   { transform: translateY(0);    opacity: 1; }
+    70%  { opacity: 1; }
+    100% { transform: translateY(-8px); opacity: 0; }
+}
+
+.tablet-tela[data-tema='pixel'] .janela-minimizando {
+    animation: janela-pixel-sumindo 0.42s steps(8, end) forwards;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-restaurando {
+    animation: janela-pixel-aparecendo 0.42s steps(8, end);
+}
+
+@keyframes janela-pixel-sumindo {
+    0%   { opacity: 1; }
+    75%  { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes janela-pixel-aparecendo {
+    0%   { opacity: 0; }
+    25%  { opacity: 1; }
+    100% { opacity: 1; }
+}
