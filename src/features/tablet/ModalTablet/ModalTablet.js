@@ -16,6 +16,11 @@ import TelaFormatando from '../sistema/TelaFormatando/TelaFormatando'
 import CarregandoApp from '../sistema/CarregandoApp/CarregandoApp'
 import PixelarJanela from '../sistema/PixelarJanela/PixelarJanela'
 import CenaMata from '../sistema/CenaMata/CenaMata'
+import MenuDeContexto from '../sistema/MenuDeContexto/MenuDeContexto'
+import { useMenuDeContexto } from '../sistema/MenuDeContexto/useMenuDeContexto'
+import GerenciadorTarefas from '../componentes/GerenciadorTarefas/GerenciadorTarefas'
+import { useAbrirDestino } from '../hooks/useAbrirDestino'
+import { useIdioma } from '../../../shared/i18n/Idioma'
 import { ESTADOS_SISTEMA } from '../tablet.config'
 import { APPS, appDaTela } from '../apps.config'
 import { useSistemaTablet } from '../contexts/SistemaTablet'
@@ -45,8 +50,10 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
     const {
         estadoSistema, bloquearSistema, desbloquearSistema, entrarSistema, desligarSistema, reiniciarSistema,
         telaAtiva, appsAbertos, ultimaTela, abrirApp, fecharApp, mostrarTelaDoApp, alternarAppPelaBarra, minimizarApp, minimizarTudo, voltarParaAreaDeTrabalho,
-        wallpaperAtual, registrarTelaDoModal, telaDoModal, tema, animacaoJanela,
+        wallpaperAtual, registrarTelaDoModal, telaDoModal, tema, animacaoJanela, telaDeFundo, trazerFundoParaFrente,
     } = useSistemaTablet()
+    const { t } = useIdioma()
+    const abrirDestino = useAbrirDestino()
     const [nome, setNome] = useState('')
     // bloqueio e o login embaixo dele: imagem sorteada do tema (ou o wallpaper da área de trabalho)
     const wallpaperBloqueio = useWallpaperBloqueio(tema, estadoSistema, wallpaperAtual)
@@ -90,8 +97,9 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
     const classeAnimacaoJanela = (idDoApp) =>
         animacaoJanela?.idDoApp === idDoApp ? `janela-${animacaoJanela.tipo}` : ''
 
-    // tela desenhada: a da frente e, durante a animação, também a outra (ver animacaoJanela no useAreaDeTrabalho)
-    const telaVisivel = (tela) => telaAtiva === tela || animacaoJanela?.tela === tela
+    // tela desenhada: a da frente e, durante a animação, também a outra (ver animacaoJanela no useAreaDeTrabalho);
+    // com uma janela flutuante na frente (Gerenciador de Tarefas), também a de trás dela
+    const telaVisivel = (tela) => telaAtiva === tela || animacaoJanela?.tela === tela || telaDeFundo === tela
 
     // janela de app aberto que não está na frente (minimizada ou atrás de outra): continua montada, só escondida.
     // Assim ela volta como estava — rolagem, texto digitado, partida dos jogos. Fechar o app desmonta (começa do zero)
@@ -106,6 +114,40 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
             <Suspense fallback={<CarregandoApp app={APPS[appDaTela(tela)]} />}>{janela}</Suspense>
         </div>
     )
+
+    // botão direito (ou segurar o dedo) na tela do tablet: o menu do sistema no lugar do do navegador.
+    // Barra de tarefas → Gerenciador de Tarefas; área de trabalho vazia → Atualizar, Personalizar e o Gerenciador;
+    // dentro das janelas, do menu iniciar e dos pop-ups da barra, nada (os campos de texto mantêm o do navegador)
+    const itemGerenciador = {
+        rotulo: t('contexto.gerenciador'),
+        icone: APPS.app_gerenciador.icone,
+        aoEscolher: () => abrirApp('app_gerenciador', APPS.app_gerenciador.telaInicial),
+    }
+    // "Atualizar": os ícones piscam, como no Windows (não muda nada de verdade)
+    const atualizarAreaDeTrabalho = () => telaDoModal?.querySelector('.icones-area-de-trabalho')
+        ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' })
+    const itensDoMenu = (alvo) => {
+        if (estadoSistema !== ESTADOS_SISTEMA.areaDeTrabalho) return null
+        if (alvo.closest('.menu-iniciar, .painel-bandeja, .balao-notificacao')) return null
+        if (alvo.closest('.barra-de-tarefas')) {
+            return [
+                itemGerenciador,
+                { separador: true },
+                { rotulo: t('contexto.mostrarAreaDeTrabalho'), aoEscolher: minimizarTudo },
+            ]
+        }
+        const areaDeTrabalhoNaTela = telaAtiva === 'desktop' || telaDeFundo === 'desktop'
+        if (areaDeTrabalhoNaTela && alvo.closest('.area-de-trabalho') && !alvo.closest('.janela-flutuante')) {
+            return [
+                { rotulo: t('contexto.atualizar'), aoEscolher: atualizarAreaDeTrabalho },
+                { rotulo: t('contexto.personalizar'), icone: APPS.app_config.icone, aoEscolher: () => abrirDestino({ categoria: 'personalizacao' }) },
+                { separador: true },
+                itemGerenciador,
+            ]
+        }
+        return null
+    }
+    const menuDeContexto = useMenuDeContexto(itensDoMenu)
 
     const aoSalvar = (evento) => {
         evento.preventDefault()
@@ -141,12 +183,17 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
         data-tema={tema}
         ref={registrarTelaDoModal}
         style={origemJanelaX !== null ? { '--origem-janela-x': `${origemJanelaX}px` } : undefined}
+        {...menuDeContexto.eventos}
     >
             {/* PixelOS: a janela pixela ao minimizar e despixela ao abrir/restaurar */}
             {tema === TEMAS.pixel && <PixelarJanela animacao={animacaoJanela} tela={telaDoModal} />}
             <div 
                 className='area-de-trabalho' 
                 style={{ backgroundImage: `url(${wallpaperAtual})` }}
+                // clicar no que está atrás da janela flutuante traz aquilo para a frente (como no Windows)
+                onPointerDownCapture={(evento) => {
+                    if (telaDeFundo && !evento.target.closest('.janela-flutuante')) trazerFundoParaFrente()
+                }}
             >
 
 
@@ -211,6 +258,16 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                         fecharApp={fecharApp}
                         minimizarApp={minimizarApp}
                         classeAnimacao={classeAnimacaoJanela('app_sudoku')}
+                    />
+                ))}
+
+                {guardar('gerenciador.exe', (
+                    <GerenciadorTarefas
+                        fecharApp={fecharApp}
+                        minimizarApp={minimizarApp}
+                        classeAnimacao={classeAnimacaoJanela('app_gerenciador')}
+                        radioLigado={radioLigado}
+                        aoDesligarRadio={aoDesligarRadio}
                     />
                 ))}
 
@@ -386,6 +443,8 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
         {estadoSistema === ESTADOS_SISTEMA.reiniciando && <TelaBoasVindas wallpaper={wallpaperAtual} etapa='reiniciando' />}
         {estadoSistema === ESTADOS_SISTEMA.apagado && <div className='tela-sistema-apagada' />}
         {estadoSistema === ESTADOS_SISTEMA.formatando && <TelaFormatando />}
+
+        {menuDeContexto.menu && <MenuDeContexto menu={menuDeContexto.menu} aoFechar={menuDeContexto.fecharMenu} />}
 
     </div>
             </section>

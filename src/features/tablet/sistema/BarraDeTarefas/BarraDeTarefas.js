@@ -12,6 +12,7 @@ import { APPS, appDaTela } from '../../apps.config'
 import { ESTADOS_SISTEMA } from '../../tablet.config'
 import { useSistemaTablet } from '../../contexts/SistemaTablet'
 import { TEMAS } from '../../hooks/useTemaSistema'
+import { useAbrirDestino } from '../../hooks/useAbrirDestino'
 
 // clique em "Idioma" no pop-up da bandeja: espera antes de abrir o Config (dá tempo do pop-up fechar)
 const ATRASO_ABRIR_CONFIG_IDIOMA_MS = 500
@@ -68,7 +69,7 @@ const usePainelDaBarra = () => {
 // aoAbrirApp(idDoApp): abre um app pelo menu iniciar; aoBloquear / aoDesligar / aoReiniciar: ações do menu iniciar
 // aoMostrarAreaDeTrabalho: faixinha do canto direito (minimiza todos os apps)
 const BarraDeTarefas = ({ appsAbertos, aoClicarNoApp, aoAbrirApp, aoBloquear, aoDesligar, aoReiniciar, aoVoltarParaAreaDeTrabalho, aoMostrarAreaDeTrabalho }) => {
-    const { estadoSistema, notificacoes, esconderBalao, setDestacarTemas, setDestacarWallpaper, tema, idiomaTeclado, setDestacarIdioma, telaAtiva, setDestinoConfig } = useSistemaTablet()
+    const { estadoSistema, notificacoes, esconderBalao, tema, idiomaTeclado, setDestacarIdioma, telaAtiva } = useSistemaTablet()
     // o app da janela que está na frente (ganha a marquinha embaixo do ícone)
     const appNaFrente = appDaTela(telaAtiva)
 
@@ -103,19 +104,8 @@ const BarraDeTarefas = ({ appsAbertos, aoClicarNoApp, aoAbrirApp, aoBloquear, ao
         }, ATRASO_ABRIR_CONFIG_IDIOMA_MS)
     }
 
-    // abre um app ou um lugar do Config (pesquisa do menu iniciar e botões das notificações).
-    // destino: { app } ou { categoria, aba?, secao?, destacar?: 'temas' | 'wallpaper' | 'idioma' } (ver pesquisaMenuIniciar.js)
-    const abrirDestino = (destino) => {
-        if (destino.app && destino.app !== 'app_config') {
-            aoAbrirApp(destino.app)
-            return
-        }
-        if (destino.destacar === 'temas') setDestacarTemas(true)
-        else if (destino.destacar === 'wallpaper') setDestacarWallpaper(true)
-        else if (destino.destacar === 'idioma') setDestacarIdioma(true)
-        else if (destino.categoria) setDestinoConfig({ categoria: destino.categoria, aba: destino.aba, secao: destino.secao })
-        aoAbrirApp('app_config')
-    }
+    // abre um app ou um lugar do Config (pesquisa do menu iniciar e botões das notificações)
+    const abrirDestino = useAbrirDestino()
 
     // botão de ação de uma notificação: as de antes têm a ação pelo nome; as dicas trazem o destino
     const DESTINO_DA_ACAO = {

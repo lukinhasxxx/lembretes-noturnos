@@ -11,6 +11,7 @@ const PALAVRAS_DOS_APPS = {
     app_sudoku: 'jogo numeros game',
     app_xadrez: 'jogo chess stockfish partida game',
     app_doom: 'jogo tiro fps id software game',
+    app_gerenciador: 'processos finalizar tarefa desempenho cpu memoria task manager'
 }
 
 const NO_CONFIG = [

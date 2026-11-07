@@ -227,7 +227,7 @@ const MenuIniciar = ({ aoAbrirApp, aoAbrirDestino, aoBloquear, aoDesligar, aoRei
                 <section className='menu-iniciar-blocos'>
                     <span className='menu-iniciar-titulo-secao'>{t('menuIniciar.fixados')}</span>
                     <div className='menu-iniciar-grade-blocos'>
-                        {Object.values(APPS).map(app => (
+                        {Object.values(APPS).filter(app => app.fixado !== false).map(app => (
                             <button
                                 key={app.id}
                                 type='button'

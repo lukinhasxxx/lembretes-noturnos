@@ -73,6 +73,10 @@ const ptBR = {
     'notificacoes.jogar': 'Jogar',
     'notificacoes.abrir': 'Abrir',
     'notificacoes.testar': 'Testar',
+    'contexto.gerenciador': 'Gerenciador de Tarefas',
+    'contexto.mostrarAreaDeTrabalho': 'Mostrar a área de trabalho',
+    'contexto.atualizar': 'Atualizar',
+    'contexto.personalizar': 'Personalizar',
     'cena.dicaArrastar': 'Arraste para os lados',
 }
 

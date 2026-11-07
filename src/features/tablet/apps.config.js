@@ -3,6 +3,8 @@
 // telas: todas as telas que pertencem ao app (para saber qual app está na frente)
 // telaInicial: tela que abre quando o app é aberto pelo menu iniciar
 // tamanhoIconeBarra: altura do ícone na barra de tarefas, em px (cada imagem tem uma margem interna diferente)
+// fixado: false = fica de fora dos blocos "Fixados" do menu iniciar (continua na lista de apps e na pesquisa)
+// flutuante: true = janela menor, no meio da tela e arrastável, com a tela de antes atrás (ver useAreaDeTrabalho)
 export const APPS = {
     app_lembretes: {
         id: 'app_lembretes',
@@ -43,6 +45,17 @@ export const APPS = {
         telas: ['doom.exe'],
         telaInicial: 'doom.exe',
         tamanhoIconeBarra: 26,
+    },
+    // abre pelo botão direito (barra de tarefas ou área de trabalho) ou pelo menu iniciar
+    app_gerenciador: {
+        id: 'app_gerenciador',
+        nome: 'Gerenciador de Tarefas',
+        icone: '/imagens/windows/gerenciadorIcone.svg',
+        telas: ['gerenciador.exe'],
+        telaInicial: 'gerenciador.exe',
+        tamanhoIconeBarra: 26,
+        fixado: false,
+        flutuante: true,
     },
 }
 

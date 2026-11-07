@@ -6,6 +6,10 @@ import { ESTADOS_SISTEMA } from '../tablet.config'
 // Começa na telaInicial de cada app do registro.
 const ULTIMA_TELA_INICIAL = Object.fromEntries(Object.values(APPS).map(app => [app.id, app.telaInicial]))
 
+// janela flutuante (app com flutuante: true, ex.: o Gerenciador de Tarefas): menor, no meio da tela, com a tela de
+// antes continuando desenhada atrás dela
+const ehFlutuante = (tela) => Boolean(APPS[appDaTela(tela)]?.flutuante)
+
 // quantas telas o histórico guarda (só serve para o "minimizar" achar a tela de antes)
 const LIMITE_HISTORICO_TELAS = 20
 
@@ -34,11 +38,14 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
     // - minimizando: a própria janela que está descendo (por cima da tela de baixo, que já aparece)
     // - restaurando: a tela que estava na frente antes (por baixo da janela que está subindo)
     const [animacaoJanela, setAnimacaoJanela] = useState(null)
+    // a última tela "cheia" que esteve na frente: é ela que aparece atrás de uma janela flutuante
+    const [telaDeBaixo, setTelaDeBaixo] = useState('desktop')
 
     useEffect(() => {
         // app que voltou para a frente (por qualquer caminho) deixa de estar minimizado
         const dono = appDaTela(telaAtiva)
         if (dono) appsMinimizadosRef.current.delete(dono)
+        if (!ehFlutuante(telaAtiva)) setTelaDeBaixo(telaAtiva)
 
         const historico = historicoTelasRef.current
         if (historico[historico.length - 1] === telaAtiva) return
@@ -53,6 +60,7 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
         if (estadoSistema !== ESTADOS_SISTEMA.ligando) return
 
         setTelaAtiva('desktop')
+        setTelaDeBaixo('desktop')
         setAppsAbertos([])
         setUltimaTela(ULTIMA_TELA_INICIAL)
         historicoTelasRef.current = ['desktop']
@@ -77,16 +85,34 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
         // com a animação de fechar, a janela fica na tela até ela acabar (no lugar da espera de sempre)
         const animarFechando = animarAoFechar && !animacaoJanela
         if (animarFechando) setAnimacaoJanela({ idDoApp: idDoAppParaFechar, tipo: 'fechando', tela: telaAtiva })
+        // fechando a janela flutuante da frente: fica o que estava atrás dela
+        const voltarPara = ehFlutuante(telaAtiva) && appDaTela(telaAtiva) === idDoAppParaFechar ? telaDeFundo : null
         setTimeout(() => {
             if (animarFechando) setAnimacaoJanela(null)
             const novosAppsAbertos = appsAbertos.filter(app => app !== idDoAppParaFechar)
             setAppsAbertos(novosAppsAbertos)
-            if (novosAppsAbertos.length > 0) {
+            if (voltarPara) {
+                setTelaAtiva(voltarPara)
+            } else if (novosAppsAbertos.length > 0) {
                 setTelaAtiva(ultimaTela[novosAppsAbertos[novosAppsAbertos.length - 1]])
             } else {
                 setTelaAtiva('desktop')
             }
         }, animarFechando ? duracaoFecharMs : 300)
+    }
+
+    // "Finalizar tarefa" (Gerenciador de Tarefas): o app sai na hora, sem animação (como um processo encerrado).
+    // Só troca a tela se ele era o da frente; a janela dele desmonta (abre do zero na próxima vez)
+    const finalizarApp = (idDoApp) => {
+        if (!appsAbertos.includes(idDoApp)) return
+        const novosAppsAbertos = appsAbertos.filter(app => app !== idDoApp)
+        appsMinimizadosRef.current.delete(idDoApp)
+        setAppsAbertos(novosAppsAbertos)
+        setUltimaTela({ ...ultimaTela, [idDoApp]: APPS[idDoApp].telaInicial })
+        if (appDaTela(telaAtiva) === idDoApp) {
+            const ultimo = novosAppsAbertos[novosAppsAbertos.length - 1]
+            setTelaAtiva(ultimo ? ultimaTela[ultimo] : 'desktop')
+        }
     }
 
     // troca de aba dentro de um app (ex.: About ↔ Lembretes): mostra a tela e lembra dela para a barra de tarefas
@@ -151,17 +177,31 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
 
     const voltarParaAreaDeTrabalho = () => setTelaAtiva('desktop')
 
+    // atrás da janela flutuante da frente: a última tela cheia, se o app dela ainda estiver aberto (finalizado ou
+    // fechado, fica a área de trabalho). null quando a da frente não é flutuante
+    const donoDeBaixo = appDaTela(telaDeBaixo)
+    const telaDeFundo = !ehFlutuante(telaAtiva) ? null
+        : (!donoDeBaixo || appsAbertos.includes(donoDeBaixo) ? telaDeBaixo : 'desktop')
+
+    // clicar no que está atrás da janela flutuante traz aquilo para a frente (a flutuante fica aberta, atrás)
+    const trazerFundoParaFrente = () => {
+        if (telaDeFundo) setTelaAtiva(telaDeFundo)
+    }
+
     return {
         telaAtiva,
         appsAbertos,
         ultimaTela,
         abrirApp,
         fecharApp,
+        finalizarApp,
         mostrarTelaDoApp,
         alternarAppPelaBarra,
         minimizarApp,
         minimizarTudo,
         voltarParaAreaDeTrabalho,
         animacaoJanela,
+        telaDeFundo,
+        trazerFundoParaFrente,
     }
 }

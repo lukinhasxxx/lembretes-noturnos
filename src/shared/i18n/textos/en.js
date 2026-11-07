@@ -72,6 +72,10 @@ const en = {
     'notificacoes.jogar': 'Play',
     'notificacoes.abrir': 'Open',
     'notificacoes.testar': 'Test',
+    'contexto.gerenciador': 'Task Manager',
+    'contexto.mostrarAreaDeTrabalho': 'Show the desktop',
+    'contexto.atualizar': 'Refresh',
+    'contexto.personalizar': 'Personalize',
     'cena.dicaArrastar': 'Drag sideways',
 }
 
