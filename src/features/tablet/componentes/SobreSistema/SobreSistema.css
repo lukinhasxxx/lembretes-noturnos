@@ -368,6 +368,15 @@
     color: var(--config-texto-suave);
 }
 
+/* "Do próprio navegador": as APIs que o projeto usa, sem nada instalado */
+.janela-configuracao-led .sobre-feito-subtitulo {
+    margin: 12px 0 6px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--config-texto-suave);
+}
+
 .sobre-feito-lista {
     display: grid;
     grid-template-columns: 1fr 1fr;

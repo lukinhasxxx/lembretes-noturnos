@@ -14,12 +14,11 @@ const PERMITIDOS = {
     react: { nome: 'React', papel: 'A interface inteira' },
     'react-dom': { nome: 'React DOM', papel: 'Desenha o React na página' },
     'react-scripts': { nome: 'Create React App', papel: 'Build e servidor de desenvolvimento' },
-    'framer-motion': { nome: 'Framer Motion', papel: 'Animações' },
     'react-draggable': { nome: 'React Draggable', papel: 'Arrastar o tablet e o player' },
-    'react-icons': { nome: 'React Icons', papel: 'Ícones' },
-    '@emotion/react': { nome: 'Emotion', papel: 'Estilos em JS' },
     'chess.js': { nome: 'chess.js', papel: 'Regras do xadrez' },
-    // o uuid (identificador dos lembretes) saiu da vitrine para dar lugar ao Dwasm (DOOM, no SobreSistema.js)
+    // o uuid (identificador dos lembretes) saiu da vitrine para dar lugar ao Dwasm (DOOM, no SobreSistema.js).
+    // Framer Motion, React Icons e Emotion saíram (7/11): estão no package.json, mas o código não usa nenhum dos
+    // três; no lugar, as APIs do navegador que o projeto usa de verdade (APIS_DO_NAVEGADOR, no SobreSistema.js)
 }
 
 const pacote = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8'))
