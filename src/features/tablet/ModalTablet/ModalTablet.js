@@ -28,7 +28,6 @@ const comEsperaMinima = (importar) => () => Promise.all([
     importar(),
     new Promise((resolver) => setTimeout(resolver, ESPERA_MINIMA_CARREGANDO_MS)),
 ]).then(([modulo]) => modulo)
-const Jogo2048 = lazy(comEsperaMinima(() => import('../componentes/Jogo2048/Jogo2048')))
 const JogoSudoku = lazy(comEsperaMinima(() => import('../componentes/JogoSudoku/JogoSudoku')))
 const JogoXadrez = lazy(comEsperaMinima(() => import('../componentes/JogoXadrez/JogoXadrez')))
 const JogoDoom = lazy(comEsperaMinima(() => import('../componentes/JogoDoom/JogoDoom')))
@@ -170,12 +169,6 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                             aoAbrir={() => abrirApp('app_config', 'config.exe')}
                         />
                         <IconeAreaDeTrabalho
-                            icone='/imagens/windows/jogos/icone2048.svg'
-                            nome='2048.exe'
-                            alt='abrir o jogo 2048'
-                            aoAbrir={() => abrirApp('app_2048', '2048.exe')}
-                        />
-                        <IconeAreaDeTrabalho
                             icone='/imagens/windows/jogos/iconeSudoku.svg'
                             nome='Sudoku.exe'
                             alt='abrir o Sudoku'
@@ -218,14 +211,6 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                         fecharApp={fecharApp}
                         minimizarApp={minimizarApp}
                         classeAnimacao={classeAnimacaoJanela('app_sudoku')}
-                    />
-                ))}
-
-                {guardar('2048.exe', (
-                    <Jogo2048
-                        fecharApp={fecharApp}
-                        minimizarApp={minimizarApp}
-                        classeAnimacao={classeAnimacaoJanela('app_2048')}
                     />
                 ))}
 

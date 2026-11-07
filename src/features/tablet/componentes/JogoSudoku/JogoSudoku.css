@@ -1,5 +1,5 @@
 /* sudoku.exe: tabuleiro 9×9 na esquerda; nível, tempo e teclado de números na direita.
-   Mesmas cores do Config (--config-*) para os botões, como no 2048 */
+   Mesmas cores do Config (--config-*) para os botões */
 
 .tablet-tela[data-tema='noturno'] .janela-sudoku {
     background: #07061a;

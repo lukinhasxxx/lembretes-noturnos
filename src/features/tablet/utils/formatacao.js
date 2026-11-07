@@ -76,9 +76,6 @@ export const levantarDados = () => {
         ler('sudoku-partida')?.jogo ? 'jogo salvo' : null,
     ], chaves.filter((chave) => chave.includes('sudoku')))
 
-    const recorde = ler('recorde-2048')
-    adicionar('2048', '2048', [recorde > 0 ? `recorde ${recorde}` : null], chaves.filter((chave) => chave.includes('2048')))
-
     adicionar('desempenho', 'Desempenho', [ler('sobre-desempenho') ? 'último teste' : null], ['sobre-desempenho'])
 
     contadas.add(CHAVE_LEMBRETES)
