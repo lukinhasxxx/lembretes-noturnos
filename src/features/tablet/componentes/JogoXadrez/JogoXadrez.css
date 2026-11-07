@@ -152,6 +152,76 @@
     max-width: 320px;
 }
 
+/* barra dos lances (☰ → "Lances"): por cima dos nomes e do ☰, da largura dos dois tabuleiros; a lista em linha
+   no meio e o ◀ ▶ ✕ na direita. Expandida, desce por cima dos tabuleiros (os avisos ficam acima dela) */
+.xadrez-barra-lances {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    /* acima do ☰ (8); os avisos (9) vêm depois e continuam por cima */
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: calc(var(--casa) * 16 + 40px);
+    max-width: calc(100% - 8px);
+    /* baixa, para caber na linha dos nomes (18px) sem cobrir a fileira de cima dos tabuleiros */
+    padding: 1px 3px;
+    border: 1px solid var(--config-borda);
+    border-radius: 8px;
+    background: rgb(229, 231, 250);
+    box-shadow: 0 6px 18px rgba(20, 10, 70, 0.22);
+    translate: -50% 0;
+    animation: config-categoria-entrando 0.15s ease-out;
+}
+
+.tablet-tela[data-tema='noturno'] .xadrez-barra-lances {
+    background: #120f33;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.xadrez-barra-lances .xadrez-lances {
+    flex: 1;
+    min-width: 0;
+}
+
+.xadrez-barra-lances .xadrez-historico {
+    padding: 2px 6px;
+}
+
+.xadrez-barra-lances .xadrez-lances-expandir {
+    height: 18px;
+    line-height: 18px;
+}
+
+.xadrez-barra-lances .config-botao {
+    padding: 1px 7px;
+    font-size: 11px;
+    line-height: 16px;
+}
+
+/* sem a linha de status da lateral ("Revendo: lance N"), o lance revisto acende na lista mesmo no meio da
+   partida (aí os lances não são botões) */
+.xadrez-barra-lances .xadrez-historico li.visto .xadrez-lance {
+    border-radius: 3px;
+    color: #fff;
+    background: var(--config-destaque);
+}
+
+.xadrez-barra-lances:has(.xadrez-lances.expandida) {
+    align-items: flex-start;
+}
+
+.xadrez-barra-lances .xadrez-lances.expandida .xadrez-historico {
+    max-height: 132px;
+}
+
+.xadrez-barra-lances .config-botao:disabled {
+    opacity: 0.4;
+    cursor: default;
+    box-shadow: none;
+}
+
 /* ---------- tabuleiro ---------- */
 .xadrez-tabuleiro {
     position: relative;
@@ -1578,7 +1648,9 @@ button.xadrez-modal-analise-numero.fixa {
 .tablet-tela[data-tema='pixel'] .xadrez-inicio,
 .tablet-tela[data-tema='pixel'] .xadrez-lista-opcoes,
 .tablet-tela[data-tema='pixel'] .xadrez-menu,
+.tablet-tela[data-tema='pixel'] .xadrez-barra-lances,
 .tablet-tela[data-tema='pixel'] .xadrez-modal-analise-quadro {
+    border-radius: 0;
     background: #1f4d26;
     border: 2px solid #f6e7a1;
     box-shadow: 4px 4px 0 rgba(4, 18, 10, 0.6);
