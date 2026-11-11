@@ -221,7 +221,7 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
                                         <span className='gerenciador-nome' role='gridcell'>
                                             {processo.icone
                                                 ? <img src={process.env.PUBLIC_URL + processo.icone} alt='' />
-                                                : <i className={`gerenciador-icone-sistema ${processo.tipo}`} aria-hidden='true' />}
+                                                : <i className={`gerenciador-icone-sistema ${processo.tipo}`} data-processo={processo.id} aria-hidden='true' />}
                                             {processo.nome}
                                         </span>
                                         <span role='gridcell' className='gerenciador-status'>{processo.status}</span>

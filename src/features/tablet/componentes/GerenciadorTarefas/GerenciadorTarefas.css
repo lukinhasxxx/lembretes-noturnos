@@ -201,9 +201,135 @@ button.gerenciador-linha span {
     text-align: right;
 }
 
-/* fundo de cada número conforme o uso (0 a 1, no --uso de cada célula) */
+/* fundo de cada número conforme o uso (0 a 1, no --uso de cada célula). Cada tema pode pôr por cima uma barrinha
+   que enche da esquerda para a direita (--gerenciador-barra: a imagem dela; --gerenciador-barra-altura) */
 button.gerenciador-linha .numero {
-    background: rgba(var(--gerenciador-uso), calc(0.12 + var(--uso, 0) * 0.45));
+    background-color: rgba(var(--gerenciador-uso), calc(0.12 + var(--uso, 0) * 0.45));
+    background-image: var(--gerenciador-barra, none);
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: calc(4% + var(--uso, 0) * 96%) var(--gerenciador-barra-altura, 2px);
+    transition: background-size 0.6s ease-out;
+}
+
+/* ---------- CyberOS: holograma. Linhas de varredura bem fracas no fundo, números em barras de neon
+   (ciano → violeta), a linha escolhida com um filete aceso na esquerda e os totais em gradiente ---------- */
+.tablet-tela[data-tema='padrao'] .gerenciador-corpo {
+    --gerenciador-barra: linear-gradient(90deg, #3dd6ff, #8a5cff);
+    --gerenciador-barra-altura: 2px;
+
+    background-image: repeating-linear-gradient(to bottom, rgba(106, 76, 255, 0.045) 0 1px, transparent 1px 3px);
+}
+
+.tablet-tela[data-tema='padrao'] button.gerenciador-linha .numero {
+    background-color: rgba(var(--gerenciador-uso), calc(0.06 + var(--uso, 0) * 0.3));
+    font-variant-numeric: tabular-nums;
+}
+
+.tablet-tela[data-tema='padrao'] .gerenciador-abas button.ativa {
+    border-image: linear-gradient(90deg, #3dd6ff, #8a5cff) 1;
+}
+
+.tablet-tela[data-tema='padrao'] .gerenciador-cabecalho .numero b {
+    background: linear-gradient(90deg, #2a1d80, #6a4cff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.tablet-tela[data-tema='padrao'] .gerenciador-grupo {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 9.5px;
+}
+
+.tablet-tela[data-tema='padrao'] button.gerenciador-linha.selecionada {
+    background: linear-gradient(90deg, rgba(61, 214, 255, 0.28), rgba(106, 76, 255, 0.16));
+    box-shadow: inset 2px 0 0 #3dd6ff;
+}
+
+/* ---------- NightOS: céu de estrelinhas no fundo (no bloco do NightOS lá embaixo), tudo com brilho de lua
+   (lilás) e o Sistema vira uma lua crescente ---------- */
+.tablet-tela[data-tema='noturno'] .gerenciador-corpo {
+    --gerenciador-barra: linear-gradient(90deg, rgba(185, 140, 255, 0.5), #e6dcff);
+    --gerenciador-barra-altura: 2px;
+}
+
+.tablet-tela[data-tema='noturno'] button.gerenciador-linha .numero {
+    background-color: rgba(var(--gerenciador-uso), calc(0.05 + var(--uso, 0) * 0.28));
+}
+
+/* o título da janela ficava escuro em cima do céu da barra */
+.tablet-tela[data-tema='noturno'] .gerenciador-titulo-janela {
+    color: #e6e3ff;
+}
+
+.tablet-tela[data-tema='noturno'] .gerenciador-cabecalho .numero b,
+.tablet-tela[data-tema='noturno'] .gerenciador-grupo {
+    text-shadow: 0 0 8px rgba(185, 140, 255, 0.6);
+}
+
+.tablet-tela[data-tema='noturno'] button.gerenciador-linha.selecionada {
+    background: rgba(185, 140, 255, 0.2);
+    box-shadow: 0 0 10px rgba(185, 140, 255, 0.35), inset 0 0 0 1px rgba(185, 140, 255, 0.45);
+}
+
+.tablet-tela[data-tema='noturno'] .gerenciador-icone-sistema[data-processo='sistema'] {
+    border-radius: 50%;
+    background: radial-gradient(circle at 70% 35%, transparent 0 4.5px, #e6dcff 5px);
+    filter: drop-shadow(0 0 3px rgba(185, 140, 255, 0.8));
+}
+
+/* ---------- PixelOS: barra de vida em blocos, totais em letra de 8 bits e o cursor ▶ de menu de jogo na
+   linha escolhida ---------- */
+.tablet-tela[data-tema='pixel'] .gerenciador-corpo {
+    --gerenciador-barra: repeating-linear-gradient(90deg, #ffd166 0 4px, transparent 4px 6px);
+    --gerenciador-barra-altura: 4px;
+}
+
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha .numero {
+    background-color: rgba(var(--gerenciador-uso), calc(0.05 + var(--uso, 0) * 0.2));
+    transition: none;
+}
+
+.tablet-tela[data-tema='pixel'] .gerenciador-cabecalho .numero b {
+    margin-bottom: 3px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    font-weight: normal;
+    color: #ffd166;
+    text-shadow: 2px 2px 0 #0f2a14;
+}
+
+.tablet-tela[data-tema='pixel'] .gerenciador-abas button.ativa {
+    border-bottom-width: 3px;
+}
+
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha.selecionada {
+    background: rgba(255, 209, 102, 0.22);
+}
+
+/* o ▶ pisca como em menu de jogo, no espaço que já sobra antes do ícone */
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha {
+    position: relative;
+}
+
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha.selecionada::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    width: 0;
+    height: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 5px solid #ffd166;
+    transform: translateY(-50%);
+    animation: gerenciador-cursor-pixel 0.9s steps(1) infinite;
+}
+
+@keyframes gerenciador-cursor-pixel {
+    50% { opacity: 0; }
 }
 
 .gerenciador-rodape {
@@ -275,7 +401,14 @@ button.gerenciador-linha .numero {
     --config-texto-suave: #9d97cf;
     --gerenciador-uso: 185, 140, 255;
 
-    background: linear-gradient(160deg, #0b0924 0%, #120f33 60%, #1a1448 100%);
+    background:
+        radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1px 1px at 38% 78%, rgba(255, 255, 255, 0.4), transparent),
+        radial-gradient(1px 1px at 63% 14%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1px 1px at 82% 61%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 92% 9%, rgba(230, 220, 255, 0.7), transparent),
+        radial-gradient(1px 1px at 24% 93%, rgba(255, 255, 255, 0.3), transparent),
+        linear-gradient(160deg, #0b0924 0%, #120f33 60%, #1a1448 100%);
     color: #e6e3ff;
 }
 
