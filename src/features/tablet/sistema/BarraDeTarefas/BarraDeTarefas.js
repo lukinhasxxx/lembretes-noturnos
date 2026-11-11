@@ -14,6 +14,9 @@ import { useSistemaTablet } from '../../contexts/SistemaTablet'
 import { TEMAS } from '../../hooks/useTemaSistema'
 import { useAbrirDestino } from '../../hooks/useAbrirDestino'
 
+// luz que segue o mouse na barra: no PixelOS ela anda de 4 em 4px, como um pixel
+const PASSO_DA_LUZ_PIXEL = 4
+
 // clique em "Idioma" no pop-up da bandeja: espera antes de abrir o Config (dá tempo do pop-up fechar)
 const ATRASO_ABRIR_CONFIG_IDIOMA_MS = 500
 
@@ -104,6 +107,32 @@ const BarraDeTarefas = ({ appsAbertos, aoClicarNoApp, aoAbrirApp, aoBloquear, ao
         }, ATRASO_ABRIR_CONFIG_IDIOMA_MS)
     }
 
+    // luz que acompanha o mouse por cima da barra (só mouse, no toque não tem "passar por cima"). Só acende em cima
+    // do que dá para clicar (botões da barra: iniciar, apps, bandeja...), como um aviso de "isso clica"; no vazio
+    // ela apaga. A posição vai direto nas variáveis CSS da barra, sem redesenhar o React. O modal pode estar
+    // escalado: divide pela escala
+    const barraRef = useRef(null)
+    const moverLuz = (evento) => {
+        const barra = barraRef.current
+        if (evento.pointerType !== 'mouse' || !barra) return
+        if (!evento.target.closest('.botao-barra-de-tarefas, .botao-mostrar-area-de-trabalho')) {
+            barra.classList.remove('com-luz')
+            return
+        }
+        const caixa = barra.getBoundingClientRect()
+        const escala = caixa.width / barra.offsetWidth || 1
+        let x = (evento.clientX - caixa.left) / escala
+        let y = (evento.clientY - caixa.top) / escala
+        if (tema === TEMAS.pixel) {
+            x = Math.round(x / PASSO_DA_LUZ_PIXEL) * PASSO_DA_LUZ_PIXEL
+            y = Math.round(y / PASSO_DA_LUZ_PIXEL) * PASSO_DA_LUZ_PIXEL
+        }
+        barra.style.setProperty('--luz-x', `${x}px`)
+        barra.style.setProperty('--luz-y', `${y}px`)
+        barra.classList.add('com-luz')
+    }
+    const apagarLuz = () => barraRef.current?.classList.remove('com-luz')
+
     // abre um app ou um lugar do Config (pesquisa do menu iniciar e botões das notificações)
     const abrirDestino = useAbrirDestino()
 
@@ -121,7 +150,8 @@ const BarraDeTarefas = ({ appsAbertos, aoClicarNoApp, aoAbrirApp, aoBloquear, ao
     }
 
     return (
-        <div className='barra-de-tarefas'>
+        <div ref={barraRef} className='barra-de-tarefas' onPointerMove={moverLuz} onPointerLeave={apagarLuz}>
+            <span className='barra-de-tarefas-luz' aria-hidden='true' />
             <div ref={menuIniciar.areaRef} className='barra-de-tarefas-area-menu-iniciar'>
                 {/* a lua é a logo do tema noturno, o sol a do PixelOS; no original fica o ícone de sempre */}
                 {tema === TEMAS.noturno ? (

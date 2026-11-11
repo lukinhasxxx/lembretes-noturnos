@@ -113,6 +113,83 @@
     text-shadow: 0 0 6px rgba(185, 140, 255, 0.45);
 }
 
+/* luz que segue o mouse (posição em --luz-x/--luz-y, ver BarraDeTarefas.js): ilumina só a volta do cursor, na cor de
+   cada tema. Fica por cima dos botões (é o primeiro filho posicionado, os pop-ups vêm depois e ficam por cima dela),
+   mas não pega clique. Acende e apaga devagar ao entrar e sair da barra */
+.tablet-tela .barra-de-tarefas-luz {
+    --luz-cor: 110, 240, 255;
+    position: absolute;
+    inset: 0;
+    /* o círculo de blocos do PixelOS não passa para fora da barra */
+    overflow: hidden;
+    background: radial-gradient(circle 40px at var(--luz-x, -100px) var(--luz-y, -100px),
+        rgba(var(--luz-cor), 0.36), rgba(var(--luz-cor), 0.12) 45%, transparent 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease-out;
+}
+
+.tablet-tela .barra-de-tarefas.com-luz .barra-de-tarefas-luz {
+    opacity: 1;
+}
+
+/* CyberOS: o ciano do neon com a borda puxando para o violeta, e um fio aceso no alto da barra, só em cima do cursor */
+.tablet-tela[data-tema='padrao'] .barra-de-tarefas-luz {
+    background:
+        radial-gradient(circle 70px at var(--luz-x, -100px) 0, rgb(150, 248, 255), transparent 100%) top / 100% 1.5px no-repeat,
+        radial-gradient(circle 40px at var(--luz-x, -100px) var(--luz-y, -100px),
+            rgba(110, 240, 255, 0.36), rgba(185, 140, 255, 0.14) 45%, transparent 100%);
+}
+
+/* NightOS: luar lilás, um pouco mais largo e com o miolo quase branco */
+.tablet-tela[data-tema='noturno'] .barra-de-tarefas-luz {
+    --luz-cor: 185, 140, 255;
+    background: radial-gradient(circle 46px at var(--luz-x, -100px) var(--luz-y, -100px),
+        rgba(230, 220, 255, 0.36), rgba(var(--luz-cor), 0.18) 40%, transparent 100%);
+}
+
+/* PixelOS: um círculo de luz feito de blocos de 4px (pixel art), em 3 tons do miolo para fora, andando de 4 em 4px.
+   É um bloco só (o do meio) e os outros são sombras dele; acende/apaga sem fade */
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas-luz {
+    background: none;
+    transition: none;
+}
+
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas-luz::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--luz-x, -100px) - 2px);
+    top: calc(var(--luz-y, -100px) - 2px);
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 243, 176, 0.3);
+    box-shadow:
+        -8px -20px rgba(255, 209, 102, 0.08), -4px -20px rgba(255, 209, 102, 0.08), 0px -20px rgba(255, 209, 102, 0.08), 4px -20px rgba(255, 209, 102, 0.08),
+        8px -20px rgba(255, 209, 102, 0.08), -12px -16px rgba(255, 209, 102, 0.08), -8px -16px rgba(255, 209, 102, 0.08), -4px -16px rgba(255, 209, 102, 0.08),
+        0px -16px rgba(255, 209, 102, 0.08), 4px -16px rgba(255, 209, 102, 0.08), 8px -16px rgba(255, 209, 102, 0.08), 12px -16px rgba(255, 209, 102, 0.08),
+        -16px -12px rgba(255, 209, 102, 0.08), -12px -12px rgba(255, 209, 102, 0.08), -8px -12px rgba(255, 209, 102, 0.08), -4px -12px rgba(255, 209, 102, 0.18),
+        0px -12px rgba(255, 209, 102, 0.18), 4px -12px rgba(255, 209, 102, 0.18), 8px -12px rgba(255, 209, 102, 0.08), 12px -12px rgba(255, 209, 102, 0.08),
+        16px -12px rgba(255, 209, 102, 0.08), -20px -8px rgba(255, 209, 102, 0.08), -16px -8px rgba(255, 209, 102, 0.08), -12px -8px rgba(255, 209, 102, 0.08),
+        -8px -8px rgba(255, 209, 102, 0.18), -4px -8px rgba(255, 209, 102, 0.18), 0px -8px rgba(255, 209, 102, 0.18), 4px -8px rgba(255, 209, 102, 0.18),
+        8px -8px rgba(255, 209, 102, 0.18), 12px -8px rgba(255, 209, 102, 0.08), 16px -8px rgba(255, 209, 102, 0.08), 20px -8px rgba(255, 209, 102, 0.08),
+        -20px -4px rgba(255, 209, 102, 0.08), -16px -4px rgba(255, 209, 102, 0.08), -12px -4px rgba(255, 209, 102, 0.18), -8px -4px rgba(255, 209, 102, 0.18),
+        -4px -4px rgba(255, 243, 176, 0.3), 0px -4px rgba(255, 243, 176, 0.3), 4px -4px rgba(255, 243, 176, 0.3), 8px -4px rgba(255, 209, 102, 0.18),
+        12px -4px rgba(255, 209, 102, 0.18), 16px -4px rgba(255, 209, 102, 0.08), 20px -4px rgba(255, 209, 102, 0.08), -20px 0px rgba(255, 209, 102, 0.08),
+        -16px 0px rgba(255, 209, 102, 0.08), -12px 0px rgba(255, 209, 102, 0.18), -8px 0px rgba(255, 209, 102, 0.18), -4px 0px rgba(255, 243, 176, 0.3),
+        4px 0px rgba(255, 243, 176, 0.3), 8px 0px rgba(255, 209, 102, 0.18), 12px 0px rgba(255, 209, 102, 0.18), 16px 0px rgba(255, 209, 102, 0.08),
+        20px 0px rgba(255, 209, 102, 0.08), -20px 4px rgba(255, 209, 102, 0.08), -16px 4px rgba(255, 209, 102, 0.08), -12px 4px rgba(255, 209, 102, 0.18),
+        -8px 4px rgba(255, 209, 102, 0.18), -4px 4px rgba(255, 243, 176, 0.3), 0px 4px rgba(255, 243, 176, 0.3), 4px 4px rgba(255, 243, 176, 0.3),
+        8px 4px rgba(255, 209, 102, 0.18), 12px 4px rgba(255, 209, 102, 0.18), 16px 4px rgba(255, 209, 102, 0.08), 20px 4px rgba(255, 209, 102, 0.08),
+        -20px 8px rgba(255, 209, 102, 0.08), -16px 8px rgba(255, 209, 102, 0.08), -12px 8px rgba(255, 209, 102, 0.08), -8px 8px rgba(255, 209, 102, 0.18),
+        -4px 8px rgba(255, 209, 102, 0.18), 0px 8px rgba(255, 209, 102, 0.18), 4px 8px rgba(255, 209, 102, 0.18), 8px 8px rgba(255, 209, 102, 0.18),
+        12px 8px rgba(255, 209, 102, 0.08), 16px 8px rgba(255, 209, 102, 0.08), 20px 8px rgba(255, 209, 102, 0.08), -16px 12px rgba(255, 209, 102, 0.08),
+        -12px 12px rgba(255, 209, 102, 0.08), -8px 12px rgba(255, 209, 102, 0.08), -4px 12px rgba(255, 209, 102, 0.18), 0px 12px rgba(255, 209, 102, 0.18),
+        4px 12px rgba(255, 209, 102, 0.18), 8px 12px rgba(255, 209, 102, 0.08), 12px 12px rgba(255, 209, 102, 0.08), 16px 12px rgba(255, 209, 102, 0.08),
+        -12px 16px rgba(255, 209, 102, 0.08), -8px 16px rgba(255, 209, 102, 0.08), -4px 16px rgba(255, 209, 102, 0.08), 0px 16px rgba(255, 209, 102, 0.08),
+        4px 16px rgba(255, 209, 102, 0.08), 8px 16px rgba(255, 209, 102, 0.08), 12px 16px rgba(255, 209, 102, 0.08), -8px 20px rgba(255, 209, 102, 0.08),
+        -4px 20px rgba(255, 209, 102, 0.08), 0px 20px rgba(255, 209, 102, 0.08), 4px 20px rgba(255, 209, 102, 0.08), 8px 20px rgba(255, 209, 102, 0.08);
+}
+
 /* não é posicionada: o menu iniciar (absolute) se posiciona pela barra inteira */
 .barra-de-tarefas-area-menu-iniciar {
     display: flex;
