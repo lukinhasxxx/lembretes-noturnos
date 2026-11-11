@@ -1,9 +1,10 @@
-// Registro dos apps do sistema do tablet. Barra de tarefas, menu iniciar (e depois a área de trabalho)
+// Registro dos apps do sistema do tablet. Barra de tarefas, menu iniciar, pesquisa e área de trabalho
 // desenham os apps a partir daqui: app novo = uma entrada nova nesta lista.
 // telas: todas as telas que pertencem ao app (para saber qual app está na frente)
-// telaInicial: tela que abre quando o app é aberto pelo menu iniciar
+// telaInicial: tela que abre quando o app é aberto (menu iniciar, pesquisa ou ícone da área de trabalho)
 // tamanhoIconeBarra: altura do ícone na barra de tarefas, em px (cada imagem tem uma margem interna diferente)
 // fixado: false = fica de fora dos blocos "Fixados" do menu iniciar (continua na lista de apps e na pesquisa)
+// naAreaDeTrabalho: false = sem ícone na área de trabalho (os outros aparecem lá sozinhos, na ordem desta lista)
 // flutuante: true = janela menor, no meio da tela e arrastável, com a tela de antes atrás (ver useAreaDeTrabalho)
 export const APPS = {
     app_lembretes: {
@@ -55,6 +56,7 @@ export const APPS = {
         telaInicial: 'gerenciador.exe',
         tamanhoIconeBarra: 26,
         fixado: false,
+        naAreaDeTrabalho: false,
         flutuante: true,
     },
 }

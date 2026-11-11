@@ -37,6 +37,9 @@ const JogoSudoku = lazy(comEsperaMinima(() => import('../componentes/JogoSudoku/
 const JogoXadrez = lazy(comEsperaMinima(() => import('../componentes/JogoXadrez/JogoXadrez')))
 const JogoDoom = lazy(comEsperaMinima(() => import('../componentes/JogoDoom/JogoDoom')))
 
+// os apps que ganham ícone na área de trabalho (todos do registro, menos os marcados com naAreaDeTrabalho: false)
+const APPS_NA_AREA_DE_TRABALHO = Object.values(APPS).filter((app) => app.naAreaDeTrabalho !== false)
+
 // PixelOS: a hora da mata atrás de cada janela do app de lembretes (0 = manhã, 1 = noite; ver CenaMata.js)
 const HORA_DA_MATA_NO_ABOUT = 0
 const HORA_DA_MATA_NOS_LEMBRETES = 1
@@ -200,39 +203,19 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
             
                 {/* aqui manda a partir da area de trabalho */}
                 {/* icone */}
-                {/* ícones da área de trabalho: mesmo molde para todos, em grade (desce 3 e vai para a direita) */}
+                {/* ícones da área de trabalho: um para cada app do registro (apps.config.js), na ordem dele, em grade
+                    (desce 3 e vai para a direita). App novo aparece aqui sozinho; naAreaDeTrabalho: false fica de fora */}
                 {telaVisivel('desktop') && (
                     <div className='icones-area-de-trabalho'>
-                        <IconeAreaDeTrabalho
-                            icone='/imagens/windows/lembretesIcone.png'
-                            nome='Lembretes.exe'
-                            alt='abrir lembretes'
-                            aoAbrir={() => abrirApp('app_lembretes', 'about.exe')}
-                        />
-                        <IconeAreaDeTrabalho
-                            icone='/imagens/windows/ledIcone.png'
-                            nome='Config.exe'
-                            alt='abrir configurações'
-                            aoAbrir={() => abrirApp('app_config', 'config.exe')}
-                        />
-                        <IconeAreaDeTrabalho
-                            icone='/imagens/windows/jogos/iconeSudoku.svg'
-                            nome='Sudoku.exe'
-                            alt='abrir o Sudoku'
-                            aoAbrir={() => abrirApp('app_sudoku', 'sudoku.exe')}
-                        />
-                        <IconeAreaDeTrabalho
-                            icone='/imagens/windows/jogos/iconeXadrez.svg'
-                            nome='Xadrez.exe'
-                            alt='abrir o xadrez'
-                            aoAbrir={() => abrirApp('app_xadrez', 'xadrez.exe')}
-                        />
-                        <IconeAreaDeTrabalho
-                            icone='/imagens/windows/jogos/iconeDoom.svg'
-                            nome='DOOM.exe'
-                            alt='abrir o DOOM'
-                            aoAbrir={() => abrirApp('app_doom', 'doom.exe')}
-                        />
+                        {APPS_NA_AREA_DE_TRABALHO.map((app) => (
+                            <IconeAreaDeTrabalho
+                                key={app.id}
+                                icone={app.icone}
+                                nome={`${app.nome}.exe`}
+                                alt={`Abrir ${app.nome}`}
+                                aoAbrir={() => abrirApp(app.id, app.telaInicial)}
+                            />
+                        ))}
                     </div>
                 )}
 
