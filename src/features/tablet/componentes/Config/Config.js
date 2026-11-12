@@ -16,6 +16,7 @@ import { useIdioma } from '../../../../shared/i18n/Idioma'
 import { aleatorioEntre } from '../../../../shared/utils/aleatorio'
 import SecaoFormatar from '../SecaoFormatar/SecaoFormatar'
 import CenaMata from '../../sistema/CenaMata/CenaMata'
+import { WALLPAPERS_PRONTOS } from '../../wallpapers.config'
 
 // horaNaMata: no PixelOS, o fundo de cada categoria é a mata numa hora do dia (0 manhã → 1 noite): o Config
 // vai anoitecendo de uma categoria para a outra. luz: o nome dessa hora, que o CSS usa para as cores da página
@@ -25,15 +26,6 @@ const CATEGORIAS = [
     { id: 'cena', nome: 'Cena', frase: 'Ajuste o que está à sua volta na varanda.', Icone: IconeCena, horaNaMata: 0.35, luz: 'tarde' },
     { id: 'sistema', nome: 'Sistema', frase: 'Tela, data e hora, idioma e formatar.', Icone: IconeSistema, horaNaMata: 0.65, luz: 'anoitecer' },
     { id: 'sobre', nome: 'Sobre', frase: 'O que roda neste tablet.', Icone: IconeSobre, horaNaMata: 1, luz: 'noite' },
-]
-
-// miniatura: versão pequena (400×250) só para o quadradinho da galeria; ao clicar, aplica a imagem cheia (src).
-// O GIF não tem miniatura: continua animado na galeria
-const WALLPAPERS_PRONTOS = [
-    { id: 1, src: '/imagens/windows/previasWallpaper/previa1.png', miniatura: '/imagens/windows/previasWallpaper/miniaturas/previa1.webp', alt: 'Previa 1' },
-    { id: 2, src: '/imagens/windows/previasWallpaper/previa2.png', miniatura: '/imagens/windows/previasWallpaper/miniaturas/previa2.webp', alt: 'Previa 2' },
-    { id: 3, src: '/imagens/windows/previasWallpaper/previa3.gif', alt: 'Previa 3' },
-    { id: 4, src: '/imagens/windows/previasWallpaper/previa4.png', miniatura: '/imagens/windows/previasWallpaper/miniaturas/previa4.webp', alt: 'Previa 4' },
 ]
 
 // cabeçalho de cada categoria: nome e uma frase (a página nunca começa "vazia")

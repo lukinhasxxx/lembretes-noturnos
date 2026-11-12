@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { ModalTablet, TabletMesa, acabouDeFormatar, useSistemaTablet } from './features/tablet';
 import { MuralDeNotas, VisibilidadePainelProvider } from './features/mural';
-import { PlayerRadio, MiniPlayer } from './features/radio';
+import { PlayerRadio, MiniPlayer, PLAYLIST } from './features/radio';
 import { Palco, Ancora } from './features/cena';
 import { JanelaArrastavel, MINI_PLAYER, MODAL_TABLET } from './features/hud';
 import { ModoCelular } from './features/celular';
@@ -52,16 +52,8 @@ useEffect(() => {
 
 
 const audioRef = useRef(null);
-const playlist = [
-  {nome:"Good Night\nFFASounds", src:"/audio/track1.mp3"},
-  {nome:"4ÆM\nGrimes", src:"/audio/track2.mp3"},
-  {nome:"Backyard\nLofium", src:"/audio/track3.mp3"},
-  {nome:"Antagonistic\nChris Cardena", src:"/audio/track4.mp3"},
-  {nome:"Shadow of Winter\nFrosty", src:"/audio/track5.mp3"},
-  {nome:"Rain\nLo-fi Ambience", src:"/audio/track6.mp3"},
-  {nome:"Oblivion\nGrimes", src:"/audio/track7.mp3"},
-  {nome:"Bonham's Goodbye\nSebastian Robertson", src:"/audio/track8.mp3"}
-  ]
+// as faixas ficam em features/radio/playlist.js (a pasta Músicas do tablet lê a mesma lista)
+const playlist = PLAYLIST
 
 const [musicas] = useState(playlist);
 const [indiceMusicaAtual, setIndiceMusicaAtual] = useState(0);
