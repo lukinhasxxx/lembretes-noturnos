@@ -15,6 +15,7 @@ const PESO_DOS_APPS = {
     app_config: { cpu: 2, memoria: 41 },
     app_lembretes: { cpu: 1, memoria: 19 },
     app_gerenciador: { cpu: 3, memoria: 16 },
+    app_arquivos: { cpu: 1, memoria: 28 },
 }
 // a cada quanto os números mudam (como o "Velocidade de atualização: Normal" do Windows)
 const ATUALIZAR_A_CADA_MS = 1200

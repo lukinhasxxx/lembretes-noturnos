@@ -5,6 +5,7 @@
 // tamanhoIconeBarra: altura do ícone na barra de tarefas, em px (cada imagem tem uma margem interna diferente)
 // fixado: false = fica de fora dos blocos "Fixados" do menu iniciar (continua na lista de apps e na pesquisa)
 // naAreaDeTrabalho: false = sem ícone na área de trabalho (os outros aparecem lá sozinhos, na ordem desta lista)
+// jogo: true = aparece na pasta Jogos do app Arquivos
 // flutuante: true = janela menor, no meio da tela e arrastável, com a tela de antes atrás (ver useAreaDeTrabalho)
 export const APPS = {
     app_lembretes: {
@@ -30,6 +31,7 @@ export const APPS = {
         telas: ['sudoku.exe'],
         telaInicial: 'sudoku.exe',
         tamanhoIconeBarra: 26,
+        jogo: true,
     },
     app_xadrez: {
         id: 'app_xadrez',
@@ -38,6 +40,7 @@ export const APPS = {
         telas: ['xadrez.exe'],
         telaInicial: 'xadrez.exe',
         tamanhoIconeBarra: 26,
+        jogo: true,
     },
     app_doom: {
         id: 'app_doom',
@@ -46,6 +49,17 @@ export const APPS = {
         telas: ['doom.exe'],
         telaInicial: 'doom.exe',
         tamanhoIconeBarra: 26,
+        jogo: true,
+    },
+    // explorador: as pastas do sistema (Jogos, Músicas, Imagens, Sistema), com coisas de verdade dentro
+    app_arquivos: {
+        id: 'app_arquivos',
+        nome: 'Arquivos',
+        icone: '/imagens/windows/arquivosIcone.svg',
+        telas: ['arquivos.exe'],
+        telaInicial: 'arquivos.exe',
+        tamanhoIconeBarra: 24,
+        flutuante: true,
     },
     // abre pelo botão direito (barra de tarefas ou área de trabalho) ou pelo menu iniciar
     app_gerenciador: {

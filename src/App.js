@@ -117,6 +117,15 @@ audioRef.current.pause();
   setfoiDesligadoComBotao(false);
 }
 
+// arquivo de música aberto no tablet (pasta Músicas do app Arquivos): liga o rádio já tocando aquela faixa
+const tocarFaixa = (indice) => {
+  setIndiceMusicaAtual(indice)
+  setRadioLigado(true)
+  setEstaTocando(true)
+  setFoiPausadoManualmente(false)
+  setfoiDesligadoComBotao(true)
+}
+
 // Liga o mural pela primeira vez (com a animação de inicialização) e fecha o tablet para a pessoa ver.
 // Usado ao mandar o primeiro lembrete e pelo botão "Mostrar painel" quando já existem lembretes salvos.
 const ligarMuralComAnimacao = () => {
@@ -360,6 +369,8 @@ useEffect(() => {
       aoMudarVolume={setVolume}
       musicaTocando={estaTocando}
       aoDesligarRadio={gerenciarDesligamentoRadio}
+      indiceMusicaAtual={indiceMusicaAtual}
+      aoTocarFaixa={tocarFaixa}
     />
 </JanelaArrastavel>
  }

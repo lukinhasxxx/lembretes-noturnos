@@ -19,6 +19,7 @@ import CenaMata from '../sistema/CenaMata/CenaMata'
 import MenuDeContexto from '../sistema/MenuDeContexto/MenuDeContexto'
 import { useMenuDeContexto } from '../sistema/MenuDeContexto/useMenuDeContexto'
 import GerenciadorTarefas from '../componentes/GerenciadorTarefas/GerenciadorTarefas'
+import Arquivos from '../componentes/Arquivos/Arquivos'
 import { useAbrirDestino } from '../hooks/useAbrirDestino'
 import { useIdioma } from '../../../shared/i18n/Idioma'
 import { ESTADOS_SISTEMA } from '../tablet.config'
@@ -47,7 +48,7 @@ const HORA_DA_MATA_NOS_LEMBRETES = 1
 // Modal do tablet: desenha o sistema (área de trabalho, apps, barra, telas do sistema).
 // O estado do sistema (ligado/bloqueado..., tela na frente, apps abertos, wallpaper) vem do SistemaTabletProvider,
 // o mesmo que o tablet da mesa lê; aqui fica só o que é da interface do modal (texto digitado). O Config.exe fica no componente Config.
-const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente, haLembretesSalvos, muralJaTeveLembretes, aoLigarMural, aoMostrarPainel, corNeon, radioLigado, volume, aoMudarVolume, musicaTocando, aoDesligarRadio}) => {
+const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente, haLembretesSalvos, muralJaTeveLembretes, aoLigarMural, aoMostrarPainel, corNeon, radioLigado, volume, aoMudarVolume, musicaTocando, aoDesligarRadio, indiceMusicaAtual, aoTocarFaixa}) => {
 
     const {alterarVisibilidadePainel, textoBotao, mostrarPainel} = useContext(VisibilidadePainelContext)
     const {
@@ -251,6 +252,18 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                         classeAnimacao={classeAnimacaoJanela('app_gerenciador')}
                         radioLigado={radioLigado}
                         aoDesligarRadio={aoDesligarRadio}
+                    />
+                ))}
+
+                {/* explorador: as pastas do sistema (abrir uma música toca no rádio da varanda) */}
+                {guardar('arquivos.exe', (
+                    <Arquivos
+                        fecharApp={fecharApp}
+                        minimizarApp={minimizarApp}
+                        classeAnimacao={classeAnimacaoJanela('app_arquivos')}
+                        indiceMusicaAtual={indiceMusicaAtual}
+                        musicaTocando={musicaTocando}
+                        aoTocarFaixa={aoTocarFaixa}
                     />
                 ))}
 
