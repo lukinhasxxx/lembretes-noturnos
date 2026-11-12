@@ -1,10 +1,11 @@
 import './GerenciadorTarefas.css'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import WindowBar from '../../sistema/WindowBar/WindowBar'
 import { APPS, appDaTela } from '../../apps.config'
 import { NOME_SISTEMA_POR_TEMA } from '../../tablet.config'
 import { TEMAS } from '../../hooks/useTemaSistema'
 import { useSistemaTablet } from '../../contexts/SistemaTablet'
+import { useJanelaFlutuante } from '../../hooks/useJanelaFlutuante'
 
 // quanto cada app "pesa" (de mentira, mas com cara de verdade: o DOOM pesa mais que o Sudoku). cpu em %, memória em MB
 const PESO_DOS_APPS = {
@@ -17,8 +18,6 @@ const PESO_DOS_APPS = {
 }
 // a cada quanto os números mudam (como o "Velocidade de atualização: Normal" do Windows)
 const ATUALIZAR_A_CADA_MS = 1200
-// altura da barra de tarefas (a janela não desce para baixo dela ao arrastar)
-const ALTURA_BARRA_DE_TAREFAS = 32
 
 // sobe e desce um pouco em volta do peso: a janela da frente trabalha mais, a de trás quase para
 const oscilar = (base, naFrente) => {
@@ -41,46 +40,8 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
     // pedindo confirmação para finalizar o sistema (desliga o tablet)
     const [confirmarSistema, setConfirmarSistema] = useState(false)
     const naFrente = telaAtiva === 'gerenciador.exe'
-    // janela flutuante: posição dentro da tela do tablet (null = ainda não mediu; começa no meio) e o arraste
-    const janelaRef = useRef(null)
-    const [posicao, setPosicao] = useState(null)
-    const arrasteRef = useRef(null)
-
-    // abre no meio da área de trabalho (acima da barra de tarefas)
-    useLayoutEffect(() => {
-        const janela = janelaRef.current
-        const tela = janela?.offsetParent
-        if (!janela || !tela || posicao) return
-        setPosicao({
-            x: Math.round((tela.clientWidth - janela.offsetWidth) / 2),
-            y: Math.round((tela.clientHeight - ALTURA_BARRA_DE_TAREFAS - janela.offsetHeight) / 2),
-        })
-    }, [posicao])
-
-    // arrastar pela barra da janela (menos pelos botões de minimizar/fechar), sem sair da área de trabalho.
-    // O modal pode estar escalado: o quanto o mouse andou é dividido pela escala
-    const comecarArraste = (evento) => {
-        if (evento.button !== 0 || evento.target.closest('.window-bar-botoes') || !posicao) return
-        const tela = janelaRef.current.offsetParent
-        const escala = tela.getBoundingClientRect().width / tela.offsetWidth || 1
-        arrasteRef.current = { inicioX: evento.clientX, inicioY: evento.clientY, posicao, escala }
-        evento.currentTarget.setPointerCapture(evento.pointerId)
-    }
-    const arrastar = (evento) => {
-        const arraste = arrasteRef.current
-        if (!arraste) return
-        const janela = janelaRef.current
-        const tela = janela.offsetParent
-        const limiteX = tela.clientWidth - janela.offsetWidth
-        const limiteY = tela.clientHeight - ALTURA_BARRA_DE_TAREFAS - janela.offsetHeight
-        setPosicao({
-            x: Math.min(limiteX, Math.max(0, arraste.posicao.x + (evento.clientX - arraste.inicioX) / arraste.escala)),
-            y: Math.min(limiteY, Math.max(0, arraste.posicao.y + (evento.clientY - arraste.inicioY) / arraste.escala)),
-        })
-    }
-    const soltar = () => {
-        arrasteRef.current = null
-    }
+    // janela flutuante: no meio da tela, arrastável pela barra
+    const { janelaRef, estilo, eventosDaAlca } = useJanelaFlutuante()
 
     // só atualiza com a janela na frente (escondida, não gasta nada)
     useEffect(() => {
@@ -166,16 +127,9 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
         <div
             ref={janelaRef}
             className={`janela-gerenciador janela-flutuante ${classeAnimacao}`}
-            // antes de medir, fica invisível (senão pisca no canto antes de ir para o meio)
-            style={posicao ? { left: posicao.x, top: posicao.y } : { visibility: 'hidden' }}
+            style={estilo}
         >
-            <div
-                className='gerenciador-alca'
-                onPointerDown={comecarArraste}
-                onPointerMove={arrastar}
-                onPointerUp={soltar}
-                onPointerCancel={soltar}
-            >
+            <div className='gerenciador-alca' {...eventosDaAlca}>
                 <WindowBar fecharApp={fecharApp} minimizarApp={minimizarApp} idDoAppPraFechar='app_gerenciador' escura={tema === TEMAS.noturno}>
                     <div className='gerenciador-titulo-janela'>
                         <img src={process.env.PUBLIC_URL + APPS.app_gerenciador.icone} alt='' />
