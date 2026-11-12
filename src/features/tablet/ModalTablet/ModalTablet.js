@@ -48,7 +48,7 @@ const HORA_DA_MATA_NOS_LEMBRETES = 1
 // Modal do tablet: desenha o sistema (área de trabalho, apps, barra, telas do sistema).
 // O estado do sistema (ligado/bloqueado..., tela na frente, apps abertos, wallpaper) vem do SistemaTabletProvider,
 // o mesmo que o tablet da mesa lê; aqui fica só o que é da interface do modal (texto digitado). O Config.exe fica no componente Config.
-const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente, haLembretesSalvos, muralJaTeveLembretes, aoLigarMural, aoMostrarPainel, corNeon, radioLigado, volume, aoMudarVolume, musicaTocando, aoDesligarRadio, indiceMusicaAtual, aoTocarFaixa}) => {
+const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente, haLembretesSalvos, muralJaTeveLembretes, aoLigarMural, aoMostrarPainel, corNeon, radioLigado, volume, aoMudarVolume, musicaTocando, aoDesligarRadio, indiceMusicaAtual, aoTocarFaixa, musicas, aoAdicionarMusicas, aoRemoverMusica}) => {
 
     const {alterarVisibilidadePainel, textoBotao, mostrarPainel} = useContext(VisibilidadePainelContext)
     const {
@@ -264,6 +264,9 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                         indiceMusicaAtual={indiceMusicaAtual}
                         musicaTocando={musicaTocando}
                         aoTocarFaixa={aoTocarFaixa}
+                        musicas={musicas}
+                        aoAdicionarMusicas={aoAdicionarMusicas}
+                        aoRemoverMusica={aoRemoverMusica}
                     />
                 ))}
 

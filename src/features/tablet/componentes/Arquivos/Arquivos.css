@@ -537,3 +537,82 @@
 .tablet-tela[data-tema='pixel'] .arquivos-equalizador i {
     animation-timing-function: steps(3);
 }
+
+/* ---------- músicas da pessoa: dica, área de soltar e "Tirar da pasta" ---------- */
+.arquivos-meio {
+    position: relative;
+}
+
+/* a dica fica no fim da lista, ocupando a largura toda */
+.arquivos-dica {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 4px;
+    padding: 7px 10px;
+    box-sizing: border-box;
+    border: 1px dashed color-mix(in srgb, var(--arquivos-destaque) 55%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--arquivos-destaque) 8%, transparent);
+    color: var(--arquivos-suave);
+    font-size: 10.5px;
+    line-height: 1.35;
+}
+
+.arquivos-dica b {
+    color: var(--arquivos-destaque);
+}
+
+.arquivos-dica button,
+.arquivos-tirar {
+    all: unset;
+    flex-shrink: 0;
+    padding: 3px 8px;
+    border: 1px solid var(--arquivos-borda);
+    border-radius: 4px;
+    background: var(--arquivos-lateral);
+    color: var(--arquivos-texto);
+    font-size: 10.5px;
+    cursor: pointer;
+}
+
+.arquivos-dica button:hover,
+.arquivos-tirar:hover {
+    border-color: var(--arquivos-destaque);
+}
+
+.arquivos-tirar {
+    margin-left: 8px;
+    padding: 0 6px;
+}
+
+/* arrastando um arquivo por cima: a parte do conteúdo vira um alvo tracejado com o recado no meio */
+.arquivos-soltar-aqui {
+    position: absolute;
+    inset: 6px 6px 6px 134px;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--arquivos-destaque);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--arquivos-fundo) 82%, var(--arquivos-destaque));
+    color: var(--arquivos-destaque);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-dica,
+.tablet-tela[data-tema='pixel'] .arquivos-dica button,
+.tablet-tela[data-tema='pixel'] .arquivos-tirar,
+.tablet-tela[data-tema='pixel'] .arquivos-soltar-aqui {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-soltar-aqui {
+    border-style: dashed;
+    border-width: 3px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    font-weight: normal;
+}

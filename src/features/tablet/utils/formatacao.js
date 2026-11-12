@@ -1,10 +1,11 @@
 import { PREFIXO_CHAVE } from '../../../shared/hooks/useEstadoPersistido'
 import { NOME_SISTEMA_POR_TEMA } from '../tablet.config'
 import { apagarBanco, apagarBancoDoSite } from './wallpaperSalvo'
+import { BANCO_DAS_MUSICAS } from '../../radio/musicasSalvas'
 
 // Formatar (Config → Sistema): o que este site guardou no navegador, resumido com números para a confirmação,
-// e a formatação de verdade. Só mexe no que é deste site (chaves com o PREFIXO_CHAVE, o banco de wallpapers e o
-// dos saves do DOOM):
+// e a formatação de verdade. Só mexe no que é deste site (chaves com o PREFIXO_CHAVE, o banco de wallpapers, o
+// das músicas que a pessoa pôs na pasta Músicas e o dos saves do DOOM):
 // o domínio do GitHub Pages é dividido com outros projetos.
 
 // saves e configuração do DOOM: o Dwasm guarda no IndexedDB com o nome do ponto de montagem (/dwasm, ver
@@ -101,7 +102,7 @@ export const arquivosParaApagar = (apagarLembretes) => [
 // (os bancos primeiro, porque é assíncrono: as chaves saem logo antes do recarregar, sem dar tempo de algum
 // componente gravar de novo)
 export const formatarDeVerdade = async ({ apagarLembretes }) => {
-    await Promise.all([apagarBancoDoSite(), apagarBanco(BANCO_DO_DOOM)])
+    await Promise.all([apagarBancoDoSite(), apagarBanco(BANCO_DO_DOOM), apagarBanco(BANCO_DAS_MUSICAS)])
     chavesSalvas()
         .filter((chave) => apagarLembretes || chave !== CHAVE_LEMBRETES)
         .forEach((chave) => {

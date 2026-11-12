@@ -11,6 +11,9 @@ import { useJanelaFlutuante } from '../../hooks/useJanelaFlutuante'
 import { useTrocaDeTema } from '../BotaoTema/useTrocaDeTema'
 import { enderecoDoCaminho, montarRaiz, pastasDoCaminho } from './sistemaDeArquivos'
 
+// quanto o recado da barra de baixo fica (depois de soltar ou tirar uma música)
+const DURACAO_AVISO_MS = 4000
+
 // pasta desenhada (a cor vem do tema: --arquivos-pasta e --arquivos-pasta-aba)
 const IconePasta = () => (
     <svg className='arquivos-icone-pasta' viewBox='0 0 40 32' aria-hidden='true'>
@@ -47,8 +50,12 @@ const descricaoDoItem = (item) => {
 // Arquivos: o explorador do tablet (janela flutuante). Na esquerda as pastas, em cima o endereço com voltar e
 // subir, no meio o conteúdo da pasta. Um clique escolhe, dois cliques (ou Enter) abrem; no toque, um toque abre.
 // As pastas e o que cada arquivo faz ficam no sistemaDeArquivos.js.
-// indiceMusicaAtual / musicaTocando / aoTocarFaixa: o rádio da varanda (vem do App)
-const Arquivos = ({ fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, musicaTocando, aoTocarFaixa }) => {
+// indiceMusicaAtual / musicaTocando / aoTocarFaixa / musicas: o rádio da varanda (vem do App).
+// aoAdicionarMusicas(arquivos) / aoRemoverMusica(id): as músicas que a pessoa arrasta para a pasta Músicas (ficam
+// salvas no navegador dela, ver radio/useMusicasDaPessoa.js)
+const Arquivos = ({
+    fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, musicaTocando, aoTocarFaixa, musicas, aoAdicionarMusicas, aoRemoverMusica,
+}) => {
     const { abrirApp, tema, wallpaperAtual, selecionarPreset } = useSistemaTablet()
     const troca = useTrocaDeTema()
     // maximizada: ocupa a tela toda acima da barra de tarefas (não arrasta); restaurar volta para onde estava
@@ -61,15 +68,26 @@ const Arquivos = ({ fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, 
     const [selecionado, setSelecionado] = useState(null)
     // o último toque foi de dedo: aí um toque já abre (não tem duplo clique confortável no celular)
     const ultimoPonteiroRef = useRef('mouse')
+    // arrastando um arquivo do computador por cima da pasta Músicas
+    const [arrastando, setArrastando] = useState(false)
+    // recado na barra de baixo depois de soltar (ex.: "2 músicas adicionadas"), some sozinho
+    const [aviso, setAviso] = useState(null)
+    const seletorDeArquivoRef = useRef(null)
 
-    // o escolhido sempre à vista (setas do teclado numa pasta comprida)
+    useEffect(() => {
+        if (!aviso) return
+        const timer = setTimeout(() => setAviso(null), DURACAO_AVISO_MS)
+        return () => clearTimeout(timer)
+    }, [aviso])
+
+    // o escolhido sempre à vista (setas do teclado, música que acabou de entrar no fim da lista)
     const conteudoRef = useRef(null)
     useEffect(() => {
         if (selecionado) conteudoRef.current?.querySelector(`[data-item="${CSS.escape(selecionado)}"]`)?.scrollIntoView({ block: 'nearest' })
-    }, [selecionado])
+    }, [selecionado, musicas])
 
-    // as pastas do sistema (sistemaDeArquivos.js)
-    const raiz = montarRaiz()
+    // a árvore muda quando entra ou sai uma música da pessoa
+    const raiz = montarRaiz(musicas)
     const pastas = pastasDoCaminho(raiz, caminho)
     const pastaAtual = pastas[pastas.length - 1]
     const escolhido = pastaAtual.filhos.find((item) => item.id === selecionado)
@@ -86,6 +104,47 @@ const Arquivos = ({ fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, 
         setSelecionado(null)
     }
     const subir = () => caminho.length && irPara(caminho.slice(0, -1))
+    const naPastaMusicas = caminho.length === 1 && caminho[0] === 'musicas'
+
+    // músicas que chegaram (soltas na pasta ou escolhidas no "Escolher arquivo"): entram no rádio, e o recado diz
+    // quantas entraram e o que ficou de fora (e por quê)
+    const receberMusicas = (arquivos) => {
+        if (!arquivos?.length) return
+        const { adicionadas, recusadas } = aoAdicionarMusicas(arquivos)
+        const partes = []
+        if (adicionadas.length) {
+            partes.push(`${adicionadas.length} ${adicionadas.length === 1 ? 'música adicionada' : 'músicas adicionadas'}`)
+            // a última que entrou fica escolhida (e a lista rola até ela)
+            setSelecionado(`musica-${adicionadas[adicionadas.length - 1]}`)
+        }
+        if (recusadas.length) partes.push(`${recusadas[0].nome}: ${recusadas[0].motivo}${recusadas.length > 1 ? ` (+${recusadas.length - 1})` : ''}`)
+        setAviso(partes.join(' · '))
+    }
+
+    // só aceita arrasto de arquivo, e só na pasta Músicas (em outro lugar da janela, o navegador nem abre o arquivo)
+    const temArquivo = (evento) => Array.from(evento.dataTransfer?.types ?? []).includes('Files')
+    const aoArrastarPorCima = (evento) => {
+        if (!temArquivo(evento)) return
+        evento.preventDefault()
+        evento.dataTransfer.dropEffect = naPastaMusicas ? 'copy' : 'none'
+        if (naPastaMusicas && !arrastando) setArrastando(true)
+    }
+    const aoSairDoArrasto = (evento) => {
+        if (!evento.currentTarget.contains(evento.relatedTarget)) setArrastando(false)
+    }
+    const aoSoltar = (evento) => {
+        if (!temArquivo(evento)) return
+        evento.preventDefault()
+        setArrastando(false)
+        if (naPastaMusicas) receberMusicas(evento.dataTransfer.files)
+    }
+
+    // tirar da pasta (só as da pessoa): some do rádio e do navegador
+    const tirarDaPasta = (item) => {
+        aoRemoverMusica(item.idDaMusica)
+        setSelecionado(null)
+        setAviso(`${item.nome} saiu da pasta`)
+    }
 
     // o que está "em uso" ganha a marca: a música tocando no rádio, o wallpaper da tela e o tema atual
     const emUso = (item) => (
@@ -117,6 +176,8 @@ const Arquivos = ({ fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, 
             abrir(escolhido, evento.currentTarget.querySelector(`[data-item="${CSS.escape(escolhido.id)}"]`))
         } else if (evento.key === 'Backspace') {
             voltar()
+        } else if (evento.key === 'Delete' && escolhido?.daPessoa) {
+            tirarDaPasta(escolhido)
         } else if (evento.key === 'ArrowRight' || evento.key === 'ArrowDown') {
             setSelecionado(itens[Math.min(itens.length - 1, indice + 1)]?.id ?? null)
         } else if (evento.key === 'ArrowLeft' || evento.key === 'ArrowUp') {
@@ -162,7 +223,13 @@ const Arquivos = ({ fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, 
                 </WindowBar>
             </div>
 
-            <div className='arquivos-corpo' onPointerDownCapture={(evento) => { ultimoPonteiroRef.current = evento.pointerType }}>
+            <div
+                className='arquivos-corpo'
+                onPointerDownCapture={(evento) => { ultimoPonteiroRef.current = evento.pointerType }}
+                onDragOver={aoArrastarPorCima}
+                onDragLeave={aoSairDoArrasto}
+                onDrop={aoSoltar}
+            >
                 {/* voltar, subir e o endereço (cada pedaço leva para aquela pasta) */}
                 <div className='arquivos-navegacao'>
                     <button type='button' className='arquivos-botao-nav' onClick={voltar} disabled={!anteriores.length} aria-label='Voltar'>←</button>
@@ -179,7 +246,7 @@ const Arquivos = ({ fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, 
                     </div>
                 </div>
 
-                <div className='arquivos-meio'>
+                <div className={`arquivos-meio${arrastando ? ' soltando' : ''}`}>
                     {/* atalhos para as pastas de cima */}
                     <nav className='arquivos-lateral' aria-label='Pastas'>
                         <button type='button' className={caminho.length === 0 ? 'ativa' : ''} onClick={() => caminho.length && irPara([])}>
@@ -207,6 +274,29 @@ const Arquivos = ({ fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, 
                         // clicar no vazio desmarca
                         onClick={(evento) => evento.target === evento.currentTarget && setSelecionado(null)}
                     >
+                        {/* Músicas: a dica de que dá para trazer as suas, em cima de tudo (e o botão para quem não tem
+                            como arrastar, ex.: no celular) */}
+                        {naPastaMusicas && (
+                            <div className='arquivos-dica'>
+                                <span>
+                                    <b>Dica:</b> arraste músicas do seu computador para cá e elas tocam no rádio da varanda
+                                    (ficam só neste navegador).
+                                </span>
+                                <button type='button' onClick={() => seletorDeArquivoRef.current?.click()}>Escolher arquivo…</button>
+                                <input
+                                    ref={seletorDeArquivoRef}
+                                    type='file'
+                                    accept='audio/*'
+                                    multiple
+                                    hidden
+                                    onChange={(evento) => {
+                                        receberMusicas(evento.target.files)
+                                        evento.target.value = ''
+                                    }}
+                                />
+                            </div>
+                        )}
+
                         {pastaAtual.filhos.map((item) => (
                             <button
                                 key={item.id}
@@ -225,11 +315,19 @@ const Arquivos = ({ fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, 
                             </button>
                         ))}
                     </div>
+
+                    {/* por cima do conteúdo enquanto arrasta um arquivo para a pasta Músicas */}
+                    {arrastando && <div className='arquivos-soltar-aqui' aria-hidden='true'>Solte para pôr na pasta Músicas</div>}
                 </div>
 
                 <div className='arquivos-rodape'>
                     <span>{pastaAtual.filhos.length} {pastaAtual.filhos.length === 1 ? 'item' : 'itens'}</span>
-                    <span className='arquivos-rodape-dica'>{escolhido ? descricaoDoItem(escolhido) : 'Dois cliques abrem'}</span>
+                    <span className='arquivos-rodape-dica'>
+                        {aviso ?? (escolhido ? descricaoDoItem(escolhido) : 'Dois cliques abrem')}
+                        {!aviso && escolhido?.daPessoa && (
+                            <button type='button' className='arquivos-tirar' onClick={() => tirarDaPasta(escolhido)}>Tirar da pasta</button>
+                        )}
+                    </span>
                 </div>
             </div>
 

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { ModalTablet, TabletMesa, acabouDeFormatar, useSistemaTablet } from './features/tablet';
 import { MuralDeNotas, VisibilidadePainelProvider } from './features/mural';
-import { PlayerRadio, MiniPlayer, PLAYLIST } from './features/radio';
+import { PlayerRadio, MiniPlayer, PLAYLIST, useMusicasDaPessoa } from './features/radio';
 import { Palco, Ancora } from './features/cena';
 import { JanelaArrastavel, MINI_PLAYER, MODAL_TABLET } from './features/hud';
 import { ModoCelular } from './features/celular';
@@ -55,7 +55,9 @@ const audioRef = useRef(null);
 // as faixas ficam em features/radio/playlist.js (a pasta Músicas do tablet lê a mesma lista)
 const playlist = PLAYLIST
 
-const [musicas] = useState(playlist);
+// as do projeto e, depois delas, as que a pessoa pôs na pasta Músicas do tablet (salvas no navegador)
+const musicasDaPessoa = useMusicasDaPessoa()
+const musicas = [...playlist, ...musicasDaPessoa.musicas];
 const [indiceMusicaAtual, setIndiceMusicaAtual] = useState(0);
 const [estaTocando, setEstaTocando] = useState(false);
 
@@ -115,6 +117,20 @@ audioRef.current.pause();
   setEstaTocando(false);
   setRadioLigado(false);
   setfoiDesligadoComBotao(false);
+}
+
+// tirando uma música da pessoa da pasta Músicas: se era a que estava no rádio, ele para e volta para a 1ª faixa;
+// se vinha antes dela na lista, a atual anda uma casa para trás (o índice muda, a música não)
+const removerMusicaDaPessoa = (id) => {
+  const indice = musicas.findIndex((musica) => musica.id === id)
+  if (indice === indiceMusicaAtual) {
+    audioRef.current.pause()
+    setEstaTocando(false)
+    setIndiceMusicaAtual(0)
+  } else if (indice >= 0 && indice < indiceMusicaAtual) {
+    setIndiceMusicaAtual((atual) => atual - 1)
+  }
+  musicasDaPessoa.remover(id)
 }
 
 // arquivo de música aberto no tablet (pasta Músicas do app Arquivos): liga o rádio já tocando aquela faixa
@@ -304,7 +320,8 @@ useEffect(() => {
     ref={audioRef}
     // não baixa nada de áudio ao abrir o site; a faixa só carrega quando o rádio der play
     preload='none'
-    src= {process.env.PUBLIC_URL +musicas[indiceMusicaAtual].src}
+    // as da pessoa já vêm com o endereço pronto (blob:, do próprio navegador)
+    src= {musicas[indiceMusicaAtual].daPessoa ? musicas[indiceMusicaAtual].src : process.env.PUBLIC_URL +musicas[indiceMusicaAtual].src}
     onEnded={proximaMusica}
     />
 
@@ -371,6 +388,9 @@ useEffect(() => {
       aoDesligarRadio={gerenciarDesligamentoRadio}
       indiceMusicaAtual={indiceMusicaAtual}
       aoTocarFaixa={tocarFaixa}
+      musicas={musicas}
+      aoAdicionarMusicas={musicasDaPessoa.adicionar}
+      aoRemoverMusica={removerMusicaDaPessoa}
     />
 </JanelaArrastavel>
  }
