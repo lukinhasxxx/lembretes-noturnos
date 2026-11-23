@@ -44,7 +44,8 @@ const IMAGENS = WALLPAPERS_PRONTOS.map((wallpaper) => ({
     abrir: { wallpaper: wallpaper.src },
 }))
 
-const ARQUIVOS_DE_TEMA = [TEMAS.padrao, TEMAS.noturno, TEMAS.pixel].map((tema) => ({
+// todos os temas do sistema (tema novo em TEMAS já ganha o arquivo .tema dele)
+const ARQUIVOS_DE_TEMA = Object.values(TEMAS).map((tema) => ({
     id: `tema-${tema}`,
     nome: `${NOME_SISTEMA_POR_TEMA[tema]}.tema`,
     tipo: 'tema',

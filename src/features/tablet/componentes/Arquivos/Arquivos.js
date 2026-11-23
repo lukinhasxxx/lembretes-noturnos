@@ -31,10 +31,15 @@ const IconeMusica = ({ tocando }) => (
     </span>
 )
 
-// o ícone de cada tema é o logo do botão iniciar dele
+// o ícone de cada tema é o logo do botão iniciar dele (o TTY, sem botão iniciar, é o prompt ">_")
+const LOGO_DO_TEMA = {
+    [TEMAS.noturno]: <LuaIniciar cheia />,
+    [TEMAS.pixel]: <SolIniciar />,
+    [TEMAS.terminal]: <span className='arquivos-icone-prompt'>&gt;_</span>,
+}
 const IconeTema = ({ tema }) => (
     <span className={`arquivos-icone-tema ${tema}`} aria-hidden='true'>
-        {tema === TEMAS.noturno ? <LuaIniciar cheia /> : tema === TEMAS.pixel ? <SolIniciar /> : <LogoSistema />}
+        {LOGO_DO_TEMA[tema] ?? <LogoSistema />}
     </span>
 )
 

@@ -1,0 +1,53 @@
+/* Boot, login e encerrar do TTY: tela preta com as linhas surgindo uma a uma (--indice-linha × --passo-linha) e o
+   cursor de bloco piscando no fim. Cobre a tela inteira do tablet, como as outras telas do sistema */
+.tela-texto {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    padding: 14px 16px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #0b0e11;
+    color: #d7dde3;
+    font-family: 'Share Tech Mono', Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.tela-texto p {
+    margin: 0;
+    animation: tela-texto-linha 1ms steps(1) both;
+    animation-delay: calc(var(--indice-linha) * var(--passo-linha));
+}
+
+.tela-texto b {
+    font-weight: normal;
+    color: #8fd694;
+}
+
+.tela-texto-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: #d7dde3;
+    animation:
+        tela-texto-linha 1ms steps(1) both calc(var(--indice-linha) * var(--passo-linha)),
+        tela-texto-piscar 1s steps(1) infinite;
+}
+
+@keyframes tela-texto-linha {
+    from { visibility: hidden; }
+    to { visibility: visible; }
+}
+
+@keyframes tela-texto-piscar {
+    50% { opacity: 0; }
+}
+
+/* movimento reduzido: as linhas já aparecem todas, e o cursor fica parado */
+@media (prefers-reduced-motion: reduce) {
+    .tela-texto p,
+    .tela-texto-cursor {
+        animation: none;
+    }
+}

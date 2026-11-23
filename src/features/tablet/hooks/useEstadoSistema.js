@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
     DURACAO_BOAS_VINDAS_MS,
+    DURACAO_BOOT_TEXTO_MS,
+    DURACAO_LOGIN_TEXTO_MS,
     DURACAO_BOOT_EXTRA_MAXIMA_MS,
     DURACAO_BOOT_EXTRA_MINIMA_MS,
     DURACAO_BOOT_MS,
@@ -21,6 +23,8 @@ const duracaoDoBoot = (tema, passagem) => {
     // 1º boot depois de entrar no PixelOS: a passagem inteira (o boot de antes pixelando + o do PixelOS) e o nome
     // um pouco parado no fim
     if (passagem?.tipo === 'entrada') return duracaoDaPassagem('entrada') + DURACAO_BOOT_PIXEL_PARADO_MS
+    // TTY: as linhas de texto do boot
+    if (tema === TEMAS.terminal) return DURACAO_BOOT_TEXTO_MS
     // PixelOS: o desenho tem a duração dele e o nome fica um pouco parado no fim
     if (tema === TEMAS.pixel) return DURACAO_BOOT_PIXEL_MS + DURACAO_BOOT_PIXEL_PARADO_MS
     // CyberOS/NightOS (também no 1º boot depois de sair do PixelOS, que é o boot deles começando pixelado): as
@@ -34,7 +38,7 @@ const passosDoBoot = (tema, passagem) => {
 
     return [
         [ESTADOS_SISTEMA.boasVindas, duracaoBootComCarregamento],
-        [ESTADOS_SISTEMA.areaDeTrabalho, DURACAO_BOAS_VINDAS_MS],
+        [ESTADOS_SISTEMA.areaDeTrabalho, tema === TEMAS.terminal ? DURACAO_LOGIN_TEXTO_MS : DURACAO_BOAS_VINDAS_MS],
     ]
 }
 
@@ -68,11 +72,14 @@ export const useEstadoSistema = (tema, passagemPixel, consumirPassagem) => {
         })
     }, [limparTimers])
 
-    // um boot vai começar: ele pega a passagem pendente (se tiver) e ela deixa de estar pendente
-    const prepararBoot = useCallback(() => {
-        setBootDaVez(passagemPixel)
-        if (passagemPixel) consumirPassagem()
-        return passosDoBoot(tema, passagemPixel)
+    // um boot vai começar: ele pega a passagem pendente (se tiver) e ela deixa de estar pendente.
+    // temaDoBoot: o tema em que o boot vai sair (reiniciar para entrar no TTY ou sair dele: o tema novo, que no
+    // mesmo clique ainda não chegou aqui). Entrando ou saindo do TTY, sem a passagem do PixelOS
+    const prepararBoot = useCallback((temaDoBoot = tema) => {
+        const passagem = temaDoBoot === TEMAS.terminal || tema === TEMAS.terminal ? null : passagemPixel
+        setBootDaVez(passagem)
+        if (passagem) consumirPassagem()
+        return passosDoBoot(temaDoBoot, passagem)
     }, [tema, passagemPixel, consumirPassagem])
 
     // boot → boas-vindas → área de trabalho. Só faz algo se o tablet estiver desligado.
@@ -115,14 +122,15 @@ export const useEstadoSistema = (tema, passagemPixel, consumirPassagem) => {
         ])
     }, [estadoSistema, iniciarSequencia])
 
-    // reiniciar (menu iniciar → energia): "Reiniciando..." → tela preta → boot completo
-    const reiniciarSistema = useCallback(() => {
+    // reiniciar (menu iniciar → energia): "Reiniciando..." → tela preta → boot completo.
+    // temaDoBoot (opcional): o tema que acabou de ser escolhido no mesmo clique (entrar no TTY ou sair dele)
+    const reiniciarSistema = useCallback((temaDoBoot) => {
         if (estadoSistema !== ESTADOS_SISTEMA.areaDeTrabalho) return
 
         iniciarSequencia(ESTADOS_SISTEMA.reiniciando, [
             [ESTADOS_SISTEMA.apagado, DURACAO_ENCERRANDO_MS],
             [ESTADOS_SISTEMA.ligando, DURACAO_TELA_APAGADA_MS],
-            ...prepararBoot(),
+            ...prepararBoot(temaDoBoot),
         ])
     }, [estadoSistema, iniciarSequencia, prepararBoot])
 

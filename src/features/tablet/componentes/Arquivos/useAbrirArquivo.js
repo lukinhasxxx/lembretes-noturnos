@@ -6,7 +6,8 @@ import { useTrocaDeTema } from '../BotaoTema/useTrocaDeTema'
 // Terminal fazem. Atalho abre o app, música toca no rádio da varanda, imagem vira o wallpaper, tema troca o tema.
 // Pasta fica de fora: cada app anda nela do seu jeito (o Arquivos mostra, o Terminal faz cd).
 // aoTocarFaixa: o rádio da varanda (vem do App).
-// transicoes: as passagens dos temas (ver useTrocaDeTema); quem usa o hook desenha elas na sua janela
+// transicoes: as passagens dos temas e a caixa do TTY (ver useTrocaDeTema); quem usa o hook desenha elas na janela.
+// sairDoTerminal: o startx do TTY (volta para a interface, reiniciando)
 export const useAbrirArquivo = (aoTocarFaixa) => {
     const { abrirApp, selecionarPreset } = useSistemaTablet()
     const troca = useTrocaDeTema()
@@ -20,5 +21,5 @@ export const useAbrirArquivo = (aoTocarFaixa) => {
         else if (acao.tema) troca.aplicarTema(acao.tema, elemento)
     }
 
-    return { abrirArquivo, transicoes: troca.transicoes }
+    return { abrirArquivo, transicoes: troca.transicoes, sairDoTerminal: troca.sairDoTerminal }
 }
