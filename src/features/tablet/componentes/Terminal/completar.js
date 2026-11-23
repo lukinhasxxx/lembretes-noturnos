@@ -30,6 +30,7 @@ export const opcoesDoTab = (linha, raiz, caminho) => {
     if (!comando?.completar) return []
     const inicio = `${palavra} `
     if (comando.completar === 'comando') return comecamCom(COMANDOS.flatMap((outro) => outro.nomes), argumento).map((nome) => inicio + nome)
+    if (comando.completar === 'opcoes') return comecamCom(comando.opcoes, argumento).map((opcao) => inicio + opcao)
 
     // "Sistema\Te" → completa "Te" dentro de Sistema
     const semAspas = argumento.replace(/"/g, '')

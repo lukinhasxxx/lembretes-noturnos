@@ -1,5 +1,6 @@
 import { APPS } from '../../apps.config'
 import { NOME_SISTEMA_POR_TEMA } from '../../tablet.config'
+import { TEMAS } from '../../hooks/useTemaSistema'
 import { pastasDoCaminho } from '../Arquivos/sistemaDeArquivos'
 import { acharApp, acharCaminho, enderecoDaPasta, nomeParecido, normalizar } from './caminhos'
 
@@ -8,9 +9,10 @@ import { acharApp, acharCaminho, enderecoDaPasta, nomeParecido, normalizar } fro
 // nomes: o primeiro é o principal; os outros são apelidos (do Windows, do Linux, em português). Tudo em minúsculas
 // descricao: uma frase simples (vai no "ajuda"); exemplos: o primeiro vai no "ajuda", todos no "ajuda <comando>"
 // completar: o que o Tab completa depois do nome: 'pasta' (só pastas), 'arquivo' (pastas e arquivos), 'app' (pastas,
-//   arquivos e apps), 'comando' (os nomes desta lista); sem = nada
+//   arquivos e apps), 'comando' (os nomes desta lista), 'opcoes' (as palavras de "opcoes"); sem = nada
 // executar(argumento, terminal): argumento é o que vem depois do nome (sem os espaços das pontas); terminal é o que o
-//   comando pode usar: raiz, caminho, tema, escrever, limpar, irPara, abrirArquivo, emUso, fechar (ver Terminal.js)
+//   comando pode usar: raiz, caminho, tema, semInterface (é o TTY), radio, escrever, limpar, irPara, abrirArquivo,
+//   emUso, fechar, sairDoTerminal (ver Console.js)
 export const COMANDOS = [
     {
         nomes: ['ajuda', 'help'],
@@ -40,6 +42,7 @@ export const COMANDOS = [
                 exemplo: comando.exemplos[0],
             }))
             terminal.escrever('')
+            if (terminal.semInterface) terminal.escrever('Para voltar para a interface: startx (ou toque no aviso de baixo).', 'dica')
             terminal.escrever('Digitar só o nome de um app também abre ele (ex.: Sudoku).', 'dica')
             terminal.escrever('Tab completa os nomes; ↑ e ↓ trazem os comandos de antes.', 'dica')
         },
@@ -119,6 +122,14 @@ export const COMANDOS = [
         },
     },
     {
+        nomes: ['radio', 'musica'],
+        descricao: 'Controla o rádio da varanda.',
+        exemplos: ['radio', 'radio tocar', 'radio pausar', 'radio proxima', 'radio anterior', 'radio volume 50', 'radio desligar'],
+        completar: 'opcoes',
+        opcoes: ['tocar', 'pausar', 'proxima', 'anterior', 'volume', 'desligar'],
+        executar: (argumento, terminal) => controlarRadio(argumento, terminal),
+    },
+    {
         nomes: ['echo'],
         descricao: 'Escreve o texto de volta na tela.',
         exemplos: ['echo Olá, mundo!'],
@@ -134,7 +145,21 @@ export const COMANDOS = [
         nomes: ['exit', 'sair'],
         descricao: 'Fecha o Terminal.',
         exemplos: ['exit'],
-        executar: (argumento, terminal) => terminal.fechar(),
+        // no TTY não tem janela para fechar: lembra do caminho de volta
+        executar: (argumento, terminal) => (terminal.semInterface
+            ? terminal.escrever('Aqui não tem janela para fechar. Para voltar para a interface, digite startx.', 'dica')
+            : terminal.fechar()),
+    },
+    {
+        nomes: ['startx'],
+        descricao: 'Volta para a interface (o tablet reinicia).',
+        exemplos: ['startx'],
+        executar: (argumento, terminal) => {
+            if (!terminal.semInterface) return terminal.escrever('Você já está na interface.', 'dica')
+            terminal.escrever('Encerrando o TerminalOS...', 'suave')
+            terminal.escrever('[ OK ] Ligando a interface gráfica. O tablet vai reiniciar.')
+            terminal.sairDoTerminal()
+        },
     },
 ]
 
@@ -176,16 +201,22 @@ export const rodarLinha = (linha, terminal) => {
     terminal.escrever('Digite ajuda para ver os comandos.', 'dica')
 }
 
-// abre um arquivo (ou o atalho de um app) e conta o que aconteceu
+// abre um arquivo (ou o atalho de um app) e conta o que aconteceu. O próprio Terminal não abre de novo
 export const abrirItem = (item, terminal) => {
     terminal.escrever(recadoDeAbrir(item, terminal), 'suave')
-    terminal.abrirArquivo(item)
+    if (item.abrir.app !== 'app_terminal') terminal.abrirArquivo(item)
 }
 
 const recadoDeAbrir = (item, terminal) => {
     const nomeDoTema = NOME_SISTEMA_POR_TEMA[item.abrir.tema]
     if (item.abrir.app === 'app_terminal') return 'Você já está no Terminal.'
-    if (item.tipo === 'tema') return terminal.emUso(item) ? `O ${nomeDoTema} já é o tema atual.` : `Trocando o tema para o ${nomeDoTema}...`
+    // TTY: o app abre em tela cheia por cima; fechar (ou minimizar) volta para cá
+    if (item.abrir.app && terminal.semInterface) return `Abrindo ${item.nome} em tela cheia. Feche ou minimize para voltar aqui.`
+    if (item.tipo === 'tema' && terminal.emUso(item)) return `O ${nomeDoTema} já é o tema atual.`
+    // entrar no TTY pergunta antes; sair dele (ou trocar de tema estando nele) reinicia
+    if (item.abrir.tema === TEMAS.terminal) return 'Este tema não possui interface: confirme na caixa que abriu.'
+    if (item.tipo === 'tema' && terminal.semInterface) return `Voltando para a interface no ${nomeDoTema}. O tablet vai reiniciar.`
+    if (item.tipo === 'tema') return `Trocando o tema para o ${nomeDoTema}...`
     if (item.tipo === 'musica') return `Tocando no rádio da varanda: ${item.titulo}${item.artista ? ` - ${item.artista}` : ''}`
     if (item.tipo === 'imagem') return `Pronto: ${item.nome} virou o wallpaper.`
     return `Abrindo ${item.nome}...`
@@ -196,6 +227,60 @@ const naoAchou = (terminal, alvo, erro) => {
     terminal.escrever(erro, 'erro')
     const parecido = alvo.faltou && nomeParecido(alvo.faltou, alvo.pasta.filhos.map((item) => item.nome))
     if (parecido) terminal.escrever(`Você quis dizer "${parecido}"?`, 'dica')
+}
+
+// "Good Night\nFFASounds" → "Good Night - FFASounds" (as da pessoa têm só o nome)
+const nomeDaMusica = (musica) => musica.nome.replace('\n', ' - ')
+
+// o comando radio: sem nada mostra como está; tocar, pausar, proxima, anterior, volume [0 a 100], desligar
+const controlarRadio = (argumento, terminal) => {
+    const { radio } = terminal
+    const [acao = '', valor] = normalizar(argumento).split(/\s+/)
+    const quantas = radio.musicas.length
+    const agora = radio.musicas[radio.indiceAtual]
+    const volume = `${Math.round(radio.volume * 100)}%`
+
+    if (!acao) {
+        const situacao = !radio.ligado ? 'desligado' : radio.tocando ? 'tocando' : 'pausado'
+        terminal.escrever({ rotulo: 'Rádio:  ', texto: situacao })
+        terminal.escrever({ rotulo: 'Música: ', texto: `${nomeDaMusica(agora)} (${radio.indiceAtual + 1} de ${quantas})` })
+        terminal.escrever({ rotulo: 'Volume: ', texto: volume })
+        return terminal.escrever('Para mexer: radio tocar | pausar | proxima | anterior | volume 50 | desligar', 'dica')
+    }
+    if (acao === 'tocar') {
+        if (radio.tocando) return terminal.escrever(`Já está tocando: ${nomeDaMusica(agora)}`, 'suave')
+        // desligado: liga já tocando a música da vez; ligado e pausado: continua de onde parou
+        if (radio.ligado) radio.tocarOuPausar()
+        else radio.tocarFaixa(radio.indiceAtual)
+        return terminal.escrever(`Tocando no rádio da varanda: ${nomeDaMusica(agora)}`, 'suave')
+    }
+    if (acao === 'pausar') {
+        if (!radio.tocando) return terminal.escrever('O rádio já está parado.', 'suave')
+        radio.tocarOuPausar()
+        return terminal.escrever('Rádio pausado. Para continuar: radio tocar', 'suave')
+    }
+    if (acao === 'proxima' || acao === 'anterior') {
+        const indice = (radio.indiceAtual + (acao === 'proxima' ? 1 : -1) + quantas) % quantas
+        if (acao === 'proxima') radio.proxima()
+        else radio.anterior()
+        const nome = nomeDaMusica(radio.musicas[indice])
+        return terminal.escrever(radio.tocando ? `Tocando: ${nome}` : `Na vez: ${nome} (para ouvir: radio tocar)`, 'suave')
+    }
+    if (acao === 'volume') {
+        if (valor === undefined) return terminal.escrever(`Volume: ${volume}`)
+        const numero = Number(valor.replace('%', ''))
+        if (!Number.isFinite(numero) || numero < 0 || numero > 100) return terminal.escrever('O volume vai de 0 a 100. Ex.: radio volume 50', 'erro')
+        radio.mudarVolume(numero / 100)
+        return terminal.escrever(`Volume: ${Math.round(numero)}%`, 'suave')
+    }
+    if (acao === 'desligar') {
+        if (!radio.ligado) return terminal.escrever('O rádio já está desligado.', 'suave')
+        radio.desligar()
+        return terminal.escrever('Rádio desligado.', 'suave')
+    }
+    terminal.escrever(`O rádio não entende "${acao}".`, 'erro')
+    const parecido = nomeParecido(acao, ['tocar', 'pausar', 'proxima', 'anterior', 'volume', 'desligar'])
+    terminal.escrever(parecido ? `Você quis dizer: radio ${parecido}?` : 'Digite ajuda radio para ver como usar.', 'dica')
 }
 
 // o que o type mostra de um arquivo: [rótulo, valor]. Tipo novo de arquivo mostra pelo menos o nome e o tipo

@@ -307,3 +307,50 @@
         color: var(--terminal-texto);
     }
 }
+
+/* ---------- TTY (o tema sem interface): preto calmo, letras claras, prompt verde e cursor de bloco ---------- */
+.tablet-tela[data-tema='terminal'] .terminal-tela {
+    --terminal-texto: #d7dde3;
+    --terminal-prompt: #8fd694;
+    --terminal-titulo: #ffffff;
+    --terminal-pasta: #82b8e8;
+    --terminal-erro: #ef8a80;
+    --terminal-dica: #e5c07b;
+    --terminal-suave: #7d8a94;
+    --terminal-cursor: #d7dde3;
+    --terminal-brilho: none;
+
+    background: #0b0e11;
+}
+
+.tablet-tela[data-tema='terminal'] .terminal-corpo {
+    padding: 10px 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+/* bloco cheio com a letra na cor do fundo, piscando seco; sem foco, só o contorno */
+.tablet-tela[data-tema='terminal'] .terminal-cursor {
+    box-shadow: inset 0 0 0 1px var(--terminal-cursor);
+}
+
+.tablet-tela[data-tema='terminal'] .terminal-linha-atual.focado .terminal-cursor {
+    box-shadow: none;
+    background: var(--terminal-cursor);
+    color: #0b0e11;
+    animation: terminal-piscar-tty 1.1s steps(1) infinite;
+}
+
+@keyframes terminal-piscar-tty {
+    50% {
+        background: transparent;
+        color: var(--terminal-texto);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .terminal-linha-atual.focado .terminal-cursor,
+    .tablet-tela .terminal-tela::after {
+        animation: none !important;
+    }
+}
