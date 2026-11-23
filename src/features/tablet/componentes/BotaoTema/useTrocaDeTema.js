@@ -10,7 +10,7 @@ const ATRASO_ANTES_DO_RAIO_MS = 400
 const DURACAO_RAIO_MS = 750
 
 // Troca de tema com a passagem de cada um (raio da lua, glitch do CyberOS, blocos do PixelOS). Usado pelos botões
-// dos temas no Config (BotaoTema) e pelos arquivos .tema da pasta Sistema (app Arquivos).
+// dos temas no Config (BotaoTema) e pelos arquivos .tema da pasta Sistema (apps Arquivos e Terminal, pelo useAbrirArquivo).
 // transicoes: as camadas das passagens (vão por portal para a tela do tablet); quem usa o hook desenha elas.
 // faseTransicao/faseCyber e os set: para o hover dos botões (penumbra da lua, interferência do logo)
 export const useTrocaDeTema = () => {

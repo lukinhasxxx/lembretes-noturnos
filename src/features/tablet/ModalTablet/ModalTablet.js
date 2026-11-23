@@ -20,6 +20,7 @@ import MenuDeContexto from '../sistema/MenuDeContexto/MenuDeContexto'
 import { useMenuDeContexto } from '../sistema/MenuDeContexto/useMenuDeContexto'
 import GerenciadorTarefas from '../componentes/GerenciadorTarefas/GerenciadorTarefas'
 import Arquivos from '../componentes/Arquivos/Arquivos'
+import Terminal from '../componentes/Terminal/Terminal'
 import { useAbrirDestino } from '../hooks/useAbrirDestino'
 import { useIdioma } from '../../../shared/i18n/Idioma'
 import { ESTADOS_SISTEMA } from '../tablet.config'
@@ -267,6 +268,19 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                         musicas={musicas}
                         aoAdicionarMusicas={aoAdicionarMusicas}
                         aoRemoverMusica={aoRemoverMusica}
+                    />
+                ))}
+
+                {/* prompt de comando: as mesmas pastas do Arquivos, por comandos (ver Terminal/comandos.js) */}
+                {guardar('terminal.exe', (
+                    <Terminal
+                        fecharApp={fecharApp}
+                        minimizarApp={minimizarApp}
+                        classeAnimacao={classeAnimacaoJanela('app_terminal')}
+                        indiceMusicaAtual={indiceMusicaAtual}
+                        musicaTocando={musicaTocando}
+                        aoTocarFaixa={aoTocarFaixa}
+                        musicas={musicas}
                     />
                 ))}
 

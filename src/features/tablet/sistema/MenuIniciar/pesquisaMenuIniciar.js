@@ -12,7 +12,8 @@ const PALAVRAS_DOS_APPS = {
     app_xadrez: 'jogo chess stockfish partida game',
     app_doom: 'jogo tiro fps id software game',
     app_gerenciador: 'processos finalizar tarefa desempenho cpu memoria task manager',
-    app_arquivos: 'pastas explorador musicas imagens jogos temas files explorer folders music pictures'
+    app_arquivos: 'pastas explorador musicas imagens jogos temas files explorer folders music pictures',
+    app_terminal: 'prompt de comando cmd console linha de comandos shell bash powershell command line'
 }
 
 const NO_CONFIG = [

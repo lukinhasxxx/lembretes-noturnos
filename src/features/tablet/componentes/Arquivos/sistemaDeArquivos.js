@@ -6,11 +6,12 @@ import { PLAYLIST } from '../../../radio/playlist'
 
 // As pastas do sistema do tablet. Tudo aqui dentro é coisa de verdade do projeto, e abrir faz algo de verdade:
 // atalho abre o app, música toca no rádio da varanda, imagem vira o wallpaper, tema troca o tema.
-// É uma árvore só de dados (sem funções): o app Arquivos desenha ela e o modo terminal (depois) vai andar nela.
+// É uma árvore só de dados (sem funções): o app Arquivos desenha ela e o Terminal anda nela.
 // Pasta: { id, nome, tipo: 'pasta', filhos }. Arquivo: { id, nome, tipo, abrir } — abrir diz o que acontece:
 // { app } · { faixa: índice na lista do rádio } · { wallpaper: caminho em /public } · { tema }
 
-const atalhoDoApp = (app) => ({
+// (o Terminal também usa: digitar o nome de um app abre o atalho dele)
+export const atalhoDoApp = (app) => ({
     id: `atalho-${app.id}`,
     nome: `${app.nome}.exe`,
     tipo: 'atalho',

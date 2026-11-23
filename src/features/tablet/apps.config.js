@@ -61,6 +61,16 @@ export const APPS = {
         tamanhoIconeBarra: 24,
         flutuante: true,
     },
+    // prompt de comando: anda nas mesmas pastas do Arquivos e abre as coisas por comando (ver Terminal/comandos.js)
+    app_terminal: {
+        id: 'app_terminal',
+        nome: 'Terminal',
+        icone: '/imagens/windows/terminalIcone.svg',
+        telas: ['terminal.exe'],
+        telaInicial: 'terminal.exe',
+        tamanhoIconeBarra: 24,
+        flutuante: true,
+    },
     // abre pelo botão direito (barra de tarefas ou área de trabalho) ou pelo menu iniciar
     app_gerenciador: {
         id: 'app_gerenciador',
