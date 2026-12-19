@@ -216,6 +216,7 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
                             onClick={() => setCorDosLeds(cor)}
                         />
                     ))}
+                    <span className='cena-apagada-faixa'>{usarGL ? 'modo: WebGL' : 'modo: camadas'}</span>
                     <button type='button' onClick={resetar}>Resetar</button>
                     <button type='button' onClick={acenderTudo}>Acender tudo</button>
                     <button type='button' onClick={apagarTudo}>Apagar tudo</button>
