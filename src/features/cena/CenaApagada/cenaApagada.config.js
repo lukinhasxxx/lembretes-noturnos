@@ -84,10 +84,12 @@ export const LUZES_DE_LED = [
 
 // A luz do rádio, no mesmo jeito (de luz_radio_baixo.jpeg, feita em cima da base_radio.jpg, que é a foto apagada
 // com o rádio no lugar). Acende junto com o rádio e na cor dele.
-// - embaixo: a fita de LED debaixo do rádio, batendo no degrau (fica atrás do rádio, como as outras luzes)
-// - furos: o brilho dos furinhos da lateral, que vai POR CIMA do rádio (senão a imagem do rádio esconde)
+// - embaixo: a fita de LED debaixo do rádio, batendo no degrau (fica atrás do rádio; desenhada no WebGL)
+// - furos: o brilho dos furinhos da lateral, que vai POR CIMA do rádio (senão a imagem do rádio esconde). Fica fora do
+//   WebGL (que é desenhado atrás do rádio), como uma camadinha pequena: o mapa é só o recorte do brilho (26x38), e
+//   x/y/largura/altura dizem onde ele fica na arte. Camada pequena = mistura barata (a de tela cheia pesava)
 export const LUZ_DO_RADIO = '/imagens/luz_radio_baixo.webp'
-export const LUZ_DOS_FUROS_DO_RADIO = '/imagens/luz_radio_furos.webp'
+export const LUZ_DOS_FUROS_DO_RADIO = { mapa: '/imagens/luz_radio_furos.webp', x: 388, y: 810, largura: 26, altura: 38 }
 // quanto mover o brilho (centro em x≈400, y≈830) até cada furo do rádio do site (em px da arte), medido no playerRadio.png
 export const DESLOCAMENTO_DOS_FUROS = [[-2.5, -9], [5, -6]]
 

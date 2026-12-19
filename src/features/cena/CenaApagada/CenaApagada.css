@@ -105,9 +105,11 @@ body.com-luz-do-radio-nova.com-cena-apagada {
     filter: brightness(1.2);
 }
 
-/* os furinhos ficam por cima da imagem do rádio (as âncoras não têm z-index) */
-.luz-dos-furos-do-radio {
+/* os furinhos ficam por cima da imagem do rádio (as âncoras não têm z-index); camadinha pequena, só do tamanho do
+   brilho (posição e tamanho vêm do config), em vez da tela inteira */
+.luz-de-led.luz-dos-furos-do-radio {
     z-index: 1;
+    inset: auto;
 }
 
 /* Uma luz de LED: a cor dela, recortada pelo mapa de luz (a transparência do mapa diz onde a luz bate e com que

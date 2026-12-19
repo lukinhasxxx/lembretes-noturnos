@@ -162,14 +162,17 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
                 />
             )}
             {/* a IA acendeu um furo só, um pouco abaixo dos furos do rádio do site: o mesmo brilho vai para cada furo */}
-            {DESLOCAMENTO_DOS_FUROS.map(([x, y]) => (
+            {DESLOCAMENTO_DOS_FUROS.map(([dx, dy]) => (
                 <div
-                    key={`${x},${y}`}
+                    key={`${dx},${dy}`}
                     className={`luz-de-led luz-do-radio luz-dos-furos-do-radio ${radioLigado && luzDoRadioNova ? 'ligada' : ''}`}
                     style={{
                         '--cor-do-led': corRadio,
-                        '--mapa-da-luz': `url(${process.env.PUBLIC_URL + LUZ_DOS_FUROS_DO_RADIO})`,
-                        transform: `translate(calc(${x} * var(--px-arte)), calc(${y} * var(--px-arte)))`,
+                        '--mapa-da-luz': `url(${process.env.PUBLIC_URL + LUZ_DOS_FUROS_DO_RADIO.mapa})`,
+                        left: `calc(${LUZ_DOS_FUROS_DO_RADIO.x + dx} * var(--px-arte))`,
+                        top: `calc(${LUZ_DOS_FUROS_DO_RADIO.y + dy} * var(--px-arte))`,
+                        width: `calc(${LUZ_DOS_FUROS_DO_RADIO.largura} * var(--px-arte))`,
+                        height: `calc(${LUZ_DOS_FUROS_DO_RADIO.altura} * var(--px-arte))`,
                     }}
                     aria-hidden='true'
                 />
