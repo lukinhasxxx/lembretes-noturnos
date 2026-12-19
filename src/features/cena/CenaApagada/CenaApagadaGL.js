@@ -234,13 +234,17 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar
         let quadroNovo = false
         let jaMostrou = false
 
-        // os mapas e buracos no tamanho da arte; o desenho no tamanho da tela
-        const larguraDosMapas = CENA.largura
-        const alturaDosMapas = CENA.altura
+        // cada aparelho com a sua resolução: o desenho nunca passa da arte (1920x1080) nem do que a tela mostra;
+        // os mapas e buracos ficam na metade quando a tela é pequena (celular)
+        const pixelsDaTela = () => Math.min(1, CENA.largura / (canvas.clientWidth * window.devicePixelRatio || 1))
+        const escalaDosMapas = window.innerWidth * window.devicePixelRatio < 1300 ? 0.5 : 1
+        const larguraDosMapas = Math.round(CENA.largura * escalaDosMapas)
+        const alturaDosMapas = Math.round(CENA.altura * escalaDosMapas)
 
         const ajustarTamanho = () => {
-            const largura = Math.max(1, Math.round(canvas.clientWidth * window.devicePixelRatio))
-            const altura = Math.max(1, Math.round(canvas.clientHeight * window.devicePixelRatio))
+            const escala = window.devicePixelRatio * pixelsDaTela()
+            const largura = Math.max(1, Math.round(canvas.clientWidth * escala))
+            const altura = Math.max(1, Math.round(canvas.clientHeight * escala))
             if (canvas.width !== largura || canvas.height !== altura) {
                 canvas.width = largura
                 canvas.height = altura
