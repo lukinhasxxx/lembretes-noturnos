@@ -15,6 +15,9 @@ import { lazy, Suspense } from 'react';
 // Luz da cena (experimental): só aparece com ?luz no endereço; sem ele o código nem é baixado
 const LuzDaCena = lazy(() => import('./features/cena/LuzDaCena/LuzDaCena'));
 const comLuzDaCena = new URLSearchParams(window.location.search).has('luz');
+// Cena apagada (teste): só com ?apagado no endereço
+const CenaApagada = lazy(() => import('./features/cena/CenaApagada/CenaApagada'));
+const comCenaApagada = new URLSearchParams(window.location.search).has('apagado');
 
 // momento em que a borda neon definitiva do mural acende (neonGlow começa com 6s de atraso em .painel-surgindo,
 // no MuralDeNotas.css). As notas só aparecem aqui, no fim da animação de ligar.
@@ -291,6 +294,7 @@ useEffect(() => {
       foco={focoCena}
     >
       {comLuzDaCena && <Suspense fallback={null}><LuzDaCena radioLigado={radioLigado} corRadio={luzRadio} /></Suspense>}
+      {comCenaApagada && <Suspense fallback={null}><CenaApagada radioLigado={radioLigado} corRadio={luzRadio} /></Suspense>}
       <Ancora ponto='radio'>
         <PlayerRadio
           corLuzRadio = {luzRadio}
