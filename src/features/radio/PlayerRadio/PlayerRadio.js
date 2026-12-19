@@ -12,7 +12,10 @@ const PlayerRadio = ({corLuzRadio, radioLigado, aoClicarNoRadio, painelRadio}) =
                 className='imagem-radio' 
                 alt='imagem de um radio' 
                 src = { process.env.PUBLIC_URL + '/imagens/playerRadio.png'} 
-                style={{filter: radioLigado? `drop-shadow(calc(-18 * var(--px-arte)) calc(38 * var(--px-arte)) calc(37 * var(--px-arte)) ${corLuzRadio})`: "none"}}
+                // --brilho-radio e --forca-luz-radio: a cena apagada (teste) escurece o corpo do rádio sem apagar a luz dele
+                style={{filter: radioLigado
+                    ? `brightness(var(--brilho-radio, 1)) drop-shadow(calc(-18 * var(--px-arte)) calc(38 * var(--px-arte)) calc(37 * var(--px-arte)) color-mix(in srgb, ${corLuzRadio} var(--forca-luz-radio, 100%), transparent))`
+                    : 'brightness(var(--brilho-radio, 1))'}}
             />
             <div 
             className='painel-shadow'
