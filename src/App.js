@@ -36,7 +36,7 @@ const [primeiraMensagemPainel,setPrimeiraMensagemPainel] = useState(false)
 const [radioLigado, setRadioLigado] = useState(false)
 const [foiDesligadoComBotao, setfoiDesligadoComBotao] = useState(true)
 const [foiPausadoManualmente, setFoiPausadoManualmente] = useState(false);
-const [luzRadio, setLuzRadio] = useEstadoPersistido('luz-radio', '#00D7FF')
+const [luzRadio, setLuzRadio] = useEstadoPersistido('luz-radio', '#00CCFF')
 const [volume, setVolume] = useEstadoPersistido('volume', 1)
 const [ligarTabletPrimeiraVez, setLigarTabletPrimeiraVez] = useState(false)
 // enquanto o mural faz a animação de ligar, as notas (inclusive as salvas) ficam escondidas;
