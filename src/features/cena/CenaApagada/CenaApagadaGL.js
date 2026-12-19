@@ -4,26 +4,30 @@ import {
     FOTO_APAGADA,
     LUZES_DE_LED,
     LUZ_DAS_VELAS,
+    LUZ_DO_RADIO,
     MACIEZ_DAS_LANTERNAS,
     MACIEZ_DO_RECORTE,
     RECORTE_DA_CIDADE,
     RECORTE_DAS_LANTERNAS,
 } from './cenaApagada.config'
 
-// Cena apagada desenhada pela placa de vídeo (WebGL), teste com ?apagado&gl.
-// Na versão de camadas, cada luz é uma camada do tamanho da tela misturada (screen) por cima do vídeo: o navegador
-// refaz essa mistura para CADA luz a cada quadro, e o custo soma (~5% de GPU por luz). Aqui é um desenho só: para
-// cada pixel, a placa pega o vídeo, a foto apagada (com os buracos da cidade e das chamas) e soma as luzes ligadas.
-// O custo quase não muda com o número de luzes. A conta é a mesma das camadas (mesmo resultado na tela).
+// Cena apagada desenhada pela placa de vídeo (WebGL).
+// A versão antiga (camadas, commit 75a7e67) tinha cada luz como uma camada do tamanho da tela misturada (screen) por
+// cima do vídeo: o navegador refazia essa mistura para CADA luz a cada quadro e o custo somava (tudo aceso levava a
+// placa a ~180 W). Aqui é um desenho só: para cada pixel, a placa pega o vídeo, a foto apagada (com os buracos da
+// cidade e das chamas) e soma as luzes ligadas (LEDs, velas e a luz de baixo do rádio). O custo quase não muda com o
+// número de luzes (~27 W com tudo aceso). A conta é a mesma das camadas (mesmo resultado na tela).
 // Desenha só quando o vídeo tem um quadro novo (30 por segundo), não a cada atualização do monitor.
-// aoFalhar: sem WebGL no navegador → a cena apagada volta para a versão de camadas
+// radioAceso / corRadio: a luz de baixo do rádio (os furinhos ficam por cima da imagem do rádio, fora daqui)
+// aoFalhar: sem WebGL no navegador → a cena fica normal (sem o modo apagado)
 
 // transições iguais às do CSS: acender / apagar (segundos)
 const TEMPO = {
     cena: [1.4, 1.4],
     led: [0.6, 1.4],
     chamas: [0.8, 1.4],
-    corDosLeds: 0.8,
+    radio: [0.6, 0.6],
+    cor: 0.8,
 }
 // respiração das luzes acesas: 12% mais fraca no meio de cada ciclo de 7s, começando 0.6s depois de acender
 const RESPIRO = { quanto: 0.12, ciclo: 7, espera: 0.6 }
@@ -31,6 +35,8 @@ const RESPIRO = { quanto: 0.12, ciclo: 7, espera: 0.6 }
 const FORCA_COM_A_CENA_ACESA = 0.4
 // a foto apagada fica 15% mais escura
 const BRILHO_DA_FOTO = 0.85
+// a luz do rádio: 25% mais fraca com a cena acesa, 20% mais forte com ela apagada
+const FORCA_DO_RADIO = { acesa: 0.75, apagada: 1.2 }
 
 const suave = (t) => t * t * (3 - 2 * t) // ease-in-out
 const saindo = (t) => 1 - (1 - t) * (1 - t) // ease-out
@@ -61,6 +67,26 @@ const criarTransicao = (inicial, [subindo, descendo], curvaSubindo = suave) => {
 
 const corEmRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 
+// uma cor que muda devagar (a troca de cor dos LEDs e do rádio)
+const criarCor = (hex) => {
+    const estado = { de: corEmRgb(hex), para: corEmRgb(hex), hex, inicio: -Infinity }
+    const valor = (agora) => {
+        const t = suave(Math.min(1, Math.max(0, (agora - estado.inicio) / TEMPO.cor)))
+        return estado.de.map((c, i) => c + (estado.para[i] - c) * t)
+    }
+    return {
+        mirar(novoHex, agora) {
+            if (novoHex === estado.hex) return
+            estado.de = valor(agora)
+            estado.para = corEmRgb(novoHex)
+            estado.hex = novoHex
+            estado.inicio = agora
+        },
+        valor,
+        andando: (agora) => agora - estado.inicio < TEMPO.cor,
+    }
+}
+
 const SOMBREADOR_DE_VERTICES = `
 attribute vec2 aPonto;
 varying vec2 vUv;
@@ -70,14 +96,14 @@ void main() {
     gl_Position = vec4(aPonto, 0.0, 1.0);
 }`
 
-// as luzes estão empacotadas 4 por imagem (uma em cada canal: r, g, b, a), na ordem de LUZES_DE_LED + as velas
+// as luzes estão empacotadas 4 por imagem (uma em cada canal: r, g, b, a), na ordem de LUZES_DE_LED + as velas + o rádio
 const SOMBREADOR_DE_PIXELS = `
 precision mediump float;
 varying vec2 vUv;
 uniform sampler2D uVideo, uFoto, uCidade, uChamas, uLuzes0, uLuzes1, uLuzes2;
 uniform float uApagada, uChamasAcesas;
-uniform float uForca[9];
-uniform vec3 uCorDosLeds, uCorDasVelas;
+uniform float uForca[10];
+uniform vec3 uCorDosLeds, uCorDasVelas, uCorDoRadio;
 
 // a mistura "screen" das camadas: a luz soma, mas nunca passa do branco
 vec3 somarLuz(vec3 cena, float quanto, vec3 cor) {
@@ -103,6 +129,7 @@ void main() {
     cena = somarLuz(cena, luzes1.b * uForca[6], uCorDosLeds);
     cena = somarLuz(cena, luzes1.a * uForca[7], uCorDosLeds);
     cena = somarLuz(cena, luzes2.r * uForca[8], uCorDasVelas);
+    cena = somarLuz(cena, luzes2.g * uForca[9], uCorDoRadio);
 
     gl_FragColor = vec4(cena, 1.0);
 }`
@@ -170,11 +197,11 @@ const empacotarMapas = (imagens, largura, altura) => {
     return pacote
 }
 
-const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar }) => {
+const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, radioAceso, corRadio, aoFalhar }) => {
     const canvasRef = useRef(null)
     // o que o React quer agora; o laço de desenho lê daqui
-    const desejadoRef = useRef({ apagada, ledsLigados, corDosLeds, velasAcesas })
-    desejadoRef.current = { apagada, ledsLigados, corDosLeds, velasAcesas }
+    const desejadoRef = useRef({ apagada, ledsLigados, corDosLeds, velasAcesas, radioAceso, corRadio })
+    desejadoRef.current = { apagada, ledsLigados, corDosLeds, velasAcesas, radioAceso, corRadio }
     const aoFalharRef = useRef(aoFalhar)
     aoFalharRef.current = aoFalhar
 
@@ -228,6 +255,7 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar
         const uForca = local('uForca')
         const uCorDosLeds = local('uCorDosLeds')
         const uCorDasVelas = local('uCorDasVelas')
+        const uCorDoRadio = local('uCorDoRadio')
         gl.uniform3fv(uCorDasVelas, corEmRgb(LUZ_DAS_VELAS.cor))
 
         let precisaDesenhar = true
@@ -284,7 +312,7 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar
             enviar('uFoto', foto)
             precisaDesenhar = true
         })
-        Promise.all([...LUZES_DE_LED.map((luz) => luz.mapa), LUZ_DAS_VELAS.mapa].map(carregarImagem)).then((mapas) => {
+        Promise.all([...LUZES_DE_LED.map((luz) => luz.mapa), LUZ_DAS_VELAS.mapa, LUZ_DO_RADIO].map(carregarImagem)).then((mapas) => {
             if (cancelado) return
             ;['uLuzes0', 'uLuzes1', 'uLuzes2'].forEach((nome, i) => {
                 enviar(nome, empacotarMapas(mapas.slice(i * 4, i * 4 + 4), larguraDosMapas, alturaDosMapas), larguraDosMapas, alturaDosMapas)
@@ -300,7 +328,9 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar
         const chamas = criarTransicao(inicio.velasAcesas ? 1 : 0, TEMPO.chamas)
         const velas = criarTransicao(inicio.apagada && inicio.velasAcesas ? 1 : 0, TEMPO.led, saindo)
         const leds = LUZES_DE_LED.map((luz) => criarTransicao(inicio.ledsLigados.includes(luz.id) ? 1 : 0, TEMPO.led, saindo))
-        const cor = { de: corEmRgb(inicio.corDosLeds), para: corEmRgb(inicio.corDosLeds), hex: inicio.corDosLeds, inicio: 0 }
+        const radio = criarTransicao(inicio.radioAceso ? 1 : 0, TEMPO.radio, saindo)
+        const corDosLeds = criarCor(inicio.corDosLeds)
+        const corDoRadio = criarCor(inicio.corRadio)
 
         const respiro = (transicao, t) => {
             const ligadoEm = transicao.ligadoEm()
@@ -310,21 +340,17 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar
             return 1 - RESPIRO.quanto * (0.5 - 0.5 * Math.cos((2 * Math.PI * passou) / RESPIRO.ciclo))
         }
 
-        const forcas = new Float32Array(9)
+        const forcas = new Float32Array(10)
 
         const desenhar = (t) => {
-            const { apagada: querApagada, ledsLigados: querLeds, corDosLeds: querCor, velasAcesas: querVelas } = desejadoRef.current
-            cena.mirar(querApagada ? 1 : 0, t)
-            chamas.mirar(querVelas ? 1 : 0, t)
-            velas.mirar(querApagada && querVelas ? 1 : 0, t)
-            LUZES_DE_LED.forEach((luz, i) => leds[i].mirar(querLeds.includes(luz.id) ? 1 : 0, t))
-            if (querCor !== cor.hex) {
-                const ta = Math.min(1, (t - cor.inicio) / TEMPO.corDosLeds)
-                cor.de = cor.de.map((c, i) => c + (cor.para[i] - c) * suave(ta))
-                cor.para = corEmRgb(querCor)
-                cor.hex = querCor
-                cor.inicio = t
-            }
+            const quer = desejadoRef.current
+            cena.mirar(quer.apagada ? 1 : 0, t)
+            chamas.mirar(quer.velasAcesas ? 1 : 0, t)
+            velas.mirar(quer.apagada && quer.velasAcesas ? 1 : 0, t)
+            LUZES_DE_LED.forEach((luz, i) => leds[i].mirar(quer.ledsLigados.includes(luz.id) ? 1 : 0, t))
+            radio.mirar(quer.radioAceso ? 1 : 0, t)
+            corDosLeds.mirar(quer.corDosLeds, t)
+            corDoRadio.mirar(quer.corRadio, t)
 
             const apagadaAgora = cena.valor(t)
             // a força dos LEDs acompanha a cena: 40% com ela acesa, inteira com ela apagada
@@ -333,13 +359,15 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar
                 forcas[i] = mapasProntos ? leds[i].valor(t) * forcaDaCena * (luz.forca ?? 1) * respiro(leds[i], t) : 0
             })
             forcas[8] = mapasProntos ? velas.valor(t) * forcaDaCena * LUZ_DAS_VELAS.forca * respiro(velas, t) : 0
-            const tc = Math.min(1, (t - cor.inicio) / TEMPO.corDosLeds)
-            const corAgora = cor.de.map((c, i) => c + (cor.para[i] - c) * suave(tc))
+            // o rádio pode passar de 1 (mais forte no escuro): como no filtro brightness do CSS, a cor para no branco
+            const forcaDoRadio = (FORCA_DO_RADIO.acesa + (FORCA_DO_RADIO.apagada - FORCA_DO_RADIO.acesa) * apagadaAgora) * respiro(radio, t)
+            forcas[9] = mapasProntos ? radio.valor(t) : 0
 
             gl.uniform1f(uApagada, apagadaAgora)
             gl.uniform1f(uChamasAcesas, chamas.valor(t))
             gl.uniform1fv(uForca, forcas)
-            gl.uniform3fv(uCorDosLeds, corAgora)
+            gl.uniform3fv(uCorDosLeds, corDosLeds.valor(t))
+            gl.uniform3fv(uCorDoRadio, corDoRadio.valor(t).map((c) => Math.min(1, c * forcaDoRadio)))
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
             if (!jaMostrou) {
                 jaMostrou = true
@@ -367,7 +395,8 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar
                 ultimoQuadroSemAviso = t
                 quadroNovo = true
             }
-            const algoAndando = cena.andando(t) || chamas.andando(t) || velas.andando(t) || leds.some((led) => led.andando(t)) || t - cor.inicio < TEMPO.corDosLeds
+            const algoAndando =
+                [cena, chamas, velas, radio, corDosLeds, corDoRadio].some((coisa) => coisa.andando(t)) || leds.some((led) => led.andando(t))
             if (!quadroNovo && !precisaDesenhar && !(video.paused && algoAndando)) return
             if (quadroNovo || !jaMostrou) enviar('uVideo', video)
             quadroNovo = false
@@ -382,7 +411,7 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar
             if (temQuadroDoVideo && pedidoDoVideo) video.cancelVideoFrameCallback(pedidoDoVideo)
             observador.disconnect()
             // limpa o que criou, mas NÃO desliga o WebGL do canvas: o React (modo estrito, em desenvolvimento) monta,
-            // desmonta e monta de novo o mesmo canvas, e um WebGL desligado não volta (caía para as camadas)
+            // desmonta e monta de novo o mesmo canvas, e um WebGL desligado não volta
             Object.values(texturas).forEach((textura) => gl.deleteTexture(textura))
             gl.deleteBuffer(retangulo)
             gl.deleteProgram(programa)

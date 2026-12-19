@@ -81,6 +81,8 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
                     ledsLigados={ledsLigados}
                     corDosLeds={corDosLeds}
                     velasAcesas={velasAcesas}
+                    radioAceso={radioLigado && luzDoRadioNova}
+                    corRadio={corRadio}
                     aoFalhar={() => setUsarGL(false)}
                 />
             ) : (
@@ -151,12 +153,14 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
                 </>
             )}
 
-            {/* a luz do rádio: acende com ele, na cor dele */}
-            <div
-                className={`luz-de-led luz-do-radio ${radioLigado && luzDoRadioNova ? 'ligada' : ''}`}
-                style={{ '--cor-do-led': corRadio, '--mapa-da-luz': `url(${process.env.PUBLIC_URL + LUZ_DO_RADIO})` }}
-                aria-hidden='true'
-            />
+            {/* a luz do rádio: acende com ele, na cor dele (no WebGL ela é desenhada lá) */}
+            {!usarGL && (
+                <div
+                    className={`luz-de-led luz-do-radio ${radioLigado && luzDoRadioNova ? 'ligada' : ''}`}
+                    style={{ '--cor-do-led': corRadio, '--mapa-da-luz': `url(${process.env.PUBLIC_URL + LUZ_DO_RADIO})` }}
+                    aria-hidden='true'
+                />
+            )}
             {/* a IA acendeu um furo só, um pouco abaixo dos furos do rádio do site: o mesmo brilho vai para cada furo */}
             {DESLOCAMENTO_DOS_FUROS.map(([x, y]) => (
                 <div
