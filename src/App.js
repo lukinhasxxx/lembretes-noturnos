@@ -10,6 +10,11 @@ import { ModoCelular } from './features/celular';
 import { useEstadoPersistido } from './shared/hooks/useEstadoPersistido';
 import { useDispositivo } from './shared/hooks/useDispositivo';
 import { vibrar } from './shared/utils/vibrar';
+import { lazy, Suspense } from 'react';
+
+// Luz da cena (experimental): só aparece com ?luz no endereço; sem ele o código nem é baixado
+const LuzDaCena = lazy(() => import('./features/cena/LuzDaCena/LuzDaCena'));
+const comLuzDaCena = new URLSearchParams(window.location.search).has('luz');
 
 // momento em que a borda neon definitiva do mural acende (neonGlow começa com 6s de atraso em .painel-surgindo,
 // no MuralDeNotas.css). As notas só aparecem aqui, no fim da animação de ligar.
@@ -285,6 +290,7 @@ useEffect(() => {
       arrastavel={celular && emPe}
       foco={focoCena}
     >
+      {comLuzDaCena && <Suspense fallback={null}><LuzDaCena radioLigado={radioLigado} corRadio={luzRadio} /></Suspense>}
       <Ancora ponto='radio'>
         <PlayerRadio
           corLuzRadio = {luzRadio}

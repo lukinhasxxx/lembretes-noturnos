@@ -1,0 +1,44 @@
+/* Camada de luz: cobre o palco inteiro, mas não pode criar um grupo próprio (sem opacity, transform,
+   z-index ou isolation aqui), senão o mix-blend-mode das zonas não enxerga o vídeo por baixo */
+.luz-da-cena {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* Uma zona: a elipse macia vem da máscara (forte no meio, sumindo nas bordas, sem corte visível).
+   A força do tema é a opacidade, com transição para trocar de tema sem pulo */
+.luz-zona {
+    position: absolute;
+    -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.6) 35%, rgba(0, 0, 0, 0.2) 68%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.6) 35%, rgba(0, 0, 0, 0.2) 68%, transparent 100%);
+    transition: opacity 1.2s ease-in-out;
+}
+
+/* A cor fica num filho: a respiração anima a opacidade dele sem brigar com a transição da zona */
+.luz-zona-cor {
+    width: 100%;
+    height: 100%;
+    transition: background-color 1.2s ease-in-out;
+}
+
+/* respira devagar e irregular, como chama: pouca variação, para acompanhar o vídeo e não piscar */
+.luz-zona-cor.respirando {
+    animation: luz-respirando 5.3s ease-in-out infinite;
+    animation-delay: var(--respiro-atraso, 0s);
+    will-change: opacity;
+}
+
+@keyframes luz-respirando {
+    0%, 100% { opacity: 1; }
+    23%      { opacity: 0.84; }
+    41%      { opacity: 0.95; }
+    67%      { opacity: 0.8; }
+    84%      { opacity: 0.93; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .luz-zona-cor.respirando {
+        animation: none;
+    }
+}

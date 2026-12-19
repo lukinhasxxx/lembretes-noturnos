@@ -1,0 +1,43 @@
+/* provisório: pílula de vidro escuro no alto, no meio, por cima de tudo */
+.seletor-tema-cena {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 1000;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid rgba(110, 240, 255, 0.25);
+    border-radius: 999px;
+    background: rgba(10, 14, 30, 0.6);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.seletor-tema-cena button {
+    all: unset;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    /* no celular em pé, "Noite neon" quebrava em duas linhas */
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.7);
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.seletor-tema-cena button:hover {
+    color: #fff;
+}
+
+.seletor-tema-cena button.ativo {
+    color: #0a0e1e;
+    background: #6ef0ff;
+}
+
+.seletor-tema-cena button:focus-visible {
+    outline: 2px solid #b98cff;
+    outline-offset: 1px;
+}
