@@ -1,0 +1,391 @@
+import { useEffect, useRef } from 'react'
+import { CENA } from '../cena.config'
+import {
+    FOTO_APAGADA,
+    LUZES_DE_LED,
+    LUZ_DAS_VELAS,
+    MACIEZ_DAS_LANTERNAS,
+    MACIEZ_DO_RECORTE,
+    RECORTE_DA_CIDADE,
+    RECORTE_DAS_LANTERNAS,
+} from './cenaApagada.config'
+
+// Cena apagada desenhada pela placa de vídeo (WebGL), teste com ?apagado&gl.
+// Na versão de camadas, cada luz é uma camada do tamanho da tela misturada (screen) por cima do vídeo: o navegador
+// refaz essa mistura para CADA luz a cada quadro, e o custo soma (~5% de GPU por luz). Aqui é um desenho só: para
+// cada pixel, a placa pega o vídeo, a foto apagada (com os buracos da cidade e das chamas) e soma as luzes ligadas.
+// O custo quase não muda com o número de luzes. A conta é a mesma das camadas (mesmo resultado na tela).
+// Desenha só quando o vídeo tem um quadro novo (30 por segundo), não a cada atualização do monitor.
+// aoFalhar: sem WebGL no navegador → a cena apagada volta para a versão de camadas
+
+// transições iguais às do CSS: acender / apagar (segundos)
+const TEMPO = {
+    cena: [1.4, 1.4],
+    led: [0.6, 1.4],
+    chamas: [0.8, 1.4],
+    corDosLeds: 0.8,
+}
+// respiração das luzes acesas: 12% mais fraca no meio de cada ciclo de 7s, começando 0.6s depois de acender
+const RESPIRO = { quanto: 0.12, ciclo: 7, espera: 0.6 }
+// com a cena acesa (luzes normais ligadas) os LEDs ficam com 40% da força
+const FORCA_COM_A_CENA_ACESA = 0.4
+// a foto apagada fica 15% mais escura
+const BRILHO_DA_FOTO = 0.85
+
+const suave = (t) => t * t * (3 - 2 * t) // ease-in-out
+const saindo = (t) => 1 - (1 - t) * (1 - t) // ease-out
+
+// um número que anda até o alvo com a duração de acender (subindo) ou apagar (descendo)
+const criarTransicao = (inicial, [subindo, descendo], curvaSubindo = suave) => {
+    const estado = { de: inicial, para: inicial, inicio: 0, duracao: 0, curva: suave, ligadoEm: inicial ? 0 : null }
+    return {
+        mirar(alvo, agora) {
+            if (alvo === estado.para) return
+            estado.de = this.valor(agora)
+            estado.para = alvo
+            estado.inicio = agora
+            estado.duracao = alvo > estado.de ? subindo : descendo
+            estado.curva = alvo > estado.de ? curvaSubindo : suave
+            estado.ligadoEm = alvo > 0 ? agora : null
+        },
+        valor(agora) {
+            const t = estado.duracao ? Math.min(1, (agora - estado.inicio) / estado.duracao) : 1
+            return estado.de + (estado.para - estado.de) * estado.curva(t)
+        },
+        andando(agora) {
+            return estado.duracao > 0 && agora - estado.inicio < estado.duracao
+        },
+        ligadoEm: () => estado.ligadoEm,
+    }
+}
+
+const corEmRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+
+const SOMBREADOR_DE_VERTICES = `
+attribute vec2 aPonto;
+varying vec2 vUv;
+void main() {
+    // (0,0) = canto de cima à esquerda da arte, igual às imagens (sem virar nada)
+    vUv = vec2(aPonto.x * 0.5 + 0.5, 0.5 - aPonto.y * 0.5);
+    gl_Position = vec4(aPonto, 0.0, 1.0);
+}`
+
+// as luzes estão empacotadas 4 por imagem (uma em cada canal: r, g, b, a), na ordem de LUZES_DE_LED + as velas
+const SOMBREADOR_DE_PIXELS = `
+precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uVideo, uFoto, uCidade, uChamas, uLuzes0, uLuzes1, uLuzes2;
+uniform float uApagada, uChamasAcesas;
+uniform float uForca[9];
+uniform vec3 uCorDosLeds, uCorDasVelas;
+
+// a mistura "screen" das camadas: a luz soma, mas nunca passa do branco
+vec3 somarLuz(vec3 cena, float quanto, vec3 cor) {
+    return cena + quanto * cor * (1.0 - cena);
+}
+
+void main() {
+    vec3 cena = texture2D(uVideo, vUv).rgb;
+
+    // a foto apagada por cima, menos onde tem buraco (cidade sempre; chamas quando acesas)
+    float foto = uApagada * (1.0 - texture2D(uCidade, vUv).r) * (1.0 - texture2D(uChamas, vUv).r * uChamasAcesas);
+    cena = mix(cena, texture2D(uFoto, vUv).rgb * ${BRILHO_DA_FOTO.toFixed(2)}, foto);
+
+    vec4 luzes0 = texture2D(uLuzes0, vUv);
+    vec4 luzes1 = texture2D(uLuzes1, vUv);
+    vec4 luzes2 = texture2D(uLuzes2, vUv);
+    cena = somarLuz(cena, luzes0.r * uForca[0], uCorDosLeds);
+    cena = somarLuz(cena, luzes0.g * uForca[1], uCorDosLeds);
+    cena = somarLuz(cena, luzes0.b * uForca[2], uCorDosLeds);
+    cena = somarLuz(cena, luzes0.a * uForca[3], uCorDosLeds);
+    cena = somarLuz(cena, luzes1.r * uForca[4], uCorDosLeds);
+    cena = somarLuz(cena, luzes1.g * uForca[5], uCorDosLeds);
+    cena = somarLuz(cena, luzes1.b * uForca[6], uCorDosLeds);
+    cena = somarLuz(cena, luzes1.a * uForca[7], uCorDosLeds);
+    cena = somarLuz(cena, luzes2.r * uForca[8], uCorDasVelas);
+
+    gl_FragColor = vec4(cena, 1.0);
+}`
+
+const compilar = (gl, tipo, codigo) => {
+    const sombreador = gl.createShader(tipo)
+    gl.shaderSource(sombreador, codigo)
+    gl.compileShader(sombreador)
+    if (!gl.getShaderParameter(sombreador, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sombreador))
+    return sombreador
+}
+
+const novaTextura = (gl) => {
+    const textura = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, textura)
+    // imagens que não são potência de 2: sem mipmap e sem repetir
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
+    return textura
+}
+
+const carregarImagem = (caminho) =>
+    new Promise((resolver, rejeitar) => {
+        const imagem = new Image()
+        imagem.onload = () => resolver(imagem)
+        imagem.onerror = rejeitar
+        imagem.src = process.env.PUBLIC_URL + caminho
+    })
+
+// desenha os buracos (branco = buraco) num canvas do tamanho das texturas, com a borda macia
+const desenharBuracos = (largura, altura, desenhar) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = largura
+    canvas.height = altura
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#000'
+    ctx.fillRect(0, 0, largura, altura)
+    ctx.scale(largura / CENA.largura, altura / CENA.altura)
+    desenhar(ctx, largura / CENA.largura)
+    return canvas
+}
+
+const caminhoDoContorno = (ctx, pontos) => {
+    ctx.beginPath()
+    pontos.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+    ctx.closePath()
+}
+
+// junta até 4 mapas de luz (só a transparência importa) numa imagem só, um em cada canal
+const empacotarMapas = (imagens, largura, altura) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = largura
+    canvas.height = altura
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    const pacote = new Uint8Array(largura * altura * 4)
+    imagens.forEach((imagem, canal) => {
+        ctx.clearRect(0, 0, largura, altura)
+        ctx.drawImage(imagem, 0, 0, largura, altura)
+        const { data } = ctx.getImageData(0, 0, largura, altura)
+        for (let i = 0; i < largura * altura; i++) pacote[i * 4 + canal] = data[i * 4 + 3]
+    })
+    return pacote
+}
+
+const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, aoFalhar }) => {
+    const canvasRef = useRef(null)
+    // o que o React quer agora; o laço de desenho lê daqui
+    const desejadoRef = useRef({ apagada, ledsLigados, corDosLeds, velasAcesas })
+    desejadoRef.current = { apagada, ledsLigados, corDosLeds, velasAcesas }
+    const aoFalharRef = useRef(aoFalhar)
+    aoFalharRef.current = aoFalhar
+
+    useEffect(() => {
+        const canvas = canvasRef.current
+        const video = canvas.parentElement.querySelector('video')
+        const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false })
+        if (!gl || !video) {
+            aoFalharRef.current?.()
+            return undefined
+        }
+
+        let programa
+        try {
+            programa = gl.createProgram()
+            gl.attachShader(programa, compilar(gl, gl.VERTEX_SHADER, SOMBREADOR_DE_VERTICES))
+            gl.attachShader(programa, compilar(gl, gl.FRAGMENT_SHADER, SOMBREADOR_DE_PIXELS))
+            gl.linkProgram(programa)
+            if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(programa))
+        } catch (erro) {
+            console.error('Cena apagada (WebGL):', erro)
+            aoFalharRef.current?.()
+            return undefined
+        }
+        gl.useProgram(programa)
+
+        // um retângulo que cobre a tela toda (dois triângulos)
+        const retangulo = gl.createBuffer()
+        gl.bindBuffer(gl.ARRAY_BUFFER, retangulo)
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+        const aPonto = gl.getAttribLocation(programa, 'aPonto')
+        gl.enableVertexAttribArray(aPonto)
+        gl.vertexAttribPointer(aPonto, 2, gl.FLOAT, false, 0, 0)
+
+        const nomes = ['uVideo', 'uFoto', 'uCidade', 'uChamas', 'uLuzes0', 'uLuzes1', 'uLuzes2']
+        const texturas = {}
+        nomes.forEach((nome, unidade) => {
+            gl.activeTexture(gl.TEXTURE0 + unidade)
+            texturas[nome] = novaTextura(gl)
+            gl.uniform1i(gl.getUniformLocation(programa, nome), unidade)
+        })
+        const enviar = (nome, fonte, largura, altura) => {
+            gl.activeTexture(gl.TEXTURE0 + nomes.indexOf(nome))
+            gl.bindTexture(gl.TEXTURE_2D, texturas[nome])
+            if (fonte instanceof Uint8Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, largura, altura, 0, gl.RGBA, gl.UNSIGNED_BYTE, fonte)
+            else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fonte)
+        }
+        const local = (nome) => gl.getUniformLocation(programa, nome)
+        const uApagada = local('uApagada')
+        const uChamasAcesas = local('uChamasAcesas')
+        const uForca = local('uForca')
+        const uCorDosLeds = local('uCorDosLeds')
+        const uCorDasVelas = local('uCorDasVelas')
+        gl.uniform3fv(uCorDasVelas, corEmRgb(LUZ_DAS_VELAS.cor))
+
+        let precisaDesenhar = true
+        let quadroNovo = false
+        let jaMostrou = false
+
+        // os mapas e buracos no tamanho da arte; o desenho no tamanho da tela
+        const larguraDosMapas = CENA.largura
+        const alturaDosMapas = CENA.altura
+
+        const ajustarTamanho = () => {
+            const largura = Math.max(1, Math.round(canvas.clientWidth * window.devicePixelRatio))
+            const altura = Math.max(1, Math.round(canvas.clientHeight * window.devicePixelRatio))
+            if (canvas.width !== largura || canvas.height !== altura) {
+                canvas.width = largura
+                canvas.height = altura
+                gl.viewport(0, 0, largura, altura)
+                precisaDesenhar = true
+            }
+        }
+        const observador = new ResizeObserver(ajustarTamanho)
+        observador.observe(canvas)
+
+        // buracos: a cidade (sempre) e as chamas (quando acesas), branco = buraco
+        const temFiltro = 'filter' in CanvasRenderingContext2D.prototype
+        enviar('uCidade', desenharBuracos(larguraDosMapas, alturaDosMapas, (ctx, escala) => {
+            if (temFiltro) ctx.filter = `blur(${MACIEZ_DO_RECORTE * escala}px)`
+            caminhoDoContorno(ctx, RECORTE_DA_CIDADE)
+            ctx.fillStyle = '#fff'
+            ctx.fill()
+        }))
+        enviar('uChamas', desenharBuracos(larguraDosMapas, alturaDosMapas, (ctx, escala) => {
+            if (temFiltro) ctx.filter = `blur(${MACIEZ_DAS_LANTERNAS * escala}px)`
+            RECORTE_DAS_LANTERNAS.forEach(({ pontos, esmaece }) => {
+                caminhoDoContorno(ctx, pontos)
+                if (esmaece) {
+                    const degrade = ctx.createLinearGradient(0, esmaece.de, 0, esmaece.ate)
+                    degrade.addColorStop(0, '#fff')
+                    degrade.addColorStop(1, '#000')
+                    ctx.fillStyle = degrade
+                } else ctx.fillStyle = '#fff'
+                ctx.fill()
+            })
+        }))
+
+        let cancelado = false
+        let mapasProntos = false
+        carregarImagem(FOTO_APAGADA).then((foto) => {
+            if (cancelado) return
+            enviar('uFoto', foto)
+            precisaDesenhar = true
+        })
+        Promise.all([...LUZES_DE_LED.map((luz) => luz.mapa), LUZ_DAS_VELAS.mapa].map(carregarImagem)).then((mapas) => {
+            if (cancelado) return
+            ;['uLuzes0', 'uLuzes1', 'uLuzes2'].forEach((nome, i) => {
+                enviar(nome, empacotarMapas(mapas.slice(i * 4, i * 4 + 4), larguraDosMapas, alturaDosMapas), larguraDosMapas, alturaDosMapas)
+            })
+            mapasProntos = true
+            precisaDesenhar = true
+        })
+
+        // transições (o mesmo ritmo do CSS)
+        const agora = () => performance.now() / 1000
+        const inicio = desejadoRef.current
+        const cena = criarTransicao(inicio.apagada ? 1 : 0, TEMPO.cena)
+        const chamas = criarTransicao(inicio.velasAcesas ? 1 : 0, TEMPO.chamas)
+        const velas = criarTransicao(inicio.apagada && inicio.velasAcesas ? 1 : 0, TEMPO.led, saindo)
+        const leds = LUZES_DE_LED.map((luz) => criarTransicao(inicio.ledsLigados.includes(luz.id) ? 1 : 0, TEMPO.led, saindo))
+        const cor = { de: corEmRgb(inicio.corDosLeds), para: corEmRgb(inicio.corDosLeds), hex: inicio.corDosLeds, inicio: 0 }
+
+        const respiro = (transicao, t) => {
+            const ligadoEm = transicao.ligadoEm()
+            if (ligadoEm === null) return 1
+            const passou = t - ligadoEm - RESPIRO.espera
+            if (passou <= 0) return 1
+            return 1 - RESPIRO.quanto * (0.5 - 0.5 * Math.cos((2 * Math.PI * passou) / RESPIRO.ciclo))
+        }
+
+        const forcas = new Float32Array(9)
+
+        const desenhar = (t) => {
+            const { apagada: querApagada, ledsLigados: querLeds, corDosLeds: querCor, velasAcesas: querVelas } = desejadoRef.current
+            cena.mirar(querApagada ? 1 : 0, t)
+            chamas.mirar(querVelas ? 1 : 0, t)
+            velas.mirar(querApagada && querVelas ? 1 : 0, t)
+            LUZES_DE_LED.forEach((luz, i) => leds[i].mirar(querLeds.includes(luz.id) ? 1 : 0, t))
+            if (querCor !== cor.hex) {
+                const ta = Math.min(1, (t - cor.inicio) / TEMPO.corDosLeds)
+                cor.de = cor.de.map((c, i) => c + (cor.para[i] - c) * suave(ta))
+                cor.para = corEmRgb(querCor)
+                cor.hex = querCor
+                cor.inicio = t
+            }
+
+            const apagadaAgora = cena.valor(t)
+            // a força dos LEDs acompanha a cena: 40% com ela acesa, inteira com ela apagada
+            const forcaDaCena = FORCA_COM_A_CENA_ACESA + (1 - FORCA_COM_A_CENA_ACESA) * apagadaAgora
+            LUZES_DE_LED.forEach((luz, i) => {
+                forcas[i] = mapasProntos ? leds[i].valor(t) * forcaDaCena * (luz.forca ?? 1) * respiro(leds[i], t) : 0
+            })
+            forcas[8] = mapasProntos ? velas.valor(t) * forcaDaCena * LUZ_DAS_VELAS.forca * respiro(velas, t) : 0
+            const tc = Math.min(1, (t - cor.inicio) / TEMPO.corDosLeds)
+            const corAgora = cor.de.map((c, i) => c + (cor.para[i] - c) * suave(tc))
+
+            gl.uniform1f(uApagada, apagadaAgora)
+            gl.uniform1f(uChamasAcesas, chamas.valor(t))
+            gl.uniform1fv(uForca, forcas)
+            gl.uniform3fv(uCorDosLeds, corAgora)
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+            if (!jaMostrou) {
+                jaMostrou = true
+                canvas.classList.add('pronta')
+            }
+        }
+
+        // laço: só desenha quando o vídeo tem quadro novo (ou, com o vídeo parado, enquanto alguma coisa anda)
+        const temQuadroDoVideo = 'requestVideoFrameCallback' in HTMLVideoElement.prototype
+        let pedidoDoVideo
+        const aoQuadroDoVideo = () => {
+            quadroNovo = true
+            pedidoDoVideo = video.requestVideoFrameCallback(aoQuadroDoVideo)
+        }
+        if (temQuadroDoVideo) pedidoDoVideo = video.requestVideoFrameCallback(aoQuadroDoVideo)
+
+        let ultimoQuadroSemAviso = 0
+        let pedidoDoLaco
+        const laco = () => {
+            pedidoDoLaco = requestAnimationFrame(laco)
+            if (video.readyState < 2) return
+            const t = agora()
+            // navegador sem aviso de quadro do vídeo: desenha no ritmo dele (30 por segundo)
+            if (!temQuadroDoVideo && t - ultimoQuadroSemAviso >= 1 / 30) {
+                ultimoQuadroSemAviso = t
+                quadroNovo = true
+            }
+            const algoAndando = cena.andando(t) || chamas.andando(t) || velas.andando(t) || leds.some((led) => led.andando(t)) || t - cor.inicio < TEMPO.corDosLeds
+            if (!quadroNovo && !precisaDesenhar && !(video.paused && algoAndando)) return
+            if (quadroNovo || !jaMostrou) enviar('uVideo', video)
+            quadroNovo = false
+            precisaDesenhar = false
+            desenhar(t)
+        }
+        pedidoDoLaco = requestAnimationFrame(laco)
+
+        return () => {
+            cancelado = true
+            cancelAnimationFrame(pedidoDoLaco)
+            if (temQuadroDoVideo && pedidoDoVideo) video.cancelVideoFrameCallback(pedidoDoVideo)
+            observador.disconnect()
+            // limpa o que criou, mas NÃO desliga o WebGL do canvas: o React (modo estrito, em desenvolvimento) monta,
+            // desmonta e monta de novo o mesmo canvas, e um WebGL desligado não volta (caía para as camadas)
+            Object.values(texturas).forEach((textura) => gl.deleteTexture(textura))
+            gl.deleteBuffer(retangulo)
+            gl.deleteProgram(programa)
+        }
+    }, [])
+
+    return <canvas ref={canvasRef} className='cena-apagada-gl' aria-hidden='true' />
+}
+
+export default CenaApagadaGL

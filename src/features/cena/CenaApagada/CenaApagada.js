@@ -2,13 +2,19 @@ import './CenaApagada.css'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CENA } from '../cena.config'
+import CenaApagadaGL from './CenaApagadaGL'
 import { CORES_DOS_LEDS, FOTO_APAGADA, LUZ_DO_RADIO, LUZ_DOS_FUROS_DO_RADIO, DESLOCAMENTO_DOS_FUROS, LUZES_DE_LED, LUZ_DAS_VELAS, MACIEZ_DAS_LANTERNAS, MACIEZ_DO_RECORTE, RECORTE_DA_CIDADE, RECORTE_DAS_LANTERNAS, TABLET_NO_ESCURO, BRILHO_DA_TELA, TELA_DA_MESA_A_MAIS } from './cenaApagada.config'
 
 // Cena apagada (teste): por cima do vídeo, a foto da varanda apagada com a cidade recortada (a cidade continua
 // sendo o vídeo, viva). Por cima dela, as luzes de LED: cada uma é o mapa de luz dela pintado na cor escolhida e
 // SOMADO à cena (como luz de verdade). Precisa ficar entre os primeiros filhos do <Palco>: abaixo do rádio, do
 // tablet e do mural.
+// Teste de desempenho: com ?gl no endereço, a foto, os buracos, os LEDs e as velas são desenhados pela placa de vídeo
+// (CenaApagadaGL), num desenho só; sem WebGL no navegador, volta para as camadas.
+const pedeGL = new URLSearchParams(window.location.search).has('gl')
+
 const CenaApagada = ({ radioLigado, corRadio }) => {
+    const [usarGL, setUsarGL] = useState(pedeGL)
     const [apagada, setApagada] = useState(false)
     const [ledsLigados, setLedsLigados] = useState([])
     // teste: comparar a luz nova do rádio (mapa de luz) com a antiga (a sombra colorida feita à mão)
@@ -69,69 +75,81 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
 
     return (
         <>
-            <svg
-                className='cena-apagada'
-                viewBox={`0 0 ${CENA.largura} ${CENA.altura}`}
-                preserveAspectRatio='none'
-                aria-hidden='true'
-            >
-                <defs>
-                    <filter id='cena-apagada-maciez' x='-5%' y='-5%' width='110%' height='110%'>
-                        <feGaussianBlur stdDeviation={MACIEZ_DO_RECORTE} />
-                    </filter>
-                    {/* a lanterna é pequena: a área do desfoque precisa ser bem maior que ela, senão a borda fica dura */}
-                    <filter id='cena-apagada-maciez-lanterna' x='-50%' y='-50%' width='200%' height='200%'>
-                        <feGaussianBlur stdDeviation={MACIEZ_DAS_LANTERNAS} />
-                    </filter>
-                    {/* o recorte que esmaece: preto (buraco) em cima, branco (foto) embaixo */}
-                    {RECORTE_DAS_LANTERNAS.filter(({ esmaece }) => esmaece).map(({ id, esmaece }) => (
-                        <linearGradient key={id} id={`cena-apagada-esmaece-${id}`} gradientUnits='userSpaceOnUse' x1='0' y1={esmaece.de} x2='0' y2={esmaece.ate}>
-                            <stop offset='0' stopColor='#000' />
-                            <stop offset='1' stopColor='#fff' />
-                        </linearGradient>
+            {usarGL ? (
+                <CenaApagadaGL
+                    apagada={apagada}
+                    ledsLigados={ledsLigados}
+                    corDosLeds={corDosLeds}
+                    velasAcesas={velasAcesas}
+                    aoFalhar={() => setUsarGL(false)}
+                />
+            ) : (
+                <>
+                    <svg
+                        className='cena-apagada'
+                        viewBox={`0 0 ${CENA.largura} ${CENA.altura}`}
+                        preserveAspectRatio='none'
+                        aria-hidden='true'
+                    >
+                        <defs>
+                            <filter id='cena-apagada-maciez' x='-5%' y='-5%' width='110%' height='110%'>
+                                <feGaussianBlur stdDeviation={MACIEZ_DO_RECORTE} />
+                            </filter>
+                            {/* a lanterna é pequena: a área do desfoque precisa ser bem maior que ela, senão a borda fica dura */}
+                            <filter id='cena-apagada-maciez-lanterna' x='-50%' y='-50%' width='200%' height='200%'>
+                                <feGaussianBlur stdDeviation={MACIEZ_DAS_LANTERNAS} />
+                            </filter>
+                            {/* o recorte que esmaece: preto (buraco) em cima, branco (foto) embaixo */}
+                            {RECORTE_DAS_LANTERNAS.filter(({ esmaece }) => esmaece).map(({ id, esmaece }) => (
+                                <linearGradient key={id} id={`cena-apagada-esmaece-${id}`} gradientUnits='userSpaceOnUse' x1='0' y1={esmaece.de} x2='0' y2={esmaece.ate}>
+                                    <stop offset='0' stopColor='#000' />
+                                    <stop offset='1' stopColor='#fff' />
+                                </linearGradient>
+                            ))}
+                            {/* branco = foto apagada aparece; preto = buraco, aparece o vídeo (a cidade) */}
+                            <mask id='cena-apagada-recorte' maskUnits='userSpaceOnUse' x='0' y='0' width={CENA.largura} height={CENA.altura}>
+                                <rect width={CENA.largura} height={CENA.altura} fill='#fff' />
+                                <polygon points={RECORTE_DA_CIDADE.map((ponto) => ponto.join(',')).join(' ')} fill='#000' filter='url(#cena-apagada-maciez)' />
+                                {RECORTE_DAS_LANTERNAS.map(({ id, pontos, esmaece }) => (
+                                    <polygon
+                                        key={id}
+                                        points={pontos.map((ponto) => ponto.join(',')).join(' ')}
+                                        className={`cena-apagada-recorte-da-chama ${velasAcesas ? 'acesa' : ''}`}
+                                        fill={esmaece ? `url(#cena-apagada-esmaece-${id})` : '#000'}
+                                        filter='url(#cena-apagada-maciez-lanterna)'
+                                    />
+                                ))}
+                            </mask>
+                        </defs>
+
+                        <image
+                            className={`cena-apagada-foto ${apagada ? 'visivel' : ''}`}
+                            href={process.env.PUBLIC_URL + FOTO_APAGADA}
+                            width={CENA.largura}
+                            height={CENA.altura}
+                            preserveAspectRatio='none'
+                            mask='url(#cena-apagada-recorte)'
+                        />
+                    </svg>
+
+                    {/* cada luz: a cor escolhida, recortada pelo mapa de luz (onde a luz bate) */}
+                    {LUZES_DE_LED.map((luz) => (
+                        <div
+                            key={luz.id}
+                            className={`luz-de-led ${ledsLigados.includes(luz.id) ? 'ligada' : ''}`}
+                            style={{ '--cor-do-led': corDosLeds, '--mapa-da-luz': `url(${process.env.PUBLIC_URL + luz.mapa})`, '--forca-do-led': luz.forca ?? 1 }}
+                            aria-hidden='true'
+                        />
                     ))}
-                    {/* branco = foto apagada aparece; preto = buraco, aparece o vídeo (a cidade) */}
-                    <mask id='cena-apagada-recorte' maskUnits='userSpaceOnUse' x='0' y='0' width={CENA.largura} height={CENA.altura}>
-                        <rect width={CENA.largura} height={CENA.altura} fill='#fff' />
-                        <polygon points={RECORTE_DA_CIDADE.map((ponto) => ponto.join(',')).join(' ')} fill='#000' filter='url(#cena-apagada-maciez)' />
-                        {RECORTE_DAS_LANTERNAS.map(({ id, pontos, esmaece }) => (
-                            <polygon
-                                key={id}
-                                points={pontos.map((ponto) => ponto.join(',')).join(' ')}
-                                className={`cena-apagada-recorte-da-chama ${velasAcesas ? 'acesa' : ''}`}
-                                fill={esmaece ? `url(#cena-apagada-esmaece-${id})` : '#000'}
-                                filter='url(#cena-apagada-maciez-lanterna)'
-                            />
-                        ))}
-                    </mask>
-                </defs>
 
-                <image
-                    className={`cena-apagada-foto ${apagada ? 'visivel' : ''}`}
-                    href={process.env.PUBLIC_URL + FOTO_APAGADA}
-                    width={CENA.largura}
-                    height={CENA.altura}
-                    preserveAspectRatio='none'
-                    mask='url(#cena-apagada-recorte)'
-                />
-            </svg>
-
-            {/* cada luz: a cor escolhida, recortada pelo mapa de luz (onde a luz bate) */}
-            {LUZES_DE_LED.map((luz) => (
-                <div
-                    key={luz.id}
-                    className={`luz-de-led ${ledsLigados.includes(luz.id) ? 'ligada' : ''}`}
-                    style={{ '--cor-do-led': corDosLeds, '--mapa-da-luz': `url(${process.env.PUBLIC_URL + luz.mapa})`, '--forca-do-led': luz.forca ?? 1 }}
-                    aria-hidden='true'
-                />
-            ))}
-
-            {/* a luz das velas em volta: só com a cena apagada (acesa, o vídeo já tem a luz delas) */}
-            <div
-                className={`luz-de-led luz-das-velas ${apagada && velasAcesas ? 'ligada' : ''}`}
-                style={{ '--cor-do-led': LUZ_DAS_VELAS.cor, '--mapa-da-luz': `url(${process.env.PUBLIC_URL + LUZ_DAS_VELAS.mapa})`, '--forca-do-led': LUZ_DAS_VELAS.forca }}
-                aria-hidden='true'
-            />
+                    {/* a luz das velas em volta: só com a cena apagada (acesa, o vídeo já tem a luz delas) */}
+                    <div
+                        className={`luz-de-led luz-das-velas ${apagada && velasAcesas ? 'ligada' : ''}`}
+                        style={{ '--cor-do-led': LUZ_DAS_VELAS.cor, '--mapa-da-luz': `url(${process.env.PUBLIC_URL + LUZ_DAS_VELAS.mapa})`, '--forca-do-led': LUZ_DAS_VELAS.forca }}
+                        aria-hidden='true'
+                    />
+                </>
+            )}
 
             {/* a luz do rádio: acende com ele, na cor dele */}
             <div
