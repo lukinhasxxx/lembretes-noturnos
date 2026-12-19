@@ -1,13 +1,4 @@
-/* Cobre o palco inteiro (o palco tem sempre a proporção da arte, então o viewBox 1920x1080 bate com o vídeo) */
-.cena-apagada {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
-/* a versão WebGL (?gl): cobre o vídeo; só aparece depois do primeiro desenho (antes fica o vídeo/pôster) */
+/* O desenho da cena (WebGL): cobre o vídeo; só aparece depois do primeiro desenho (antes fica o vídeo/pôster) */
 .cena-apagada-gl {
     position: absolute;
     inset: 0;
@@ -20,29 +11,6 @@
 
 .cena-apagada-gl.pronta {
     visibility: visible;
-}
-
-/* apagar e acender devagar, como luz de casa caindo */
-.cena-apagada-foto {
-    opacity: 0;
-    /* teste: varanda 15% mais escura que a foto */
-    filter: brightness(0.85);
-    transition: opacity 1.4s ease-in-out;
-}
-
-.cena-apagada-foto.visivel {
-    opacity: 1;
-}
-
-/* O buraco de cada vela/lanterna: aceso, aparece a chama do vídeo; apagado, a foto cobre (e a chama some devagar) */
-.cena-apagada-recorte-da-chama {
-    opacity: 0;
-    transition: opacity 1.4s ease-in-out;
-}
-
-.cena-apagada-recorte-da-chama.acesa {
-    opacity: 1;
-    transition: opacity 0.8s ease-in-out;
 }
 
 /* O rádio e o tablet ficam por cima da foto apagada, então escurecem junto (no mesmo ritmo da foto).
@@ -89,35 +57,17 @@ body.com-luz-do-radio-nova.com-cena-apagada {
     --forca-luz-radio: 0%;
 }
 
-/* com a cena acesa, a luz do rádio fica 25% mais fraca; apagada, 20% mais forte. A troca acompanha a foto
-   apagando (1.4s); .luz-de-led.luz-do-radio para valer por cima da transition do .luz-de-led */
-.luz-de-led.luz-do-radio {
-    filter: brightness(0.75);
-    transition: opacity 0.6s ease-out, background-color 0.8s ease-in-out, filter 1.4s ease-in-out;
-}
-
-/* o corpo do rádio também escurece no mesmo ritmo da foto */
+/* o corpo do rádio escurece no mesmo ritmo da cena */
 .ancora[data-ponto='radio'] .imagem-radio {
     transition: filter 1.4s ease-in-out;
 }
 
-.com-cena-apagada .luz-de-led.luz-do-radio {
-    filter: brightness(1.2);
-}
-
-/* os furinhos ficam por cima da imagem do rádio (as âncoras não têm z-index); camadinha pequena, só do tamanho do
-   brilho (posição e tamanho vêm do config), em vez da tela inteira */
-.luz-de-led.luz-dos-furos-do-radio {
-    z-index: 1;
-    inset: auto;
-}
-
-/* Uma luz de LED: a cor dela, recortada pelo mapa de luz (a transparência do mapa diz onde a luz bate e com que
-   força), somada à cena com "screen" (clareia como luz de verdade: o escuro acende, nada é pintado por cima).
-   Liga e desliga com um fade curto, e respira bem pouco depois de ligada */
-.luz-de-led {
+/* Os furinhos do rádio: uma camadinha pequena por cima da imagem dele (as âncoras não têm z-index), com a cor do rádio
+   recortada pelo mapa e somada (screen). Como a luz de baixo (no WebGL): 25% mais fraca com a cena acesa, 20% mais
+   forte apagada; liga/desliga com um fade curto e respira bem pouco depois de ligada */
+.luz-dos-furos-do-radio {
     position: absolute;
-    inset: 0;
+    z-index: 1;
     pointer-events: none;
     /* a "respiração" escurece a cor um pouco (com screen, cor mais escura = luz mais fraca) */
     background-color: color-mix(in srgb, var(--cor-do-led), black var(--respiro-do-led));
@@ -127,22 +77,17 @@ body.com-luz-do-radio-nova.com-cena-apagada {
     mask-size: 100% 100%;
     mix-blend-mode: screen;
     opacity: 0;
-    /* com a cena acesa (as luzes normais ligadas), o LED fica com 40% da força; apagada, inteiro */
-    /* --forca-do-led: força própria de cada luz (cenaApagada.config.js), 1 = normal */
-    filter: brightness(calc(0.40 * var(--forca-do-led, 1)));
-    /* apagando: some devagar (no ritmo da cena); acendendo: ver .luz-de-led.ligada */
-    transition: opacity 1.4s ease-in-out, background-color 0.8s ease-in-out, filter 1.4s ease-in-out;
-}
-
-/* (o rádio tem a força dele lá em cima) */
-.com-cena-apagada .luz-de-led:not(.luz-do-radio) {
-    filter: brightness(var(--forca-do-led, 1));
-}
-
-.luz-de-led.ligada {
-    opacity: 1;
+    filter: brightness(0.75);
     transition: opacity 0.6s ease-out, background-color 0.8s ease-in-out, filter 1.4s ease-in-out;
-    animation: luz-de-led-respirando 7s ease-in-out 0.6s infinite;
+}
+
+.com-cena-apagada .luz-dos-furos-do-radio {
+    filter: brightness(1.2);
+}
+
+.luz-dos-furos-do-radio.ligada {
+    opacity: 1;
+    animation: luz-respirando 7s ease-in-out 0.6s infinite;
 }
 
 /* A respiração mexe nesta variável e não na opacidade: animação na opacidade fazia o apagar ser súbito (a
@@ -152,13 +97,13 @@ body.com-luz-do-radio-nova.com-cena-apagada {
     inherits: false;
     initial-value: 0%;
 }
-@keyframes luz-de-led-respirando {
+@keyframes luz-respirando {
     0%, 100% { --respiro-do-led: 0%; }
     50%      { --respiro-do-led: 12%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .luz-de-led.ligada {
+    .luz-dos-furos-do-radio.ligada {
         animation: none;
     }
 }
