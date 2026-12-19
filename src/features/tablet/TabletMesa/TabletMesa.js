@@ -25,10 +25,11 @@ const TabletMesa = ({ ligado, aoClicar }) => {
                 className='tablet-img'
                 src={process.env.PUBLIC_URL + '/imagens/tabletPNG.png'}
                 alt='tablet'
+                // --brilho-tablet: o corpo escurece com a cena apagada (CenaApagada.css); fora do teste vale 1
                 style={{
                     filter: ligado
-                        ? 'drop-shadow(calc(1 * var(--px-arte)) calc(1 * var(--px-arte)) calc(3 * var(--px-arte)) #00D7FF)'
-                        : 'none',
+                        ? 'brightness(var(--brilho-tablet, 1)) drop-shadow(calc(1 * var(--px-arte)) calc(1 * var(--px-arte)) calc(3 * var(--px-arte)) #00D7FF)'
+                        : 'brightness(var(--brilho-tablet, 1))',
                 }}
             />
             <EspelhoTablet />
