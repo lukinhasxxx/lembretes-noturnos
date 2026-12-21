@@ -33,13 +33,15 @@ import { useSistemaTablet } from '../contexts/SistemaTablet'
 // (o código deles e o chess.js não pesam na abertura do site). Na 1ª abertura o "Abrindo..." (CarregandoApp)
 // fica pelo menos ESPERA_MINIMA_CARREGANDO_MS na tela, mesmo se o arquivo chegar antes: assim ele não vira um pisco
 const ESPERA_MINIMA_CARREGANDO_MS = 450
-const comEsperaMinima = (importar) => () => Promise.all([
+const comEsperaMinima = (importar, espera = ESPERA_MINIMA_CARREGANDO_MS) => () => Promise.all([
     importar(),
-    new Promise((resolver) => setTimeout(resolver, ESPERA_MINIMA_CARREGANDO_MS)),
+    new Promise((resolver) => setTimeout(resolver, espera)),
 ]).then(([modulo]) => modulo)
 const JogoSudoku = lazy(comEsperaMinima(() => import('../componentes/JogoSudoku/JogoSudoku')))
 const JogoXadrez = lazy(comEsperaMinima(() => import('../componentes/JogoXadrez/JogoXadrez')))
 const JogoDoom = lazy(comEsperaMinima(() => import('../componentes/JogoDoom/JogoDoom')))
+// a Varanda abre com um "Abrindo..." mais longo (~1,4s): dá tempo de tudo carregar antes de aparecer
+const Varanda = lazy(comEsperaMinima(() => import('../componentes/Varanda/Varanda'), 1400))
 
 // os apps que ganham ícone na área de trabalho (todos do registro, menos os marcados com naAreaDeTrabalho: false)
 const APPS_NA_AREA_DE_TRABALHO = Object.values(APPS).filter((app) => app.naAreaDeTrabalho !== false)
@@ -62,6 +64,8 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
     const { t } = useIdioma()
     const abrirDestino = useAbrirDestino()
     const [nome, setNome] = useState('')
+    // algum app ainda carregando (o "Abrindo..." na tela): os ícones da área de trabalho ficam até ele aparecer
+    const [appCarregando, setAppCarregando] = useState(false)
     // bloqueio e o login embaixo dele: imagem sorteada do tema (ou o wallpaper da área de trabalho)
     const wallpaperBloqueio = useWallpaperBloqueio(tema, estadoSistema, wallpaperAtual)
     // centro do ícone do app na barra (em px da tela): a janela minimiza "para dentro" dele e restaura "saindo" dele
@@ -128,7 +132,7 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
     const guardar = (tela, janela) => (telaVisivel(tela) || telaGuardada(tela)) && (
         // "contents": a caixa em volta não existe para o layout; escondida, sai da tela sem desmontar
         <div key={tela} style={{ display: telaVisivel(tela) ? 'contents' : 'none' }}>
-            <Suspense fallback={<CarregandoApp app={APPS[appDaTela(tela)]} />}>{janela}</Suspense>
+            <Suspense fallback={<CarregandoApp app={APPS[appDaTela(tela)]} aoCarregar={setAppCarregando} />}>{janela}</Suspense>
         </div>
     )
 
@@ -228,7 +232,7 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                     </div>
                 )}
 
-                {telaVisivel('desktop') && !semInterface && (
+                {(telaVisivel('desktop') || appCarregando) && !semInterface && (
                     <div className='icones-area-de-trabalho'>
                         {APPS_NA_AREA_DE_TRABALHO.map((app) => (
                             <IconeAreaDeTrabalho
@@ -299,6 +303,15 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                         minimizarApp={minimizarApp}
                         classeAnimacao={classeAnimacaoJanela('app_terminal')}
                         radio={radio}
+                    />
+                ))}
+
+                {/* as luzes da varanda (só existe no teste da cena apagada) */}
+                {APPS.app_varanda && guardar('varanda.exe', (
+                    <Varanda
+                        fecharApp={fecharApp}
+                        minimizarApp={minimizarApp}
+                        classeAnimacao={classeAnimacaoJanela('app_varanda')}
                     />
                 ))}
 

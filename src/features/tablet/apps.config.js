@@ -7,6 +7,8 @@
 // naAreaDeTrabalho: false = sem ícone na área de trabalho (os outros aparecem lá sozinhos, na ordem desta lista)
 // jogo: true = aparece na pasta Jogos do app Arquivos
 // flutuante: true = janela menor, no meio da tela e arrastável, com a tela de antes atrás (ver useAreaDeTrabalho)
+import { CENA_APAGADA_DISPONIVEL } from '../cena/LuzesDaCasa/LuzesDaCasa'
+
 export const APPS = {
     app_lembretes: {
         id: 'app_lembretes',
@@ -83,6 +85,17 @@ export const APPS = {
         naAreaDeTrabalho: false,
         flutuante: true,
     },
+    // as luzes da varanda (casa, velas, LEDs, cenas prontas). Por enquanto só no teste da cena apagada (?apagado)
+    ...(CENA_APAGADA_DISPONIVEL ? {
+        app_varanda: {
+            id: 'app_varanda',
+            nome: 'Varanda',
+            icone: '/imagens/windows/varandaIcone.svg',
+            telas: ['varanda.exe'],
+            telaInicial: 'varanda.exe',
+            tamanhoIconeBarra: 26,
+        },
+    } : {}),
 }
 
 // id do app dono de uma tela ('desktop' e telas do sistema não têm dono → undefined)
