@@ -8,8 +8,8 @@ import { APPS } from '../../apps.config'
 import { TEMAS } from '../../hooks/useTemaSistema'
 import { useSistemaTablet } from '../../contexts/SistemaTablet'
 import { useJanelaFlutuante } from '../../hooks/useJanelaFlutuante'
-import { useTrocaDeTema } from '../BotaoTema/useTrocaDeTema'
 import { enderecoDoCaminho, montarRaiz, pastasDoCaminho } from './sistemaDeArquivos'
+import { useAbrirArquivo } from './useAbrirArquivo'
 
 // quanto o recado da barra de baixo fica (depois de soltar ou tirar uma música)
 const DURACAO_AVISO_MS = 4000
@@ -31,10 +31,15 @@ const IconeMusica = ({ tocando }) => (
     </span>
 )
 
-// o ícone de cada tema é o logo do botão iniciar dele
+// o ícone de cada tema é o logo do botão iniciar dele (o TTY, sem botão iniciar, é o prompt ">_")
+const LOGO_DO_TEMA = {
+    [TEMAS.noturno]: <LuaIniciar cheia />,
+    [TEMAS.pixel]: <SolIniciar />,
+    [TEMAS.terminal]: <span className='arquivos-icone-prompt'>&gt;_</span>,
+}
 const IconeTema = ({ tema }) => (
     <span className={`arquivos-icone-tema ${tema}`} aria-hidden='true'>
-        {tema === TEMAS.noturno ? <LuaIniciar cheia /> : tema === TEMAS.pixel ? <SolIniciar /> : <LogoSistema />}
+        {LOGO_DO_TEMA[tema] ?? <LogoSistema />}
     </span>
 )
 
@@ -56,8 +61,9 @@ const descricaoDoItem = (item) => {
 const Arquivos = ({
     fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, musicaTocando, aoTocarFaixa, musicas, aoAdicionarMusicas, aoRemoverMusica,
 }) => {
-    const { abrirApp, tema, wallpaperAtual, selecionarPreset } = useSistemaTablet()
-    const troca = useTrocaDeTema()
+    const { tema, wallpaperAtual } = useSistemaTablet()
+    // abrir um arquivo (app, música, wallpaper, tema): o mesmo do Terminal
+    const { abrirArquivo, transicoes } = useAbrirArquivo(aoTocarFaixa)
     // maximizada: ocupa a tela toda acima da barra de tarefas (não arrasta); restaurar volta para onde estava
     const [maximizada, setMaximizada] = useState(false)
     const alternarMaximizada = () => setMaximizada((atual) => !atual)
@@ -155,12 +161,8 @@ const Arquivos = ({
 
     // elemento: o ícone clicado (o raio do NightOS sai dele)
     const abrir = (item, elemento) => {
-        const { abrir: acao } = item
         if (item.tipo === 'pasta') irPara([...caminho, item.id])
-        else if (acao.app) abrirApp(acao.app, APPS[acao.app].telaInicial)
-        else if (acao.faixa !== undefined) aoTocarFaixa(acao.faixa)
-        else if (acao.wallpaper) selecionarPreset(acao.wallpaper)
-        else if (acao.tema) troca.aplicarTema(acao.tema, elemento)
+        else abrirArquivo(item, elemento)
     }
 
     const aoClicarNoItem = (item, evento) => {
@@ -332,7 +334,7 @@ const Arquivos = ({
             </div>
 
             {/* as passagens dos temas (os arquivos .tema trocam o tema com a animação de cada um) */}
-            {troca.transicoes}
+            {transicoes}
         </div>
     )
 }

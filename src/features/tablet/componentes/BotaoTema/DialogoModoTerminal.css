@@ -1,0 +1,100 @@
+/* Caixa antes de entrar no TTY: a tela escurece e a caixa fica no meio, já com a cara do terminal (fundo preto,
+   letra de máquina), para a pessoa ver para onde está indo */
+.dialogo-tty-fundo {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    background: rgba(4, 6, 10, 0.6);
+    animation: dialogo-tty-aparece 0.18s ease-out;
+}
+
+.dialogo-tty {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(360px, calc(100% - 40px));
+    padding: 18px 20px;
+    box-sizing: border-box;
+    border: 1px solid rgba(143, 214, 148, 0.45);
+    border-radius: 6px;
+    background: #0d1114;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    color: #d7dde3;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+    line-height: 1.45;
+    user-select: none;
+}
+
+.dialogo-tty-icone {
+    font-family: 'Share Tech Mono', Consolas, monospace;
+    font-size: 22px;
+    line-height: 1;
+    color: #8fd694;
+}
+
+.dialogo-tty strong {
+    font-size: 13.5px;
+    color: #ffffff;
+}
+
+.dialogo-tty p {
+    margin: 0;
+    color: #9aa5ae;
+}
+
+.dialogo-tty code {
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(143, 214, 148, 0.14);
+    color: #8fd694;
+    font-family: 'Share Tech Mono', Consolas, monospace;
+}
+
+.dialogo-tty-botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.dialogo-tty-botoes button {
+    all: unset;
+    min-width: 64px;
+    padding: 5px 12px;
+    border: 1px solid rgba(215, 221, 227, 0.3);
+    border-radius: 4px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.dialogo-tty-botoes button:hover,
+.dialogo-tty-botoes button:focus-visible {
+    border-color: #8fd694;
+}
+
+.dialogo-tty-botoes .dialogo-tty-sim {
+    border-color: #8fd694;
+    background: #8fd694;
+    color: #0d1114;
+    font-weight: 600;
+}
+
+/* PixelOS: tudo quadrado, como as outras caixas dele */
+.tablet-tela[data-tema='pixel'] .dialogo-tty,
+.tablet-tela[data-tema='pixel'] .dialogo-tty-botoes button,
+.tablet-tela[data-tema='pixel'] .dialogo-tty code {
+    border-radius: 0;
+}
+
+@keyframes dialogo-tty-aparece {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialogo-tty-fundo {
+        animation: none;
+    }
+}

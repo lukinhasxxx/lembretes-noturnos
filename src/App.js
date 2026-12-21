@@ -401,6 +401,10 @@ useEffect(() => {
       musicas={musicas}
       aoAdicionarMusicas={musicasDaPessoa.adicionar}
       aoRemoverMusica={removerMusicaDaPessoa}
+      // o comando radio do terminal (tocar/pausar, próxima, anterior): os mesmos botões do mini player
+      aoTocarOuPausar={tocarOuPausar}
+      aoProximaMusica={proximaMusica}
+      aoMusicaAnterior={musicaAnterior}
     />
 </JanelaArrastavel>
  }

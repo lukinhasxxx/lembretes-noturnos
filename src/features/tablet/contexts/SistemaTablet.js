@@ -22,6 +22,8 @@ const ANIMACAO_JANELA_POR_TEMA = {
     [TEMAS.noturno]: { duracaoAnimacaoMs: 340, animarAoAbrir: true },
     // PixelOS: a janela pixela/despixela (PixelarJanela), também ao abrir, e pulveriza ao fechar
     [TEMAS.pixel]: { duracaoAnimacaoMs: DURACAO_JANELA_PIXEL_MS, animarAoAbrir: true, animarAoFechar: true, duracaoFecharMs: DURACAO_FECHAR_PIXEL_MS },
+    // TTY: os apps abrem em tela cheia por cima do terminal, sem animação
+    [TEMAS.terminal]: {},
 }
 
 export const SistemaTabletProvider = ({ children }) => {
@@ -29,7 +31,8 @@ export const SistemaTabletProvider = ({ children }) => {
     const estado = useEstadoSistema(tema.tema, tema.passagemPixel, tema.consumirPassagem)
     // o jeito de abrir/minimizar as janelas muda com o tema (no noturno: em círculo, como uma lua)
     const areaDeTrabalho = useAreaDeTrabalho(estado.estadoSistema, ANIMACAO_JANELA_POR_TEMA[tema.tema])
-    const wallpaper = useWallpaperSistema(tema.tema)
+    // no TTY (sem interface) o wallpaper escolhido fica guardado no tema de antes, para quando voltar
+    const wallpaper = useWallpaperSistema(tema.tema === TEMAS.terminal ? tema.temaAntesDoTerminal : tema.tema)
     const notificacoes = useNotificacoesSistema(estado.estadoSistema, tema.tema, areaDeTrabalho.telaAtiva)
     const relogio = useRelogioSistema()
     const resolucao = useResolucaoTablet()

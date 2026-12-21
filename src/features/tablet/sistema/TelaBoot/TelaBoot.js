@@ -4,11 +4,16 @@ import TelaBootCyber from './TelaBootCyber'
 import TelaBootNoturno from './TelaBootNoturno'
 import TelaBootPixel from './TelaBootPixel'
 import PassagemPixel from './PassagemPixel'
+import TelaTexto from '../TelaTexto/TelaTexto'
+
+// TTY (sem interface): o boot é só texto
+const TelaBootTexto = () => <TelaTexto etapa='boot' />
 
 const BOOT_POR_TEMA = {
     [TEMAS.padrao]: TelaBootCyber,
     [TEMAS.noturno]: TelaBootNoturno,
     [TEMAS.pixel]: TelaBootPixel,
+    [TEMAS.terminal]: TelaBootTexto,
 }
 
 // Tela de boot: cada tema tem a sua (CyberOS = partículas → logo; NightOS = eclipse; PixelOS = janela com o sol

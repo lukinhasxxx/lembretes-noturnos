@@ -20,6 +20,9 @@ import MenuDeContexto from '../sistema/MenuDeContexto/MenuDeContexto'
 import { useMenuDeContexto } from '../sistema/MenuDeContexto/useMenuDeContexto'
 import GerenciadorTarefas from '../componentes/GerenciadorTarefas/GerenciadorTarefas'
 import Arquivos from '../componentes/Arquivos/Arquivos'
+import Terminal from '../componentes/Terminal/Terminal'
+import ModoTerminal, { AvisoStartx } from '../componentes/Terminal/ModoTerminal'
+import TelaTexto from '../sistema/TelaTexto/TelaTexto'
 import { useAbrirDestino } from '../hooks/useAbrirDestino'
 import { useIdioma } from '../../../shared/i18n/Idioma'
 import { ESTADOS_SISTEMA } from '../tablet.config'
@@ -48,7 +51,7 @@ const HORA_DA_MATA_NOS_LEMBRETES = 1
 // Modal do tablet: desenha o sistema (área de trabalho, apps, barra, telas do sistema).
 // O estado do sistema (ligado/bloqueado..., tela na frente, apps abertos, wallpaper) vem do SistemaTabletProvider,
 // o mesmo que o tablet da mesa lê; aqui fica só o que é da interface do modal (texto digitado). O Config.exe fica no componente Config.
-const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente, haLembretesSalvos, muralJaTeveLembretes, aoLigarMural, aoMostrarPainel, corNeon, radioLigado, volume, aoMudarVolume, musicaTocando, aoDesligarRadio, indiceMusicaAtual, aoTocarFaixa, musicas, aoAdicionarMusicas, aoRemoverMusica}) => {
+const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente, haLembretesSalvos, muralJaTeveLembretes, aoLigarMural, aoMostrarPainel, corNeon, radioLigado, volume, aoMudarVolume, musicaTocando, aoDesligarRadio, indiceMusicaAtual, aoTocarFaixa, musicas, aoAdicionarMusicas, aoRemoverMusica, aoTocarOuPausar, aoProximaMusica, aoMusicaAnterior}) => {
 
     const {alterarVisibilidadePainel, textoBotao, mostrarPainel} = useContext(VisibilidadePainelContext)
     const {
@@ -105,6 +108,16 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
     // com uma janela flutuante na frente (Gerenciador de Tarefas), também a de trás dela
     const telaVisivel = (tela) => telaAtiva === tela || animacaoJanela?.tela === tela || telaDeFundo === tela
 
+    // TTY (o tema sem interface): no lugar da área de trabalho e da barra, o terminal na tela inteira e a faixa do
+    // startx. Os apps continuam abrindo (em tela cheia, por cima)
+    const semInterface = tema === TEMAS.terminal
+    // o rádio da varanda para o terminal (o comando radio e o abrir das músicas)
+    const radio = {
+        musicas, indiceAtual: indiceMusicaAtual, tocando: musicaTocando, ligado: radioLigado, volume,
+        tocarFaixa: aoTocarFaixa, tocarOuPausar: aoTocarOuPausar, proxima: aoProximaMusica, anterior: aoMusicaAnterior,
+        mudarVolume: aoMudarVolume, desligar: aoDesligarRadio,
+    }
+
     // janela de app aberto que não está na frente (minimizada ou atrás de outra): continua montada, só escondida.
     // Assim ela volta como estava — rolagem, texto digitado, partida dos jogos. Fechar o app desmonta (começa do zero)
     const telaGuardada = (tela) => {
@@ -131,7 +144,8 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
     const atualizarAreaDeTrabalho = () => telaDoModal?.querySelector('.icones-area-de-trabalho')
         ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' })
     const itensDoMenu = (alvo) => {
-        if (estadoSistema !== ESTADOS_SISTEMA.areaDeTrabalho) return null
+        // no TTY não tem menu do sistema (nem área de trabalho para personalizar)
+        if (estadoSistema !== ESTADOS_SISTEMA.areaDeTrabalho || semInterface) return null
         if (alvo.closest('.menu-iniciar, .painel-bandeja, .balao-notificacao')) return null
         if (alvo.closest('.barra-de-tarefas')) {
             return [
@@ -206,7 +220,15 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                 {/* icone */}
                 {/* ícones da área de trabalho: um para cada app do registro (apps.config.js), na ordem dele, em grade
                     (desce 3 e vai para a direita). App novo aparece aqui sozinho; naAreaDeTrabalho: false fica de fora */}
-                {telaVisivel('desktop') && (
+                {/* TTY: o terminal no lugar dos ícones. Fica montado com um app aberto por cima (escondido), para
+                    voltar com tudo o que já estava escrito */}
+                {semInterface && estadoSistema === ESTADOS_SISTEMA.areaDeTrabalho && (
+                    <div style={{ display: telaVisivel('desktop') ? 'contents' : 'none' }}>
+                        <ModoTerminal ativo={telaAtiva === 'desktop'} radio={radio} />
+                    </div>
+                )}
+
+                {telaVisivel('desktop') && !semInterface && (
                     <div className='icones-area-de-trabalho'>
                         {APPS_NA_AREA_DE_TRABALHO.map((app) => (
                             <IconeAreaDeTrabalho
@@ -267,6 +289,16 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                         musicas={musicas}
                         aoAdicionarMusicas={aoAdicionarMusicas}
                         aoRemoverMusica={aoRemoverMusica}
+                    />
+                ))}
+
+                {/* prompt de comando: as mesmas pastas do Arquivos, por comandos (ver Terminal/comandos.js) */}
+                {guardar('terminal.exe', (
+                    <Terminal
+                        fecharApp={fecharApp}
+                        minimizarApp={minimizarApp}
+                        classeAnimacao={classeAnimacaoJanela('app_terminal')}
+                        radio={radio}
                     />
                 ))}
 
@@ -411,6 +443,8 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
         </div>))}
     </div>
 
+    {/* TTY: no lugar da barra, a faixa com o caminho de volta para a interface (sempre à vista) */}
+    {semInterface ? <AvisoStartx /> : (
     <BarraDeTarefas
         appsAbertos={appsAbertos}
         aoClicarNoApp={alternarAppPelaBarra}
@@ -421,11 +455,13 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
         aoVoltarParaAreaDeTrabalho={voltarParaAreaDeTrabalho}
         aoMostrarAreaDeTrabalho={minimizarTudo}
     />
+    )}
 
         {/* boot, tela do usuário e bloqueio cobrem a tela inteira (área de trabalho + barra de tarefas).
-            Bloqueado: a tela de login já fica montada embaixo e a de bloqueio (por cima) sai revelando ela */}
+            Bloqueado: a tela de login já fica montada embaixo e a de bloqueio (por cima) sai revelando ela.
+            TTY: as boas-vindas e o encerrar viram texto (o boot também, ver TelaBoot) */}
         {estadoSistema === ESTADOS_SISTEMA.ligando && <TelaBoot />}
-        {estadoSistema === ESTADOS_SISTEMA.boasVindas && <TelaBoasVindas wallpaper={wallpaperAtual} />}
+        {estadoSistema === ESTADOS_SISTEMA.boasVindas && (semInterface ? <TelaTexto etapa='login' /> : <TelaBoasVindas wallpaper={wallpaperAtual} />)}
         {(estadoSistema === ESTADOS_SISTEMA.bloqueado
             || estadoSistema === ESTADOS_SISTEMA.login
             || estadoSistema === ESTADOS_SISTEMA.entrando) && (
@@ -438,8 +474,8 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
         {estadoSistema === ESTADOS_SISTEMA.bloqueado && (
             <TelaBloqueio wallpaper={wallpaperBloqueio} aoDesbloquear={desbloquearSistema} />
         )}
-        {estadoSistema === ESTADOS_SISTEMA.desligando && <TelaBoasVindas wallpaper={wallpaperAtual} etapa='desligando' />}
-        {estadoSistema === ESTADOS_SISTEMA.reiniciando && <TelaBoasVindas wallpaper={wallpaperAtual} etapa='reiniciando' />}
+        {estadoSistema === ESTADOS_SISTEMA.desligando && (semInterface ? <TelaTexto etapa='desligando' /> : <TelaBoasVindas wallpaper={wallpaperAtual} etapa='desligando' />)}
+        {estadoSistema === ESTADOS_SISTEMA.reiniciando && (semInterface ? <TelaTexto etapa='reiniciando' /> : <TelaBoasVindas wallpaper={wallpaperAtual} etapa='reiniciando' />)}
         {estadoSistema === ESTADOS_SISTEMA.apagado && <div className='tela-sistema-apagada' />}
         {estadoSistema === ESTADOS_SISTEMA.formatando && <TelaFormatando />}
 

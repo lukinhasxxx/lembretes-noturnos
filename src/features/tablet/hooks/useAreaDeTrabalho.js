@@ -177,15 +177,18 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
 
     const voltarParaAreaDeTrabalho = () => setTelaAtiva('desktop')
 
-    // atrás da janela flutuante da frente: a última tela cheia, se o app dela ainda estiver aberto (finalizado ou
-    // fechado, fica a área de trabalho). null quando a da frente não é flutuante
+    // atrás da janela flutuante da frente: a última tela cheia, se o app dela ainda estiver aberto e não minimizado
+    // (finalizado, fechado ou minimizado, fica a área de trabalho). null quando a da frente não é flutuante.
+    // Minimizado conta: senão, minimizar a janela de trás (ex.: o Config atrás do Terminal) desenhava ela de novo
+    // atrás da flutuante, e ela parecia não minimizar nunca
     const donoDeBaixo = appDaTela(telaDeBaixo)
-    const telaDeFundo = !ehFlutuante(telaAtiva) ? null
-        : (!donoDeBaixo || appsAbertos.includes(donoDeBaixo) ? telaDeBaixo : 'desktop')
+    const fundoAindaAberto = !donoDeBaixo || (appsAbertos.includes(donoDeBaixo) && !appsMinimizadosRef.current.has(donoDeBaixo))
+    const telaDeFundo = !ehFlutuante(telaAtiva) ? null : (fundoAindaAberto ? telaDeBaixo : 'desktop')
 
-    // clicar no que está atrás da janela flutuante traz aquilo para a frente (a flutuante fica aberta, atrás)
+    // clicar no que está atrás da janela flutuante traz aquilo para a frente (a flutuante fica aberta, atrás).
+    // Atrás é a área de trabalho: nada muda (a flutuante continua na tela, como no Windows)
     const trazerFundoParaFrente = () => {
-        if (telaDeFundo) setTelaAtiva(telaDeFundo)
+        if (telaDeFundo && telaDeFundo !== 'desktop') setTelaAtiva(telaDeFundo)
     }
 
     return {

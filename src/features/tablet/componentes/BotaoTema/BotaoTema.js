@@ -16,11 +16,12 @@ import { useTrocaDeTema } from './useTrocaDeTema'
 // Saindo do PixelOS, o tema novo entra com a animação dele e a tela só despixela, rápido. O 1º boot depois de
 // entrar ou sair do PixelOS ainda
 // mostra a passagem pixelada (ver PassagemPixel.js).
+// O quarto é o TTY (o ">_"): o tablet sem interface. Ele pergunta antes e reinicia (ver useTrocaDeTema).
 const BotaoTema = () => {
     // a troca em si (e as passagens de cada tema) fica no useTrocaDeTema, que os arquivos .tema também usam
     const {
         tema, ocupado, indoPara, setFaseTransicao, setFaseCyber,
-        aplicarNoturno, voltarAoCyber, aplicarPixel, transicoes,
+        aplicarNoturno, voltarAoCyber, aplicarPixel, aplicarTerminal, transicoes,
     } = useTrocaDeTema()
     const [mouseNaLua, setMouseNaLua] = useState(false)
     const [mouseNaJanela, setMouseNaJanela] = useState(false)
@@ -85,6 +86,17 @@ const BotaoTema = () => {
                 onMouseLeave={() => setMouseNaJanela(false)}
             >
                 <IconePixel aceso={mouseNaJanela || acesoNo === TEMAS.pixel} anelCheio={acesoNo === TEMAS.pixel} />
+            </button>
+
+            {/* TTY (sem interface): o prompt ">_". Clicar pergunta antes (a caixa reinicia o tablet só com texto) */}
+            <button
+                type='button'
+                className={`botao-tema botao-tema-terminal ${acesoNo === TEMAS.terminal ? 'ligado' : ''}`}
+                aria-label={NOME_SISTEMA_POR_TEMA.terminal}
+                title={`${NOME_SISTEMA_POR_TEMA.terminal} (sem interface)`}
+                onClick={aplicarTerminal}
+            >
+                <span className='botao-tema-prompt' aria-hidden='true'>&gt;<i>_</i></span>
             </button>
 
             {/* PixelOS: os três ícones dos temas pixelados, com o brilho junto (BotaoTema.css) */}
