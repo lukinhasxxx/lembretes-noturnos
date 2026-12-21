@@ -90,11 +90,15 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
         setTimeout(() => {
             if (animarFechando) setAnimacaoJanela(null)
             const novosAppsAbertos = appsAbertos.filter(app => app !== idDoAppParaFechar)
+            appsMinimizadosRef.current.delete(idDoAppParaFechar)
             setAppsAbertos(novosAppsAbertos)
+            // volta para o último app aberto que NÃO está minimizado (minimizado continua na barra, como no Windows);
+            // sobrou só minimizado (ou nenhum): área de trabalho
+            const naFrente = novosAppsAbertos.filter(app => !appsMinimizadosRef.current.has(app))
             if (voltarPara) {
                 setTelaAtiva(voltarPara)
-            } else if (novosAppsAbertos.length > 0) {
-                setTelaAtiva(ultimaTela[novosAppsAbertos[novosAppsAbertos.length - 1]])
+            } else if (naFrente.length > 0) {
+                setTelaAtiva(ultimaTela[naFrente[naFrente.length - 1]])
             } else {
                 setTelaAtiva('desktop')
             }
@@ -110,7 +114,8 @@ export const useAreaDeTrabalho = (estadoSistema, { duracaoAnimacaoMs = DURACAO_A
         setAppsAbertos(novosAppsAbertos)
         setUltimaTela({ ...ultimaTela, [idDoApp]: APPS[idDoApp].telaInicial })
         if (appDaTela(telaAtiva) === idDoApp) {
-            const ultimo = novosAppsAbertos[novosAppsAbertos.length - 1]
+            const naFrente = novosAppsAbertos.filter(app => !appsMinimizadosRef.current.has(app))
+            const ultimo = naFrente[naFrente.length - 1]
             setTelaAtiva(ultimo ? ultimaTela[ultimo] : 'desktop')
         }
     }

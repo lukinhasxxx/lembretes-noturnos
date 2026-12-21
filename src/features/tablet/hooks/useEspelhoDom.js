@@ -6,6 +6,12 @@ const CAMPOS_COM_VALOR = 'input, textarea, select'
 // quantas vezes por segundo a imagem de um iframe (ex.: o DOOM) é copiada para o espelho
 const QUADROS_IFRAME_POR_SEGUNDO = 10
 
+// ids na cópia ganham este final: um id não pode repetir na página. Sem isso, o filtro de pixelar do PixelOS
+// (<filter id="filtro-icones-tema">) existia duas vezes, e o url(#...) da tela de verdade pegava o da cópia (que vem
+// antes na página), e os ícones dos temas saíam pontilhados
+const FINAL_DOS_IDS_DA_COPIA = '-espelho'
+const idDaCopia = (id) => (id ? id + FINAL_DOS_IDS_DA_COPIA : id)
+
 // copia o valor atual de um campo para a cópia (input de arquivo não aceita valor por código)
 const copiarValor = (origem, copia) => {
     if (origem.matches?.(CAMPOS_COM_VALOR) && origem.type !== 'file') copia.value = origem.value
@@ -67,6 +73,7 @@ export const useEspelhoDom = (origem, destinoRef) => {
             }
             copiaDe.set(noOrigem, noCopia)
             copiarValor(noOrigem, noCopia)
+            if (noCopia.nodeType === Node.ELEMENT_NODE && noCopia.id) noCopia.id = idDaCopia(noOrigem.id)
             // childNodes da cópia lido antes do laço: trocar um iframe não muda a posição dos outros
             const filhosDaCopia = [...noCopia.childNodes]
             for (let i = 0; i < noOrigem.childNodes.length; i++) {
@@ -107,7 +114,7 @@ export const useEspelhoDom = (origem, destinoRef) => {
                 } else if (registro.type === 'attributes') {
                     const valor = registro.target.getAttribute(registro.attributeName)
                     if (valor === null) alvo.removeAttribute(registro.attributeName)
-                    else alvo.setAttribute(registro.attributeName, valor)
+                    else alvo.setAttribute(registro.attributeName, registro.attributeName === 'id' ? idDaCopia(valor) : valor)
                 } else if (registro.type === 'characterData') {
                     alvo.data = registro.target.data
                 }
