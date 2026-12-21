@@ -11,13 +11,13 @@ import { useEstadoPersistido } from './shared/hooks/useEstadoPersistido';
 import { useDispositivo } from './shared/hooks/useDispositivo';
 import { vibrar } from './shared/utils/vibrar';
 import { lazy, Suspense } from 'react';
+import { LuzesDaCasaProvider, CENA_APAGADA_DISPONIVEL } from './features/cena/LuzesDaCasa/LuzesDaCasa';
 
 // Luz da cena (experimental): só aparece com ?luz no endereço; sem ele o código nem é baixado
 const LuzDaCena = lazy(() => import('./features/cena/LuzDaCena/LuzDaCena'));
 const comLuzDaCena = new URLSearchParams(window.location.search).has('luz');
 // Cena apagada (teste): só com ?apagado no endereço
 const CenaApagada = lazy(() => import('./features/cena/CenaApagada/CenaApagada'));
-const comCenaApagada = new URLSearchParams(window.location.search).has('apagado');
 
 // momento em que a borda neon definitiva do mural acende (neonGlow começa com 6s de atraso em .painel-surgindo,
 // no MuralDeNotas.css). As notas só aparecem aqui, no fim da animação de ligar.
@@ -280,6 +280,8 @@ useEffect(() => {
 }, [])
 
   return (
+    // luzes da casa: a cena apagada (no palco) e o app Varanda (no tablet) mexem no mesmo estado
+    <LuzesDaCasaProvider>
     <VisibilidadePainelProvider>
     
     {/* data-celular / data-orientacao: o CSS ajusta tamanhos só no celular (ver Ancora.css) */}
@@ -294,7 +296,7 @@ useEffect(() => {
       foco={focoCena}
     >
       {comLuzDaCena && <Suspense fallback={null}><LuzDaCena radioLigado={radioLigado} corRadio={luzRadio} /></Suspense>}
-      {comCenaApagada && <Suspense fallback={null}><CenaApagada radioLigado={radioLigado} corRadio={luzRadio} /></Suspense>}
+      {CENA_APAGADA_DISPONIVEL && <Suspense fallback={null}><CenaApagada radioLigado={radioLigado} corRadio={luzRadio} /></Suspense>}
       <Ancora ponto='radio'>
         <PlayerRadio
           corLuzRadio = {luzRadio}
@@ -420,7 +422,7 @@ useEffect(() => {
      
     </div>
   </VisibilidadePainelProvider>
-
+    </LuzesDaCasaProvider>
   );
 }
 

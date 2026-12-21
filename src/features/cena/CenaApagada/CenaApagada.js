@@ -1,7 +1,11 @@
 import './CenaApagada.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import CenaApagadaGL from './CenaApagadaGL'
+import { useLuzesDaCasa } from '../LuzesDaCasa/LuzesDaCasa'
+import { useSistemaTablet } from '../../tablet/contexts/SistemaTablet'
+import { TEMAS } from '../../tablet/hooks/useTemaSistema'
+import { useEstadoPersistido } from '../../../shared/hooks/useEstadoPersistido'
 import { CORES_DOS_LEDS, LUZ_DOS_FUROS_DO_RADIO, DESLOCAMENTO_DOS_FUROS, LUZES_DE_LED, TABLET_NO_ESCURO, BRILHO_DA_TELA, TELA_DA_MESA_A_MAIS } from './cenaApagada.config'
 
 // Cena apagada (teste): a varanda com as luzes da casa apagadas, a cidade e as chamas das velas continuando vivas
@@ -11,21 +15,49 @@ import { CORES_DOS_LEDS, LUZ_DOS_FUROS_DO_RADIO, DESLOCAMENTO_DOS_FUROS, LUZES_D
 // tablet e do mural.
 // Sem WebGL no navegador, a cena fica normal (não tem o modo apagado). A versão antiga, de camadas, está no commit
 // 75a7e67; ela não fica de reserva porque pesava demais (com tudo aceso, a placa ia a ~180 W).
+// O que está aceso vem das luzes da casa (LuzesDaCasa): a barra de teste daqui e o app Varanda do tablet mexem nelas.
 const CenaApagada = ({ radioLigado, corRadio }) => {
     const [semWebGL, setSemWebGL] = useState(false)
-    const [apagada, setApagada] = useState(false)
-    const [ledsLigados, setLedsLigados] = useState([])
+    const {
+        apagada, ledsLigados, corDosLeds, coresDosLeds, velasAcesas, lentidao, luzEmDestaque,
+        alternarCasa, alternarLed, escolherCorDosLeds, alternarVelas, acenderTudo, apagarTudo, resetar,
+        aplicarCena, voltarPara,
+    } = useLuzesDaCasa()
+
+    // tema NightOS: na PRIMEIRA vez que a pessoa troca para ele, a casa "vai dormir" junto (cena Noite); ao sair
+    // dele, a varanda volta como estava antes. Só na troca: abrir o site já no NightOS não mexe nas luzes.
+    // Enquanto estiver nele, a pessoa pode mexer à vontade (o tema só dá o empurrão inicial).
+    const { tema } = useSistemaTablet()
+    const [jaMostrouANoite, setJaMostrouANoite] = useEstadoPersistido('varanda-noite-mostrada', false)
+    const luzesAgoraRef = useRef(null)
+    luzesAgoraRef.current = { apagada, ledsLigados, coresDosLeds, velasAcesas }
+    const temaAnteriorRef = useRef(tema)
+    const antesDaNoiteRef = useRef(null)
+    useEffect(() => {
+        const temaAnterior = temaAnteriorRef.current
+        if (tema === temaAnterior) return
+        temaAnteriorRef.current = tema
+        if (tema === TEMAS.noturno && !jaMostrouANoite) {
+            antesDaNoiteRef.current = luzesAgoraRef.current
+            // a primeira vez é especial: a casa vai dormindo no dobro do tempo
+            aplicarCena('noite', 2)
+            setJaMostrouANoite(true)
+        } else if (temaAnterior === TEMAS.noturno && antesDaNoiteRef.current) {
+            voltarPara(antesDaNoiteRef.current)
+            antesDaNoiteRef.current = null
+        }
+    }, [tema, jaMostrouANoite, setJaMostrouANoite, aplicarCena, voltarPara])
     // teste: comparar a luz nova do rádio (mapa de luz) com a antiga (a sombra colorida feita à mão)
     const [luzDoRadioNova, setLuzDoRadioNova] = useState(true)
-    // teste: acender/apagar as velas e lanternas (com elas apagadas, a foto cobre o recorte)
-    const [velasAcesas, setVelasAcesas] = useState(true)
-    const [corDosLeds, setCorDosLeds] = useState(CORES_DOS_LEDS[CORES_DOS_LEDS.length - 1].cor)
 
     // o rádio e o tablet ficam fora da foto (são desenhados por cima dela), então escurecem junto pelo CSS
+    // (--lentidao-das-luzes: o mesmo ritmo do WebGL; a cena Noite da 1ª vez é 2x mais lenta)
     useEffect(() => {
+        document.body.style.setProperty('--lentidao-das-luzes', lentidao)
         document.body.classList.toggle('com-cena-apagada', apagada)
         return () => document.body.classList.remove('com-cena-apagada')
-    }, [apagada])
+    }, [apagada, lentidao])
+    useEffect(() => () => document.body.style.removeProperty('--lentidao-das-luzes'), [])
 
     // o tablet: os números vão para o CSS (CenaApagada.css) como variáveis do body
     // brilhoDaTela: em % (BRILHO_DA_TELA); vira o brilho da tela do modal e, um pouco mais forte, da tela da mesa
@@ -54,33 +86,18 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
         return () => document.body.classList.remove('com-luz-do-radio-nova')
     }, [luzDoRadioNova])
 
-    const alternarLed = (id) => setLedsLigados((atuais) => (atuais.includes(id) ? atuais.filter((led) => led !== id) : [...atuais, id]))
-    const resetar = () => {
-        setApagada(false)
-        setLedsLigados([])
-        setVelasAcesas(true)
-    }
-    // teste: todos os LEDs e as velas de uma vez (o rádio fica de fora, ele acende com o próprio botão)
-    const acenderTudo = () => {
-        setLedsLigados(LUZES_DE_LED.map((luz) => luz.id))
-        setVelasAcesas(true)
-    }
-    // teste: desliga só os LEDs e as velas (a cena e o rádio ficam como estão)
-    const apagarTudo = () => {
-        setLedsLigados([])
-        setVelasAcesas(false)
-    }
-
     return (
         <>
             {!semWebGL && (
                 <CenaApagadaGL
                     apagada={apagada}
                     ledsLigados={ledsLigados}
-                    corDosLeds={corDosLeds}
+                    coresDosLeds={coresDosLeds}
                     velasAcesas={velasAcesas}
                     radioAceso={radioLigado && luzDoRadioNova}
                     corRadio={corRadio}
+                    lentidao={lentidao}
+                    destaque={luzEmDestaque}
                     aoFalhar={() => setSemWebGL(true)}
                 />
             )}
@@ -106,7 +123,7 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
             {/* controles provisórios do teste, fora do palco (ele tem transform e cortaria um position: fixed) */}
             {createPortal(
                 <div className='cena-apagada-controles'>
-                    <button type='button' className={apagada ? 'ligado' : ''} onClick={() => setApagada((atual) => !atual)}>
+                    <button type='button' className={apagada ? 'ligado' : ''} onClick={alternarCasa}>
                         {apagada ? 'Acender' : 'Apagar'}
                     </button>
                     {LUZES_DE_LED.map((luz) => (
@@ -119,7 +136,7 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
                             {ledsLigados.includes(luz.id) ? `Desligar ${luz.nome}` : `Ligar ${luz.nome}`}
                         </button>
                     ))}
-                    <button type='button' className={velasAcesas ? 'ligado' : ''} onClick={() => setVelasAcesas((atual) => !atual)}>
+                    <button type='button' className={velasAcesas ? 'ligado' : ''} onClick={alternarVelas}>
                         {velasAcesas ? 'Apagar velas' : 'Acender velas'}
                     </button>
                     <button type='button' className={luzDoRadioNova ? 'ligado' : ''} onClick={() => setLuzDoRadioNova((atual) => !atual)}>
@@ -145,7 +162,7 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
                             style={{ '--cor': cor }}
                             title={nome}
                             aria-label={nome}
-                            onClick={() => setCorDosLeds(cor)}
+                            onClick={() => escolherCorDosLeds(cor)}
                         />
                     ))}
                     <span className='cena-apagada-faixa'>{semWebGL ? 'sem WebGL: cena normal' : 'modo: WebGL'}</span>

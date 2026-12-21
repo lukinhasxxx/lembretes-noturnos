@@ -19,15 +19,17 @@ import {
 // número de luzes (~27 W com tudo aceso). A conta é a mesma das camadas (mesmo resultado na tela).
 // Desenha só quando o vídeo tem um quadro novo (30 por segundo), não a cada atualização do monitor.
 // radioAceso / corRadio: a luz de baixo do rádio (os furinhos ficam por cima da imagem do rádio, fora daqui)
+// lentidao: as transições da próxima troca levam N vezes o tempo normal (a cena Noite da 1ª vez no NightOS usa 2)
 // aoFalhar: sem WebGL no navegador → a cena fica normal (sem o modo apagado)
 
 // transições iguais às do CSS: acender / apagar (segundos)
 const TEMPO = {
-    cena: [1.4, 1.4],
+    cena: [1.8, 1.8], // a casa acendendo/apagando (o CSS do rádio, do tablet e o mapa do Varanda usam o mesmo 1.8s)
     led: [0.6, 1.4],
     chamas: [0.8, 1.4],
     radio: [0.6, 0.6],
     cor: 0.8,
+    aceno: [0.25, 0.4],
 }
 // respiração das luzes acesas: 12% mais fraca no meio de cada ciclo de 7s, começando 0.6s depois de acender
 const RESPIRO = { quanto: 0.12, ciclo: 7, espera: 0.6 }
@@ -37,6 +39,8 @@ const FORCA_COM_A_CENA_ACESA = 0.4
 const BRILHO_DA_FOTO = 0.85
 // a luz do rádio: 25% mais fraca com a cena acesa, 20% mais forte com ela apagada
 const FORCA_DO_RADIO = { acesa: 0.75, apagada: 1.2 }
+// o aceno (mouse em cima de um LED no mapa do Varanda): a luz pisca entre "de" e "ate", uma vez a cada "ciclo" s
+const ACENO = { de: 0.15, ate: 0.8, ciclo: 1 }
 
 const suave = (t) => t * t * (3 - 2 * t) // ease-in-out
 const saindo = (t) => 1 - (1 - t) * (1 - t) // ease-out
@@ -45,12 +49,12 @@ const saindo = (t) => 1 - (1 - t) * (1 - t) // ease-out
 const criarTransicao = (inicial, [subindo, descendo], curvaSubindo = suave) => {
     const estado = { de: inicial, para: inicial, inicio: 0, duracao: 0, curva: suave, ligadoEm: inicial ? 0 : null }
     return {
-        mirar(alvo, agora) {
+        mirar(alvo, agora, lentidao = 1) {
             if (alvo === estado.para) return
             estado.de = this.valor(agora)
             estado.para = alvo
             estado.inicio = agora
-            estado.duracao = alvo > estado.de ? subindo : descendo
+            estado.duracao = (alvo > estado.de ? subindo : descendo) * lentidao
             estado.curva = alvo > estado.de ? curvaSubindo : suave
             estado.ligadoEm = alvo > 0 ? agora : null
         },
@@ -69,21 +73,22 @@ const corEmRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)
 
 // uma cor que muda devagar (a troca de cor dos LEDs e do rádio)
 const criarCor = (hex) => {
-    const estado = { de: corEmRgb(hex), para: corEmRgb(hex), hex, inicio: -Infinity }
+    const estado = { de: corEmRgb(hex), para: corEmRgb(hex), hex, inicio: -Infinity, duracao: TEMPO.cor }
     const valor = (agora) => {
-        const t = suave(Math.min(1, Math.max(0, (agora - estado.inicio) / TEMPO.cor)))
+        const t = suave(Math.min(1, Math.max(0, (agora - estado.inicio) / estado.duracao)))
         return estado.de.map((c, i) => c + (estado.para[i] - c) * t)
     }
     return {
-        mirar(novoHex, agora) {
+        mirar(novoHex, agora, lentidao = 1) {
             if (novoHex === estado.hex) return
             estado.de = valor(agora)
             estado.para = corEmRgb(novoHex)
             estado.hex = novoHex
             estado.inicio = agora
+            estado.duracao = TEMPO.cor * lentidao
         },
         valor,
-        andando: (agora) => agora - estado.inicio < TEMPO.cor,
+        andando: (agora) => agora - estado.inicio < estado.duracao,
     }
 }
 
@@ -103,7 +108,8 @@ varying vec2 vUv;
 uniform sampler2D uVideo, uFoto, uCidade, uChamas, uLuzes0, uLuzes1, uLuzes2;
 uniform float uApagada, uChamasAcesas;
 uniform float uForca[10];
-uniform vec3 uCorDosLeds, uCorDasVelas, uCorDoRadio;
+uniform vec3 uCoresDosLeds[8];
+uniform vec3 uCorDasVelas, uCorDoRadio;
 
 // a mistura "screen" das camadas: a luz soma, mas nunca passa do branco
 vec3 somarLuz(vec3 cena, float quanto, vec3 cor) {
@@ -120,14 +126,14 @@ void main() {
     vec4 luzes0 = texture2D(uLuzes0, vUv);
     vec4 luzes1 = texture2D(uLuzes1, vUv);
     vec4 luzes2 = texture2D(uLuzes2, vUv);
-    cena = somarLuz(cena, luzes0.r * uForca[0], uCorDosLeds);
-    cena = somarLuz(cena, luzes0.g * uForca[1], uCorDosLeds);
-    cena = somarLuz(cena, luzes0.b * uForca[2], uCorDosLeds);
-    cena = somarLuz(cena, luzes0.a * uForca[3], uCorDosLeds);
-    cena = somarLuz(cena, luzes1.r * uForca[4], uCorDosLeds);
-    cena = somarLuz(cena, luzes1.g * uForca[5], uCorDosLeds);
-    cena = somarLuz(cena, luzes1.b * uForca[6], uCorDosLeds);
-    cena = somarLuz(cena, luzes1.a * uForca[7], uCorDosLeds);
+    cena = somarLuz(cena, luzes0.r * uForca[0], uCoresDosLeds[0]);
+    cena = somarLuz(cena, luzes0.g * uForca[1], uCoresDosLeds[1]);
+    cena = somarLuz(cena, luzes0.b * uForca[2], uCoresDosLeds[2]);
+    cena = somarLuz(cena, luzes0.a * uForca[3], uCoresDosLeds[3]);
+    cena = somarLuz(cena, luzes1.r * uForca[4], uCoresDosLeds[4]);
+    cena = somarLuz(cena, luzes1.g * uForca[5], uCoresDosLeds[5]);
+    cena = somarLuz(cena, luzes1.b * uForca[6], uCoresDosLeds[6]);
+    cena = somarLuz(cena, luzes1.a * uForca[7], uCoresDosLeds[7]);
     cena = somarLuz(cena, luzes2.r * uForca[8], uCorDasVelas);
     cena = somarLuz(cena, luzes2.g * uForca[9], uCorDoRadio);
 
@@ -197,11 +203,11 @@ const empacotarMapas = (imagens, largura, altura) => {
     return pacote
 }
 
-const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, radioAceso, corRadio, aoFalhar }) => {
+const CenaApagadaGL = ({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioAceso, corRadio, lentidao = 1, destaque = null, aoFalhar }) => {
     const canvasRef = useRef(null)
     // o que o React quer agora; o laço de desenho lê daqui
-    const desejadoRef = useRef({ apagada, ledsLigados, corDosLeds, velasAcesas, radioAceso, corRadio })
-    desejadoRef.current = { apagada, ledsLigados, corDosLeds, velasAcesas, radioAceso, corRadio }
+    const desejadoRef = useRef({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioAceso, corRadio, lentidao, destaque })
+    desejadoRef.current = { apagada, ledsLigados, coresDosLeds, velasAcesas, radioAceso, corRadio, lentidao, destaque }
     const aoFalharRef = useRef(aoFalhar)
     aoFalharRef.current = aoFalhar
 
@@ -253,7 +259,7 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, radioAce
         const uApagada = local('uApagada')
         const uChamasAcesas = local('uChamasAcesas')
         const uForca = local('uForca')
-        const uCorDosLeds = local('uCorDosLeds')
+        const uCoresDosLeds = local('uCoresDosLeds')
         const uCorDasVelas = local('uCorDasVelas')
         const uCorDoRadio = local('uCorDoRadio')
         gl.uniform3fv(uCorDasVelas, corEmRgb(LUZ_DAS_VELAS.cor))
@@ -328,8 +334,11 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, radioAce
         const chamas = criarTransicao(inicio.velasAcesas ? 1 : 0, TEMPO.chamas)
         const velas = criarTransicao(inicio.apagada && inicio.velasAcesas ? 1 : 0, TEMPO.led, saindo)
         const leds = LUZES_DE_LED.map((luz) => criarTransicao(inicio.ledsLigados.includes(luz.id) ? 1 : 0, TEMPO.led, saindo))
+        // o aceno de cada LED (mouse em cima dele no mapa do Varanda): entra e sai rápido
+        const acenos = LUZES_DE_LED.map(() => criarTransicao(0, TEMPO.aceno))
         const radio = criarTransicao(inicio.radioAceso ? 1 : 0, TEMPO.radio, saindo)
-        const corDosLeds = criarCor(inicio.corDosLeds)
+        const coresDosLeds = LUZES_DE_LED.map((luz) => criarCor(inicio.coresDosLeds[luz.id]))
+        const coresAgora = new Float32Array(LUZES_DE_LED.length * 3)
         const corDoRadio = criarCor(inicio.corRadio)
 
         const respiro = (transicao, t) => {
@@ -344,19 +353,25 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, radioAce
 
         const desenhar = (t) => {
             const quer = desejadoRef.current
-            cena.mirar(quer.apagada ? 1 : 0, t)
-            chamas.mirar(quer.velasAcesas ? 1 : 0, t)
-            velas.mirar(quer.apagada && quer.velasAcesas ? 1 : 0, t)
-            LUZES_DE_LED.forEach((luz, i) => leds[i].mirar(quer.ledsLigados.includes(luz.id) ? 1 : 0, t))
+            const lento = quer.lentidao
+            cena.mirar(quer.apagada ? 1 : 0, t, lento)
+            chamas.mirar(quer.velasAcesas ? 1 : 0, t, lento)
+            velas.mirar(quer.apagada && quer.velasAcesas ? 1 : 0, t, lento)
+            LUZES_DE_LED.forEach((luz, i) => leds[i].mirar(quer.ledsLigados.includes(luz.id) ? 1 : 0, t, lento))
+            LUZES_DE_LED.forEach((luz, i) => acenos[i].mirar(quer.destaque === luz.id ? 1 : 0, t))
             radio.mirar(quer.radioAceso ? 1 : 0, t)
-            corDosLeds.mirar(quer.corDosLeds, t)
+            LUZES_DE_LED.forEach((luz, i) => coresDosLeds[i].mirar(quer.coresDosLeds[luz.id], t, lento))
             corDoRadio.mirar(quer.corRadio, t)
 
             const apagadaAgora = cena.valor(t)
             // a força dos LEDs acompanha a cena: 40% com ela acesa, inteira com ela apagada
             const forcaDaCena = FORCA_COM_A_CENA_ACESA + (1 - FORCA_COM_A_CENA_ACESA) * apagadaAgora
+            // o aceno puxa a luz para um pisca-pisca suave (entre ACENO.de e ACENO.ate), acesa ou não
+            const pisca = ACENO.de + (ACENO.ate - ACENO.de) * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / ACENO.ciclo))
             LUZES_DE_LED.forEach((luz, i) => {
-                forcas[i] = mapasProntos ? leds[i].valor(t) * forcaDaCena * (luz.forca ?? 1) * respiro(leds[i], t) : 0
+                const aceno = acenos[i].valor(t)
+                const acesa = leds[i].valor(t) * respiro(leds[i], t)
+                forcas[i] = mapasProntos ? (acesa + (pisca - acesa) * aceno) * forcaDaCena * (luz.forca ?? 1) : 0
             })
             forcas[8] = mapasProntos ? velas.valor(t) * forcaDaCena * LUZ_DAS_VELAS.forca * respiro(velas, t) : 0
             // o rádio pode passar de 1 (mais forte no escuro): como no filtro brightness do CSS, a cor para no branco
@@ -366,7 +381,8 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, radioAce
             gl.uniform1f(uApagada, apagadaAgora)
             gl.uniform1f(uChamasAcesas, chamas.valor(t))
             gl.uniform1fv(uForca, forcas)
-            gl.uniform3fv(uCorDosLeds, corDosLeds.valor(t))
+            coresDosLeds.forEach((cor, i) => coresAgora.set(cor.valor(t), i * 3))
+            gl.uniform3fv(uCoresDosLeds, coresAgora)
             gl.uniform3fv(uCorDoRadio, corDoRadio.valor(t).map((c) => Math.min(1, c * forcaDoRadio)))
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
             if (!jaMostrou) {
@@ -396,7 +412,8 @@ const CenaApagadaGL = ({ apagada, ledsLigados, corDosLeds, velasAcesas, radioAce
                 quadroNovo = true
             }
             const algoAndando =
-                [cena, chamas, velas, radio, corDosLeds, corDoRadio].some((coisa) => coisa.andando(t)) || leds.some((led) => led.andando(t))
+                [cena, chamas, velas, radio, corDoRadio, ...coresDosLeds, ...leds, ...acenos].some((coisa) => coisa.andando(t)) ||
+                desejadoRef.current.destaque !== null
             if (!quadroNovo && !precisaDesenhar && !(video.paused && algoAndando)) return
             if (quadroNovo || !jaMostrou) enviar('uVideo', video)
             quadroNovo = false

@@ -25,17 +25,19 @@ body.com-cena-apagada {
 }
 
 .ancora[data-ponto='tablet'] .tablet-img {
-    transition: filter 1.4s ease-in-out;
+    transition: filter calc(1.8s * var(--lentidao-das-luzes, 1)) ease-in-out;
 }
 
 /* Brilho da tela (teste; vai virar configuração): vale para a tela do modal e para a cópia dela na mesa.
    A da mesa ainda ganha um "a mais" por cima. Só com o teste montado (classe no body), porque um filter faz a tela
-   virar referência de position: fixed lá dentro (hoje só o instalador do PixelOS usa, e ele já tem a dele) */
-.com-brilho-da-tela .tablet-tela {
+   virar referência de position: fixed lá dentro (hoje só o instalador do PixelOS usa, e ele já tem a dele).
+   Fora do PixelOS: lá os ícones dos temas são pixelados por um filtro SVG, e com um filtro na tela em volta o
+   navegador desenha o pixelado errado (virava um quadriculado de pontinhos) */
+.com-brilho-da-tela .tablet-tela:not([data-tema='pixel']) {
     filter: brightness(var(--brilho-da-tela, 1));
 }
 
-.com-brilho-da-tela .ancora[data-ponto='tablet'] .espelho-tablet {
+.com-brilho-da-tela .ancora[data-ponto='tablet'] .espelho-tablet:not(:has(.tablet-tela[data-tema='pixel'])) {
     filter: brightness(var(--tela-da-mesa-a-mais, 1.1));
 }
 
@@ -59,7 +61,7 @@ body.com-luz-do-radio-nova.com-cena-apagada {
 
 /* o corpo do rádio escurece no mesmo ritmo da cena */
 .ancora[data-ponto='radio'] .imagem-radio {
-    transition: filter 1.4s ease-in-out;
+    transition: filter calc(1.8s * var(--lentidao-das-luzes, 1)) ease-in-out;
 }
 
 /* Os furinhos do rádio: uma camadinha pequena por cima da imagem dele (as âncoras não têm z-index), com a cor do rádio
@@ -78,7 +80,7 @@ body.com-luz-do-radio-nova.com-cena-apagada {
     mix-blend-mode: screen;
     opacity: 0;
     filter: brightness(0.75);
-    transition: opacity 0.6s ease-out, background-color 0.8s ease-in-out, filter 1.4s ease-in-out;
+    transition: opacity 0.6s ease-out, background-color 0.8s ease-in-out, filter calc(1.8s * var(--lentidao-das-luzes, 1)) ease-in-out;
 }
 
 .com-cena-apagada .luz-dos-furos-do-radio {

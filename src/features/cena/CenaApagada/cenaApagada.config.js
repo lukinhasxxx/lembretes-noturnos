@@ -63,23 +63,25 @@ export const LUZ_DAS_VELAS = { mapa: '/imagens/luz_velas.webp', cor: '#ff9a3c', 
 // varanda apagada com só aquela luz acesa (branca), feita com IA a partir da teste_apagado.jpg. O mapa guarda só a
 // luz (onde ela bate e com que força) na transparência; a cor é pintada aqui, então qualquer cor serve.
 // Luz nova = gerar a foto com a luz no lugar, tirar o mapa (diferença para a apagada) e pôr uma entrada aqui.
+// ponto: onde a luz fica na foto (px da arte, 1920x1080), o centro do brilho do mapa: é onde vai o pontinho dela no
+// mapa do app Varanda
 export const LUZES_DE_LED = [
-    { id: 'sofa', nome: 'LED sofá', mapa: '/imagens/luz_sofa.webp' },
+    { id: 'sofa', ponto: [939, 916], nome: 'LED sofá', mapa: '/imagens/luz_sofa.webp' },
     // as duas vieram da mesma foto (outro.jpg): estão longe uma da outra, então cada mapa pega só a sua região
-    { id: 'escada', nome: 'LED escada', mapa: '/imagens/luz_escada.webp' },
-    { id: 'corrimao', nome: 'LED corrimão', mapa: '/imagens/luz_corrimao.webp' },
+    { id: 'escada', ponto: [493, 934], nome: 'LED escada', mapa: '/imagens/luz_escada.webp' },
+    { id: 'corrimao', ponto: [1470, 901], nome: 'LED corrimão', mapa: '/imagens/luz_corrimao.webp' },
     // plantas: de relogio_lateral_direita_inferior.jpg (o relógio dessa foto ficou ruim e ficou de fora)
-    { id: 'plantas', nome: 'LED plantas', mapa: '/imagens/luz_plantas.webp' },
+    { id: 'plantas', ponto: [1699, 890], nome: 'LED plantas', mapa: '/imagens/luz_plantas.webp' },
     // balcão do bar: de balcao_e_teto.jpg (o teto dessa foto ficou errado e ficou de fora)
-    { id: 'balcao', nome: 'LED balcão', mapa: '/imagens/luz_balcao.webp' },
+    { id: 'balcao', ponto: [537, 511], nome: 'LED balcão', mapa: '/imagens/luz_balcao.webp' },
     // teto: fita na borda de fora do teto, acendendo as plantinhas penduradas (de teto_novo.jpeg)
     // forca: quanto da luz aparece (1 = normal); o teto forte demais ficou feio
-    { id: 'teto', nome: 'LED teto', mapa: '/imagens/luz_teto.webp', forca: 0.5 },
+    { id: 'teto', ponto: [1357, 174], nome: 'LED teto', mapa: '/imagens/luz_teto.webp', forca: 0.5 },
     // grade: a varandinha de metal ao lado do relógio (fita embaixo da plataforma + corrimão; o reflexo no vidro
     // da janela veio junto), de grade.jpeg
-    { id: 'grade', nome: 'LED grade', mapa: '/imagens/luz_grade.webp' },
+    { id: 'grade', ponto: [1014, 404], nome: 'LED grade', mapa: '/imagens/luz_grade.webp' },
     // lampadinhas: o cordão de lâmpadas que já existe no teto, aceso (de lampadinhas.jpeg)
-    { id: 'lampadinhas', nome: 'Lampadinhas', mapa: '/imagens/luz_lampadinhas.webp' },
+    { id: 'lampadinhas', ponto: [1042, 81], nome: 'Lampadinhas', mapa: '/imagens/luz_lampadinhas.webp' },
 ]
 
 // A luz do rádio, no mesmo jeito (de luz_radio_baixo.jpeg, feita em cima da base_radio.jpg, que é a foto apagada
@@ -98,6 +100,45 @@ export const CORES_DOS_LEDS = [
     { id: 'azul', nome: 'Azul escuro', cor: '#2f5bff' },
     { id: 'ciano', nome: 'Ciano', cor: '#6ef0ff' },
     { id: 'violeta', nome: 'Violeta', cor: '#b98cff' },
+    // roxo escuro, quase índigo: a cor da cena Noite (o tema NightOS)
+    { id: 'roxo', nome: 'Roxo escuro', cor: '#5b2bd6' },
     { id: 'magenta', nome: 'Magenta', cor: '#ff4fd8' },
     { id: 'quente', nome: 'Branco quente', cor: '#ffd9a8' },
+]
+
+// Cenas prontas do app Varanda: um toque troca tudo de uma vez (com as mesmas transições de sempre).
+// luzes: o que a cena liga (apagada = casa apagada); fundo: o degradê da amostra no botão
+const TODOS_OS_LEDS = LUZES_DE_LED.map((luz) => luz.id)
+export const CENAS_PRONTAS = [
+    {
+        id: 'aconchego',
+        nome: 'Aconchego',
+        luzes: { apagada: true, velasAcesas: true, ledsLigados: TODOS_OS_LEDS, corDosLeds: '#ffd9a8' },
+        fundo: 'linear-gradient(135deg, #2a1a10 10%, #ffb46b)',
+    },
+    {
+        id: 'cinema',
+        nome: 'Cinema',
+        luzes: { apagada: true, velasAcesas: true, ledsLigados: [] },
+        fundo: 'radial-gradient(circle at 70% 75%, #ff9a3c, #120c08 55%)',
+    },
+    {
+        id: 'neon',
+        nome: 'Neon',
+        luzes: { apagada: true, velasAcesas: false, ledsLigados: TODOS_OS_LEDS, corDosLeds: '#ff4fd8' },
+        fundo: 'linear-gradient(135deg, #14061f 15%, #ff4fd8 70%, #6ef0ff)',
+    },
+    // a do tema NightOS (ver CenaApagada.js): casa apagada, velas e só uns LEDs de contorno em roxo escuro
+    {
+        id: 'noite',
+        nome: 'Noite',
+        luzes: { apagada: true, velasAcesas: true, ledsLigados: ['escada', 'corrimao', 'sofa', 'plantas'], corDosLeds: '#5b2bd6' },
+        fundo: 'linear-gradient(135deg, #07051a 20%, #3b1f8f 75%, #5b2bd6)',
+    },
+    {
+        id: 'dia',
+        nome: 'Dia',
+        luzes: { apagada: false, velasAcesas: true, ledsLigados: [] },
+        fundo: 'linear-gradient(135deg, #1d3b5c, #9fd8ff)',
+    },
 ]
