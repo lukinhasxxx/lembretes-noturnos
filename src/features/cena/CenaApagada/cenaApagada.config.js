@@ -82,6 +82,9 @@ export const LUZES_DE_LED = [
     { id: 'grade', ponto: [1014, 404], nome: 'LED grade', mapa: '/imagens/luz_grade.webp' },
     // lampadinhas: o cordão de lâmpadas que já existe no teto, aceso (de lampadinhas.jpeg)
     { id: 'lampadinhas', ponto: [1042, 81], nome: 'Lampadinhas', mapa: '/imagens/luz_lampadinhas.webp' },
+    // bar: a luminária que já existe no teto do bar, fazendo uma poça de luz no chão de madeira (de teste_bar.jpeg; o
+    // mapa só pega o vão da porta, e o ponto fica na própria luminária)
+    { id: 'bar', ponto: [514, 262], nome: 'Luz do bar', mapa: '/imagens/luz_bar.webp' },
 ]
 
 // A luz do rádio, no mesmo jeito (de luz_radio_baixo.jpeg, feita em cima da base_radio.jpg, que é a foto apagada

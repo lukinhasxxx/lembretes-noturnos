@@ -492,7 +492,7 @@ button.varanda-cartao:hover:not(:disabled) {
     color: #fff;
 }
 
-/* os 8 já acesos: fica cinza e sem clique */
+/* todos já acesos: fica cinza e sem clique */
 .varanda-corpo .varanda-acender-todos:disabled {
     border-color: color-mix(in srgb, var(--varanda-texto-suave) 40%, transparent);
     background: none;

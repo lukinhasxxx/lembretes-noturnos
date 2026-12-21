@@ -218,7 +218,7 @@ const Varanda = ({ fecharApp, minimizarApp, classeAnimacao }) => {
                         </div>
 
                         {/* embaixo: com um LED marcado, voltar a mexer em todos; sem, a dica de onde mexer em um só.
-                            Na ponta, "Acender todos" (cinza e sem clique quando os 8 já estão acesos) */}
+                            Na ponta, "Acender todos" (cinza e sem clique quando todos já estão acesos) */}
                         <div className='varanda-rodape'>
                             {ledMarcado ? (
                                 <button type='button' className='varanda-voltar' onClick={() => setMarcado(null)}>

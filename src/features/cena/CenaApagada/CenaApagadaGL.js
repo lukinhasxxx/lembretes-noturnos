@@ -107,8 +107,8 @@ precision mediump float;
 varying vec2 vUv;
 uniform sampler2D uVideo, uFoto, uCidade, uChamas, uLuzes0, uLuzes1, uLuzes2;
 uniform float uApagada, uChamasAcesas;
-uniform float uForca[10];
-uniform vec3 uCoresDosLeds[8];
+uniform float uForca[11];
+uniform vec3 uCoresDosLeds[9];
 uniform vec3 uCorDasVelas, uCorDoRadio;
 
 // a mistura "screen" das camadas: a luz soma, mas nunca passa do branco
@@ -134,8 +134,9 @@ void main() {
     cena = somarLuz(cena, luzes1.g * uForca[5], uCoresDosLeds[5]);
     cena = somarLuz(cena, luzes1.b * uForca[6], uCoresDosLeds[6]);
     cena = somarLuz(cena, luzes1.a * uForca[7], uCoresDosLeds[7]);
-    cena = somarLuz(cena, luzes2.r * uForca[8], uCorDasVelas);
-    cena = somarLuz(cena, luzes2.g * uForca[9], uCorDoRadio);
+    cena = somarLuz(cena, luzes2.r * uForca[8], uCoresDosLeds[8]);
+    cena = somarLuz(cena, luzes2.g * uForca[9], uCorDasVelas);
+    cena = somarLuz(cena, luzes2.b * uForca[10], uCorDoRadio);
 
     gl_FragColor = vec4(cena, 1.0);
 }`
@@ -349,7 +350,7 @@ const CenaApagadaGL = ({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioA
             return 1 - RESPIRO.quanto * (0.5 - 0.5 * Math.cos((2 * Math.PI * passou) / RESPIRO.ciclo))
         }
 
-        const forcas = new Float32Array(10)
+        const forcas = new Float32Array(11)
 
         const desenhar = (t) => {
             const quer = desejadoRef.current
@@ -373,10 +374,10 @@ const CenaApagadaGL = ({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioA
                 const acesa = leds[i].valor(t) * respiro(leds[i], t)
                 forcas[i] = mapasProntos ? (acesa + (pisca - acesa) * aceno) * forcaDaCena * (luz.forca ?? 1) : 0
             })
-            forcas[8] = mapasProntos ? velas.valor(t) * forcaDaCena * LUZ_DAS_VELAS.forca * respiro(velas, t) : 0
+            forcas[9] = mapasProntos ? velas.valor(t) * forcaDaCena * LUZ_DAS_VELAS.forca * respiro(velas, t) : 0
             // o rádio pode passar de 1 (mais forte no escuro): como no filtro brightness do CSS, a cor para no branco
             const forcaDoRadio = (FORCA_DO_RADIO.acesa + (FORCA_DO_RADIO.apagada - FORCA_DO_RADIO.acesa) * apagadaAgora) * respiro(radio, t)
-            forcas[9] = mapasProntos ? radio.valor(t) : 0
+            forcas[10] = mapasProntos ? radio.valor(t) : 0
 
             gl.uniform1f(uApagada, apagadaAgora)
             gl.uniform1f(uChamasAcesas, chamas.valor(t))
