@@ -3,6 +3,7 @@ import { NOME_SISTEMA_POR_TEMA } from '../../tablet.config'
 import { TEMAS } from '../../hooks/useTemaSistema'
 import { pastasDoCaminho } from '../Arquivos/sistemaDeArquivos'
 import { acharApp, acharCaminho, enderecoDaPasta, nomeParecido, normalizar } from './caminhos'
+import { controlarLuz, OPCOES_DA_LUZ } from './comandoLuz'
 
 // Registro dos comandos do Terminal: comando novo = uma entrada nova nesta lista. Ele aparece sozinho no "ajuda",
 // no Tab e no "Você quis dizer...?".
@@ -11,7 +12,7 @@ import { acharApp, acharCaminho, enderecoDaPasta, nomeParecido, normalizar } fro
 // completar: o que o Tab completa depois do nome: 'pasta' (só pastas), 'arquivo' (pastas e arquivos), 'app' (pastas,
 //   arquivos e apps), 'comando' (os nomes desta lista), 'opcoes' (as palavras de "opcoes"); sem = nada
 // executar(argumento, terminal): argumento é o que vem depois do nome (sem os espaços das pontas); terminal é o que o
-//   comando pode usar: raiz, caminho, tema, semInterface (é o TTY), radio, escrever, limpar, irPara, abrirArquivo,
+//   comando pode usar: raiz, caminho, tema, semInterface (é o TTY), radio, luzes, escrever, limpar, irPara, abrirArquivo,
 //   emUso, fechar, sairDoTerminal (ver Console.js)
 export const COMANDOS = [
     {
@@ -128,6 +129,14 @@ export const COMANDOS = [
         completar: 'opcoes',
         opcoes: ['tocar', 'pausar', 'proxima', 'anterior', 'volume', 'desligar'],
         executar: (argumento, terminal) => controlarRadio(argumento, terminal),
+    },
+    {
+        nomes: ['luz', 'luzes'],
+        descricao: 'Acende e apaga as luzes da varanda.',
+        exemplos: ['luz', 'luz casa off', 'luz escada on', 'luz velas off', 'luz cor roxo', 'luz escada cor azul', 'luz cena neon', 'luz lista'],
+        completar: 'opcoes',
+        opcoes: OPCOES_DA_LUZ,
+        executar: (argumento, terminal) => controlarLuz(argumento, terminal),
     },
     {
         nomes: ['echo'],
