@@ -6,7 +6,6 @@ import { TEMAS } from '../../hooks/useTemaSistema'
 import LuaEclipse from './LuaEclipse'
 import ChoqueLua from './ChoqueLua'
 import IconePixel from './IconePixel'
-import { FiltroPixelar } from '../../sistema/TelaBoot/PixelarTela'
 import { useTrocaDeTema } from './useTrocaDeTema'
 
 // Botões dos temas, só com o ícone de cada um: o logo do CyberOS (tema padrão), a lua em eclipse do NightOS e a
@@ -98,9 +97,6 @@ const BotaoTema = () => {
             >
                 <span className='botao-tema-prompt' aria-hidden='true'>&gt;<i>_</i></span>
             </button>
-
-            {/* PixelOS: os três ícones dos temas pixelados, com o brilho junto (BotaoTema.css) */}
-            {tema === TEMAS.pixel && <FiltroPixelar id='filtro-icones-tema' bloco={3} sobra={30} />}
 
             {transicoes}
         </div>
