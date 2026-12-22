@@ -24,6 +24,22 @@ export const NIVEIS_XADREZ = [
 // quanto o Stockfish pensa na dica
 const TEMPO_DICA_STOCKFISH_MS = 300
 
+// o Stockfish é baixado só quando precisa. Ao escolher um nível dele, o jogo já começa a baixar (prepararStockfish)
+// e mostra "Carregando o Stockfish…" se a vez do computador chegar antes de ele ficar pronto
+let stockfishPronto = false
+export const stockfishJaCarregou = () => stockfishPronto
+export const prepararStockfish = async () => {
+    if (stockfishPronto) return true
+    try {
+        const { prepararMotor } = await import('./stockfishXadrez')
+        await prepararMotor()
+        stockfishPronto = true
+    } catch (erro) {
+        console.warn('Stockfish não carregou.', erro)
+    }
+    return stockfishPronto
+}
+
 // dica (Promise): o melhor lance pelo Stockfish com força total; sem ele (não carregou), a dica deste motor
 export const sugerirLanceForte = async (fen) => {
     try {

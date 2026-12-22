@@ -1,13 +1,14 @@
 import React from "react"
 import "./MiniPlayer.css"
 
-const MiniPlayer = ({ musicaAtual, estaTocando, tocarOuPausar, proximaMusica, musicaAnterior, aoDesligarRadio,volumeAtual, aoMudarVolume}) => {
+// carregando: a faixa ainda está chegando (ela só baixa quando dá play); o texto avisa e o play gira
+const MiniPlayer = ({ musicaAtual, estaTocando, carregando, tocarOuPausar, proximaMusica, musicaAnterior, aoDesligarRadio,volumeAtual, aoMudarVolume}) => {
     return (
 
-        <div className="mini-player-container"> {}
+        <div className={`mini-player-container${carregando ? ' carregando' : ''}`}>
             <div className="mini-player-display">
-                <p className="nome-musica" data-text={`Tocando no momento: ${musicaAtual.nome}`}>
-                 Tocando no momento: {musicaAtual.nome}
+                <p className="nome-musica" data-text={`${carregando ? 'Carregando' : 'Tocando no momento'}: ${musicaAtual.nome}`}>
+                 {carregando ? 'Carregando' : 'Tocando no momento'}: {musicaAtual.nome}
                  </p>
     
             </div>

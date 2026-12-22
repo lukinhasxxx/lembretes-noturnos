@@ -5,7 +5,7 @@ import WindowBar from '../../sistema/WindowBar/WindowBar'
 import { useSistemaTablet } from '../../contexts/SistemaTablet'
 import { TEMAS } from '../../hooks/useTemaSistema'
 import { useEstadoPersistido } from '../../../../shared/hooks/useEstadoPersistido'
-import { NIVEIS_XADREZ, jogarLance, sugerirLanceForte } from './motorXadrez'
+import { NIVEIS_XADREZ, jogarLance, sugerirLanceForte, prepararStockfish, stockfishJaCarregou } from './motorXadrez'
 import { CATEGORIAS } from './analiseXadrez'
 import { baixarPgn, exportarParaLichess, montarPgn } from './exportarXadrez'
 import { somDoLance, tocarSomXadrez } from './somXadrez'
@@ -268,6 +268,8 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
     const [dica, setDica] = useState(null)
     const [acendendoDica, setAcendendoDica] = useState(false)
     const [pensando, setPensando] = useState(false)
+    // o Stockfish ainda baixando (níveis fortes): a vez do computador mostra "Carregando o Stockfish…"
+    const [carregandoMotor, setCarregandoMotor] = useState(false)
     // modo leitura: índice da posição sendo vista (null = ao vivo)
     const [posicaoVista, setPosicaoVista] = useState(null)
     const [menuAberto, setMenuAberto] = useState(false)
@@ -354,6 +356,19 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
         setConfirmar(null)
         setListaNiveisAberta(false)
     }
+
+    // nível do Stockfish escolhido: já começa a baixar o motor (antes da primeira jogada dele)
+    useEffect(() => {
+        const nivel = NIVEIS_XADREZ.find((item) => item.id === partida.nivel)
+        if (dois || !nivel?.stockfish || stockfishJaCarregou()) return undefined
+        let ativo = true
+        setCarregandoMotor(true)
+        prepararStockfish().finally(() => { if (ativo) setCarregandoMotor(false) })
+        return () => {
+            ativo = false
+            setCarregandoMotor(false)
+        }
+    }, [dois, partida.nivel])
 
     // vez do computador: pensa um pouco e joga (na tela de início ele espera; com 2 jogadores não tem computador)
     useEffect(() => {
@@ -861,7 +876,7 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
         : (xadrez.inCheck() ? 'Xeque! Sua vez.' : 'Sua vez.')
     const status = fim?.texto
         ?? (lendo ? `Revendo: lance ${posicaoVista} de ${posicoes.length - 1}`
-            : pensando ? 'Pensando…'
+            : pensando ? (carregandoMotor ? 'Carregando o Stockfish…' : 'Pensando…')
                 : vezDaPessoa ? textoDaVez : '')
 
     // modo jogo: a janela cobre a tela inteira do tablet (sem a barra da janela nem a barra de tarefas)

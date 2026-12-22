@@ -68,6 +68,8 @@ const musicasDaPessoa = useMusicasDaPessoa()
 const musicas = [...playlist, ...musicasDaPessoa.musicas];
 const [indiceMusicaAtual, setIndiceMusicaAtual] = useState(0);
 const [estaTocando, setEstaTocando] = useState(false);
+// a faixa ainda chegando (ela só baixa no play): o mini player mostra "Carregando…" até tocar de verdade
+const [carregandoMusica, setCarregandoMusica] = useState(false);
 
 const tocarOuPausar = () => {
   if(estaTocando){
@@ -335,6 +337,11 @@ useEffect(() => {
     // as da pessoa já vêm com o endereço pronto (blob:, do próprio navegador)
     src= {musicas[indiceMusicaAtual].daPessoa ? musicas[indiceMusicaAtual].src : process.env.PUBLIC_URL +musicas[indiceMusicaAtual].src}
     onEnded={proximaMusica}
+    onPlay={(evento) => setCarregandoMusica(evento.currentTarget.readyState < 3)}
+    onWaiting={() => setCarregandoMusica(true)}
+    onPlaying={() => setCarregandoMusica(false)}
+    onPause={() => setCarregandoMusica(false)}
+    onError={() => setCarregandoMusica(false)}
     />
 
 
@@ -355,6 +362,7 @@ useEffect(() => {
           radioLigado={radioLigado}
           musicaAtual={musicas[indiceMusicaAtual]}
           estaTocando= {estaTocando}
+          carregando={carregandoMusica}
           tocarOuPausar={tocarOuPausar}
           proximaMusica={proximaMusica}
           musicaAnterior={musicaAnterior}

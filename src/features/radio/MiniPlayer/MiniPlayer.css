@@ -361,3 +361,17 @@
 .App .draggable-wrapper:active {
   cursor: grabbing;
 }
+
+/* a faixa ainda chegando: o play gira devagar e pulsa até a música começar */
+.mini-player-container.carregando .botao-play-pause img {
+    animation: mini-player-carregando 1.1s ease-in-out infinite;
+}
+
+@keyframes mini-player-carregando {
+    0%, 100% { opacity: 1; transform: rotate(0deg) scale(1); }
+    50% { opacity: 0.45; transform: rotate(180deg) scale(0.85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mini-player-container.carregando .botao-play-pause img { animation: none; opacity: 0.6; }
+}
