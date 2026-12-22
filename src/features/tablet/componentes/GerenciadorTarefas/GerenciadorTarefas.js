@@ -1,13 +1,15 @@
 import './GerenciadorTarefas.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import WindowBar from '../../sistema/WindowBar/WindowBar'
 import { APPS, appDaTela } from '../../apps.config'
 import { NOME_SISTEMA_POR_TEMA } from '../../tablet.config'
 import { TEMAS } from '../../hooks/useTemaSistema'
 import { useSistemaTablet } from '../../contexts/SistemaTablet'
 import { useJanelaFlutuante } from '../../hooks/useJanelaFlutuante'
+import { useUsoReal } from '../../hooks/useUsoReal'
 
-// quanto cada app "pesa" (de mentira, mas com cara de verdade: o DOOM pesa mais que o Sudoku). cpu em %, memória em MB
+// quanto cada app "pesa" em relação aos outros (o DOOM pesa mais que o Sudoku). Os TOTAIS são medidos de verdade
+// (useUsoReal); estes pesos só repartem o total entre os processos, porque o navegador não mede app por app
 const PESO_DOS_APPS = {
     app_doom: { cpu: 14, memoria: 182 },
     app_xadrez: { cpu: 4, memoria: 64 },
@@ -21,6 +23,8 @@ const PESO_DOS_APPS = {
 }
 // a cada quanto os números mudam (como o "Velocidade de atualização: Normal" do Windows)
 const ATUALIZAR_A_CADA_MS = 1200
+// finalizar: a linha sai com a animação do tema (CSS .finalizando, mesmo tempo) e só então o processo fecha
+const TEMPO_DE_SAIR = 300
 
 // sobe e desce um pouco em volta do peso: a janela da frente trabalha mais, a de trás quase para
 const oscilar = (base, naFrente) => {
@@ -31,8 +35,8 @@ const oscilar = (base, naFrente) => {
 const formatarMemoria = (mb) => (mb >= 1000 ? `${(mb / 1024).toFixed(1).replace('.', ',')} GB` : `${Math.round(mb)} MB`)
 const formatarCpu = (cpu) => `${cpu < 10 ? cpu.toFixed(1).replace('.', ',') : Math.round(cpu)}%`
 
-// Gerenciador de Tarefas: os apps abertos de verdade (finalizar fecha mesmo) e uns processos do sistema. Os números
-// de CPU e memória são inventados, mas se mexem a cada pouco. Finalizar um processo do sistema tem consequência:
+// Gerenciador de Tarefas: os apps abertos de verdade (finalizar fecha mesmo) e uns processos do sistema. O total de
+// CPU e de memória é medido de verdade na página (useUsoReal) e repartido entre os processos pelos pesos. Finalizar um processo do sistema tem consequência:
 // o rádio desliga o rádio da cena e o sistema pergunta antes de desligar o tablet.
 // aoDesligarRadio / radioLigado: o rádio da varanda (vem do App, como no Config)
 const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLigado, aoDesligarRadio }) => {
@@ -42,9 +46,15 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
     const [selecionado, setSelecionado] = useState(null)
     // pedindo confirmação para finalizar o sistema (desliga o tablet)
     const [confirmarSistema, setConfirmarSistema] = useState(false)
+    // o processo saindo: a linha some com a animação do tema e só depois ele fecha de verdade
+    const [finalizando, setFinalizando] = useState(null)
+    const esperaRef = useRef(null)
+    useEffect(() => () => clearTimeout(esperaRef.current), [])
     const naFrente = telaAtiva === 'gerenciador.exe'
     // janela flutuante: no meio da tela, arrastável pela barra
     const { janelaRef, estilo, eventosDaAlca } = useJanelaFlutuante()
+    // números de verdade da página (só mede com a janela na frente)
+    const uso = useUsoReal(naFrente, ATUALIZAR_A_CADA_MS)
 
     // só atualiza com a janela na frente (escondida, não gasta nada)
     useEffect(() => {
@@ -57,7 +67,7 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
     const nomeDoSistema = NOME_SISTEMA_POR_TEMA[tema] ?? NOME_SISTEMA_POR_TEMA.padrao
 
     // apps (em cima, na ordem em que foram abertos) e os processos do sistema (embaixo)
-    const processos = [
+    const processosPorPeso = [
         ...appsAbertos.map((id) => {
             const peso = PESO_DOS_APPS[id] ?? { cpu: 1, memoria: 20 }
             const daFrente = id === appDaFrente
@@ -98,6 +108,13 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
         }] : []),
     ]
 
+    // os pesos repartem o total medido: cada um fica com a sua parte, e a soma bate com o que a página usa de verdade
+    const somaDosPesosCpu = processosPorPeso.reduce((soma, processo) => soma + processo.cpu, 0)
+    const somaDosPesosMemoria = processosPorPeso.reduce((soma, processo) => soma + processo.memoria, 0)
+    const fatorCpu = uso && somaDosPesosCpu > 0 ? uso.cpu / somaDosPesosCpu : 1
+    const fatorMemoria = uso?.memoria && somaDosPesosMemoria > 0 ? uso.memoria / somaDosPesosMemoria : 1
+    const processos = processosPorPeso.map((processo) => ({ ...processo, cpu: processo.cpu * fatorCpu, memoria: processo.memoria * fatorMemoria }))
+
     const totalCpu = Math.min(100, processos.reduce((soma, processo) => soma + processo.cpu, 0))
     const totalMemoria = processos.reduce((soma, processo) => soma + processo.memoria, 0)
     const escolhido = processos.find((processo) => processo.id === selecionado)
@@ -105,14 +122,17 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
     // o que o "Finalizar tarefa" faz com cada tipo: app fecha na hora, rádio desliga, a área de trabalho não dá
     // (o Windows reinicia o Explorer; aqui ela só "pisca"), o sistema pergunta antes (desliga o tablet)
     const finalizar = () => {
-        if (!escolhido) return
-        if (escolhido.tipo === 'app') {
-            if (escolhido.id === 'app_gerenciador') fecharApp('app_gerenciador')
-            else finalizarApp(escolhido.id)
-            setSelecionado(null)
-        } else if (escolhido.tipo === 'radio') {
-            aoDesligarRadio()
-            setSelecionado(null)
+        if (!escolhido || finalizando) return
+        if (escolhido.tipo === 'app' || escolhido.tipo === 'radio') {
+            const alvo = escolhido
+            setFinalizando(alvo.id)
+            esperaRef.current = setTimeout(() => {
+                if (alvo.tipo === 'radio') aoDesligarRadio()
+                else if (alvo.id === 'app_gerenciador') fecharApp('app_gerenciador')
+                else finalizarApp(alvo.id)
+                setFinalizando(null)
+                setSelecionado(null)
+            }, TEMPO_DE_SAIR)
         } else if (escolhido.id === 'sistema') {
             setConfirmarSistema(true)
         }
@@ -144,6 +164,11 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
             <div className='gerenciador-corpo'>
                 <div className='gerenciador-abas' role='tablist'>
                     <button type='button' role='tab' aria-selected='true' className='ativa'>Processos</button>
+                    {uso && (
+                        <span className='gerenciador-medido' title='Medido agora no seu aparelho'>
+                            {uso.fps} FPS{uso.nucleos ? ` · ${uso.nucleos} núcleos` : ''}
+                        </span>
+                    )}
                 </div>
 
                 <div className='gerenciador-tabela' role='grid' aria-label='Processos'>
@@ -171,7 +196,7 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
                                         type='button'
                                         role='row'
                                         aria-selected={selecionado === processo.id}
-                                        className={`gerenciador-linha${selecionado === processo.id ? ' selecionada' : ''}`}
+                                        className={`gerenciador-linha${selecionado === processo.id ? ' selecionada' : ''}${finalizando === processo.id ? ' finalizando' : ''}`}
                                         onClick={() => setSelecionado(processo.id)}
                                         onDoubleClick={() => irPara(processo)}
                                     >
@@ -195,7 +220,7 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
                     <span className='gerenciador-dica'>
                         {escolhido?.id === 'area-de-trabalho' ? 'A área de trabalho não pode ser finalizada.' : 'Duplo clique num app vai para ele.'}
                     </span>
-                    <button type='button' className='config-botao' disabled={!podeFinalizar} onClick={finalizar}>
+                    <button type='button' className='config-botao' disabled={!podeFinalizar || Boolean(finalizando)} onClick={finalizar}>
                         Finalizar tarefa
                     </button>
                 </div>

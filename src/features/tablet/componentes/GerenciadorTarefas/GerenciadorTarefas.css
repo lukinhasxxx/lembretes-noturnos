@@ -74,6 +74,15 @@
     border-bottom: 1px solid var(--config-borda);
 }
 
+/* os números medidos de verdade (FPS e núcleos), no canto direito da linha das abas */
+.gerenciador-medido {
+    align-self: center;
+    margin-left: auto;
+    padding-right: 6px;
+    font-size: 0.68rem;
+    opacity: 0.7;
+}
+
 .gerenciador-abas button {
     all: unset;
     padding: 4px 12px;
@@ -480,4 +489,52 @@ button.gerenciador-linha .numero {
     flex: 1;
     height: auto;
     min-height: 0;
+}
+
+/* Finalizar tarefa: a linha sai em 0,3s (TEMPO_DE_SAIR no JS) e só depois o processo fecha */
+button.gerenciador-linha.finalizando {
+    pointer-events: none;
+    animation: gerenciador-sair 0.3s ease-in forwards;
+}
+
+@keyframes gerenciador-sair {
+    to { opacity: 0; transform: translateX(10px); }
+}
+
+/* CyberOS: um clarão ciano e a linha corre para a direita, apagando */
+.tablet-tela[data-tema='padrao'] button.gerenciador-linha.finalizando {
+    animation-name: gerenciador-sair-cyber;
+}
+
+@keyframes gerenciador-sair-cyber {
+    0% { background: color-mix(in srgb, var(--config-destaque) 22%, transparent); }
+    25% { background: rgba(0, 240, 255, 0.35); box-shadow: inset 2px 0 0 #00f0ff; }
+    100% { opacity: 0; transform: translateX(14px); background: transparent; box-shadow: inset 2px 0 0 transparent; }
+}
+
+/* NightOS: a linha some como fumaça (desfoca e esmaece, subindo um pouco) */
+.tablet-tela[data-tema='noturno'] button.gerenciador-linha.finalizando {
+    animation-name: gerenciador-sair-noite;
+    animation-timing-function: ease-out;
+}
+
+@keyframes gerenciador-sair-noite {
+    to { opacity: 0; filter: blur(3px); transform: translateY(-3px); }
+}
+
+/* PixelOS: a linha fecha em degraus, como sprite sumindo */
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha.finalizando {
+    animation-name: gerenciador-sair-pixel;
+    animation-timing-function: steps(4, end);
+}
+
+@keyframes gerenciador-sair-pixel {
+    to { opacity: 0; transform: scaleY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tablet-tela button.gerenciador-linha.finalizando {
+        animation: none;
+        opacity: 0.4;
+    }
 }
