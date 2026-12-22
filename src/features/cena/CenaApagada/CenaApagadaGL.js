@@ -204,11 +204,11 @@ const empacotarMapas = (imagens, largura, altura) => {
     return pacote
 }
 
-const CenaApagadaGL = ({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioAceso, corRadio, lentidao = 1, destaque = null, aoFalhar }) => {
+const CenaApagadaGL = ({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioAceso, corRadio, lentidao = 1, destaque = null, glitch = null, aoFalhar }) => {
     const canvasRef = useRef(null)
     // o que o React quer agora; o laço de desenho lê daqui
-    const desejadoRef = useRef({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioAceso, corRadio, lentidao, destaque })
-    desejadoRef.current = { apagada, ledsLigados, coresDosLeds, velasAcesas, radioAceso, corRadio, lentidao, destaque }
+    const desejadoRef = useRef({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioAceso, corRadio, lentidao, destaque, glitch })
+    desejadoRef.current = { apagada, ledsLigados, coresDosLeds, velasAcesas, radioAceso, corRadio, lentidao, destaque, glitch }
     const aoFalharRef = useRef(aoFalhar)
     aoFalharRef.current = aoFalhar
 
@@ -352,6 +352,68 @@ const CenaApagadaGL = ({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioA
 
         const forcas = new Float32Array(11)
 
+        // falhas (tema CyberOS, por enquanto só no rascunho dos temas da cena): glitch = 'cyber' liga.
+        // Chiados: de vez em quando, em horas sorteadas, 1 ou 2 LEDs acesos dão um chiado rápido. Tudo sorteado a
+        // cada falha: quais LEDs, quando, quanto dura e o desenho do chiado.
+        const sorteio = (de, ate) => de + Math.random() * (ate - de)
+        let falha = null // { leds, inicio, fim, passos }
+        let proximaFalha = 0
+        const sortearFalha = (acesos, t) => {
+            const quantos = Math.random() < 0.3 && acesos.length > 1 ? 2 : 1
+            const leds = [...acesos].sort(() => Math.random() - 0.5).slice(0, quantos)
+            const niveis = [0, 0.1, 0.3, 0.6, 0.9, 1]
+            const passos = Array.from({ length: 20 }, () => niveis[Math.floor(Math.random() * niveis.length)])
+            return { leds, inicio: t, fim: t + sorteio(0.08, 0.4), passos }
+        }
+        // raio (só no 'cyber'): de tempos em tempos uma descarga corre por 2 a 4 LEDs acesos, um atrás do outro, com
+        // clarões acima do normal (a luz estoura para o branco) e uns cortes no meio. Também sorteado a cada vez
+        let raio = null // { inicio, leds: [{ i, de, ate, passos }] }
+        let proximoRaio = 0
+        const sortearRaio = (acesos, t) => {
+            // às vezes é só uma glitchzada rapidinha num LED só; às vezes a descarga inteira
+            const rapidinha = Math.random() < 0.4
+            const quantos = rapidinha ? 1 : Math.min(acesos.length, 2 + Math.floor(Math.random() * 3))
+            const ordem = [...acesos].sort(() => Math.random() - 0.5).slice(0, quantos)
+            const claroes = [2.2, 0.15, 1.7, 0, 2.6, 0.4, 1.3, 1]
+            let de = t
+            const leds = ordem.map((i) => {
+                const dura = rapidinha ? sorteio(0.04, 0.1) : sorteio(0.1, 0.22)
+                const pedaco = { i, de, ate: de + dura, passos: Array.from({ length: 12 }, () => claroes[Math.floor(Math.random() * claroes.length)]) }
+                de += sorteio(0.03, 0.09)
+                return pedaco
+            })
+            return { inicio: t, leds }
+        }
+        const choque = (i, t) => {
+            if (!raio) return 1
+            const pedaco = raio.leds.find((p) => p.i === i)
+            if (!pedaco || t < pedaco.de || t >= pedaco.ate) return 1
+            return pedaco.passos[Math.floor((t - pedaco.de) * 55) % pedaco.passos.length]
+        }
+        // quanto da luz fica (1 = normal) no LED i, no tempo t
+        const tremor = (i, t) => {
+            const comRaio = choque(i, t)
+            if (comRaio !== 1) return comRaio
+            if (!falha || t >= falha.fim || !falha.leds.includes(i)) return 1
+            return falha.passos[Math.floor((t - falha.inicio) * 45) % falha.passos.length]
+        }
+        const cuidarDasFalhas = (estilo, acesos, t) => {
+            if (estilo !== 'cyber') { falha = null; proximaFalha = 0; raio = null; proximoRaio = 0; return }
+            if (acesos.length > 1) {
+                if (proximoRaio === 0) proximoRaio = t + sorteio(3, 7)
+                if (t >= proximoRaio) {
+                    raio = sortearRaio(acesos, t)
+                    // o intervalo também varia muito: às vezes logo em seguida, às vezes bem depois
+                    proximoRaio = t + (Math.random() < 0.25 ? sorteio(0.6, 3) : sorteio(6, 23))
+                }
+            }
+            if (proximaFalha === 0) proximaFalha = t + sorteio(1.2, 3.5)
+            if (t < proximaFalha || !acesos.length) return
+            falha = sortearFalha(acesos, t)
+            // a próxima: bem espalhada, às vezes logo em seguida, às vezes bem depois
+            proximaFalha = falha.fim + (Math.random() < 0.2 ? sorteio(0.45, 1.7) : sorteio(3, 13))
+        }
+
         const desenhar = (t) => {
             const quer = desejadoRef.current
             const lento = quer.lentidao
@@ -365,6 +427,7 @@ const CenaApagadaGL = ({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioA
             corDoRadio.mirar(quer.corRadio, t)
 
             const apagadaAgora = cena.valor(t)
+            cuidarDasFalhas(quer.glitch, LUZES_DE_LED.map((luz, i) => (quer.ledsLigados.includes(luz.id) ? i : -1)).filter((i) => i >= 0), t)
             // a força dos LEDs acompanha a cena: 40% com ela acesa, inteira com ela apagada
             const forcaDaCena = FORCA_COM_A_CENA_ACESA + (1 - FORCA_COM_A_CENA_ACESA) * apagadaAgora
             // o aceno puxa a luz para um pisca-pisca suave (entre ACENO.de e ACENO.ate), acesa ou não
@@ -372,7 +435,7 @@ const CenaApagadaGL = ({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioA
             LUZES_DE_LED.forEach((luz, i) => {
                 const aceno = acenos[i].valor(t)
                 const acesa = leds[i].valor(t) * respiro(leds[i], t)
-                forcas[i] = mapasProntos ? (acesa + (pisca - acesa) * aceno) * forcaDaCena * (luz.forca ?? 1) : 0
+                forcas[i] = mapasProntos ? (acesa + (pisca - acesa) * aceno) * forcaDaCena * (luz.forca ?? 1) * tremor(i, t) : 0
             })
             forcas[9] = mapasProntos ? velas.valor(t) * forcaDaCena * LUZ_DAS_VELAS.forca * respiro(velas, t) : 0
             // o rádio pode passar de 1 (mais forte no escuro): como no filtro brightness do CSS, a cor para no branco
