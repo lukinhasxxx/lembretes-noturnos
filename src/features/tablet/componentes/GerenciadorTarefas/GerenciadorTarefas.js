@@ -7,6 +7,7 @@ import { TEMAS } from '../../hooks/useTemaSistema'
 import { useSistemaTablet } from '../../contexts/SistemaTablet'
 import { useJanelaFlutuante } from '../../hooks/useJanelaFlutuante'
 import { useUsoReal } from '../../hooks/useUsoReal'
+import Desempenho, { PONTOS_DO_GRAFICO } from './Desempenho'
 
 // quanto cada app "pesa" em relação aos outros (o DOOM pesa mais que o Sudoku). Os TOTAIS são medidos de verdade
 // (useUsoReal); estes pesos só repartem o total entre os processos, porque o navegador não mede app por app
@@ -55,6 +56,14 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
     const { janelaRef, estilo, eventosDaAlca } = useJanelaFlutuante()
     // números de verdade da página (só mede com a janela na frente)
     const uso = useUsoReal(naFrente, ATUALIZAR_A_CADA_MS)
+    const [aba, setAba] = useState('processos')
+    // o último minuto medido, para a aba Desempenho (guarda mesmo com a aba Processos aberta)
+    const [historico, setHistorico] = useState({ cpu: [], memoria: [], fps: [] })
+    useEffect(() => {
+        if (!uso) return
+        const somar = (lista, valor) => [...lista, valor ?? 0].slice(-PONTOS_DO_GRAFICO)
+        setHistorico((atual) => ({ cpu: somar(atual.cpu, uso.cpu), memoria: somar(atual.memoria, uso.memoria), fps: somar(atual.fps, uso.fps) }))
+    }, [uso])
 
     // só atualiza com a janela na frente (escondida, não gasta nada)
     useEffect(() => {
@@ -163,7 +172,11 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
 
             <div className='gerenciador-corpo'>
                 <div className='gerenciador-abas' role='tablist'>
-                    <button type='button' role='tab' aria-selected='true' className='ativa'>Processos</button>
+                    {[['processos', 'Processos'], ['desempenho', 'Desempenho']].map(([id, nome]) => (
+                        <button key={id} type='button' role='tab' aria-selected={aba === id} className={aba === id ? 'ativa' : ''} onClick={() => setAba(id)}>
+                            {nome}
+                        </button>
+                    ))}
                     {uso && (
                         <span className='gerenciador-medido' title='Medido agora no seu aparelho'>
                             {uso.fps} FPS{uso.nucleos ? ` · ${uso.nucleos} núcleos` : ''}
@@ -171,6 +184,9 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
                     )}
                 </div>
 
+                {aba === 'desempenho' && <Desempenho historico={historico} uso={uso} tema={tema} />}
+
+                {aba === 'processos' && (<>
                 <div className='gerenciador-tabela' role='grid' aria-label='Processos'>
                     <div className='gerenciador-linha gerenciador-cabecalho' role='row'>
                         <span role='columnheader'>Nome</span>
@@ -224,6 +240,7 @@ const GerenciadorTarefas = ({ fecharApp, minimizarApp, classeAnimacao, radioLiga
                         Finalizar tarefa
                     </button>
                 </div>
+                </>)}
 
                 {confirmarSistema && (
                     <div className='gerenciador-aviso-fundo'>

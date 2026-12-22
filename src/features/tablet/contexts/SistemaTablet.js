@@ -43,10 +43,12 @@ export const SistemaTabletProvider = ({ children }) => {
     // onde o Config abre na próxima vez (pesquisa do menu iniciar e notificações): { categoria, aba?, secao? } ou null.
     // O Config lê e limpa
     const [destinoConfig, setDestinoConfig] = useState(null)
+    // a pasta em que o Arquivos abre na próxima vez (ex.: ['jogos'], pela pasta Jogos da área de trabalho). Ele lê e limpa
+    const [destinoArquivos, setDestinoArquivos] = useState(null)
 
     return (
         <SistemaTabletContext.Provider
-            value={{ ...estado, ...areaDeTrabalho, ...wallpaper, ...tema, ...notificacoes, ...relogio, ...resolucao, ...idiomaSistema, telaDoModal, registrarTelaDoModal, destinoConfig, setDestinoConfig }}
+            value={{ ...estado, ...areaDeTrabalho, ...wallpaper, ...tema, ...notificacoes, ...relogio, ...resolucao, ...idiomaSistema, telaDoModal, registrarTelaDoModal, destinoConfig, setDestinoConfig, destinoArquivos, setDestinoArquivos }}
         >
             {children}
         </SistemaTabletContext.Provider>

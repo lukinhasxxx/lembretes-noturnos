@@ -61,7 +61,7 @@ const descricaoDoItem = (item) => {
 const Arquivos = ({
     fecharApp, minimizarApp, classeAnimacao, indiceMusicaAtual, musicaTocando, aoTocarFaixa, musicas, aoAdicionarMusicas, aoRemoverMusica,
 }) => {
-    const { tema, wallpaperAtual } = useSistemaTablet()
+    const { tema, wallpaperAtual, destinoArquivos, setDestinoArquivos } = useSistemaTablet()
     // abrir um arquivo (app, música, wallpaper, tema): o mesmo do Terminal
     const { abrirArquivo, transicoes } = useAbrirArquivo(aoTocarFaixa)
     // maximizada: ocupa a tela toda acima da barra de tarefas (não arrasta); restaurar volta para onde estava
@@ -69,7 +69,7 @@ const Arquivos = ({
     const alternarMaximizada = () => setMaximizada((atual) => !atual)
     const { janelaRef, estilo, eventosDaAlca } = useJanelaFlutuante(maximizada)
     // pasta aberta (ids a partir do C:) e as de antes, para o "voltar"
-    const [caminho, setCaminho] = useState([])
+    const [caminho, setCaminho] = useState(() => destinoArquivos ?? [])
     const [anteriores, setAnteriores] = useState([])
     const [selecionado, setSelecionado] = useState(null)
     // o último toque foi de dedo: aí um toque já abre (não tem duplo clique confortável no celular)
@@ -103,6 +103,15 @@ const Arquivos = ({
         setCaminho(novoCaminho)
         setSelecionado(null)
     }
+
+    // pedido de pasta (ex.: a pasta Jogos da área de trabalho): vale uma vez. Já aberto, vai até ela; abrindo agora,
+    // ele já começou nela (o useState de cima)
+    useEffect(() => {
+        if (!destinoArquivos) return
+        if (destinoArquivos.join('/') !== caminho.join('/')) irPara(destinoArquivos)
+        setDestinoArquivos(null)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [destinoArquivos])
     const voltar = () => {
         if (!anteriores.length) return
         setCaminho(anteriores[anteriores.length - 1])

@@ -53,6 +53,8 @@ const ARQUIVOS_DE_TEMA = Object.values(TEMAS).map((tema) => ({
 }))
 
 // musicas: a lista do rádio (sem passar, só as do projeto)
+const pastaJogos = () => ({ id: 'jogos', nome: 'Jogos', tipo: 'pasta', filhos: Object.values(APPS).filter((app) => app.jogo).map(atalhoDoApp) })
+
 export const montarRaiz = (musicas = PLAYLIST) => ({
     id: 'raiz',
     nome: 'C:',
@@ -62,9 +64,13 @@ export const montarRaiz = (musicas = PLAYLIST) => ({
             id: 'area-de-trabalho',
             nome: 'Área de trabalho',
             tipo: 'pasta',
-            filhos: Object.values(APPS).filter((app) => app.naAreaDeTrabalho !== false).map(atalhoDoApp),
+            // como a área de trabalho de verdade: os jogos ficam dentro da pasta Jogos
+            filhos: [
+                ...Object.values(APPS).filter((app) => app.naAreaDeTrabalho !== false && !app.jogo).map(atalhoDoApp),
+                pastaJogos(),
+            ],
         },
-        { id: 'jogos', nome: 'Jogos', tipo: 'pasta', filhos: Object.values(APPS).filter((app) => app.jogo).map(atalhoDoApp) },
+        pastaJogos(),
         { id: 'musicas', nome: 'Músicas', tipo: 'pasta', filhos: arquivosDeMusica(musicas) },
         { id: 'imagens', nome: 'Imagens', tipo: 'pasta', filhos: IMAGENS },
         {

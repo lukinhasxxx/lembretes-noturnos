@@ -43,8 +43,16 @@ const JogoDoom = lazy(comEsperaMinima(() => import('../componentes/JogoDoom/Jogo
 // a Varanda abre com um "Abrindo..." mais longo (~1,4s): dá tempo de tudo carregar antes de aparecer
 const Varanda = lazy(comEsperaMinima(() => import('../componentes/Varanda/Varanda'), 1400))
 
-// os apps que ganham ícone na área de trabalho (todos do registro, menos os marcados com naAreaDeTrabalho: false)
-const APPS_NA_AREA_DE_TRABALHO = Object.values(APPS).filter((app) => app.naAreaDeTrabalho !== false)
+// os ícones da área de trabalho: os apps do registro (menos os com naAreaDeTrabalho: false) e, no lugar dos jogos,
+// a pasta Jogos (abre o Arquivos nela), como no Windows, para a área de trabalho não encher
+const PASTA_JOGOS = { id: 'pasta-jogos', nome: 'Jogos', icone: '/imagens/windows/pastaJogosIcone.svg', pasta: ['jogos'] }
+const ICONES_NA_AREA_DE_TRABALHO = Object.values(APPS)
+    .filter((app) => app.naAreaDeTrabalho !== false)
+    .flatMap((app, indice, lista) => {
+        if (!app.jogo) return [app]
+        // a pasta entra no lugar do primeiro jogo; os outros somem
+        return lista.findIndex((outro) => outro.jogo) === indice ? [PASTA_JOGOS] : []
+    })
 
 // PixelOS: a hora da mata atrás de cada janela do app de lembretes (0 = manhã, 1 = noite; ver CenaMata.js)
 const HORA_DA_MATA_NO_ABOUT = 0
@@ -60,6 +68,7 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
         estadoSistema, bloquearSistema, desbloquearSistema, entrarSistema, desligarSistema, reiniciarSistema,
         telaAtiva, appsAbertos, ultimaTela, abrirApp, fecharApp, mostrarTelaDoApp, alternarAppPelaBarra, minimizarApp, minimizarTudo, voltarParaAreaDeTrabalho,
         wallpaperAtual, registrarTelaDoModal, telaDoModal, tema, animacaoJanela, telaDeFundo, trazerFundoParaFrente,
+        setDestinoArquivos,
     } = useSistemaTablet()
     const { t } = useIdioma()
     const abrirDestino = useAbrirDestino()
@@ -234,13 +243,17 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
 
                 {(telaVisivel('desktop') || appCarregando) && !semInterface && (
                     <div className='icones-area-de-trabalho'>
-                        {APPS_NA_AREA_DE_TRABALHO.map((app) => (
+                        {ICONES_NA_AREA_DE_TRABALHO.map((item) => (
                             <IconeAreaDeTrabalho
-                                key={app.id}
-                                icone={app.icone}
-                                nome={`${app.nome}.exe`}
-                                alt={`Abrir ${app.nome}`}
-                                aoAbrir={() => abrirApp(app.id, app.telaInicial)}
+                                key={item.id}
+                                icone={item.icone}
+                                nome={item.pasta ? item.nome : `${item.nome}.exe`}
+                                alt={`Abrir ${item.nome}`}
+                                aoAbrir={() => {
+                                    if (!item.pasta) return abrirApp(item.id, item.telaInicial)
+                                    setDestinoArquivos(item.pasta)
+                                    abrirApp('app_arquivos', APPS.app_arquivos.telaInicial)
+                                }}
                             />
                         ))}
                     </div>

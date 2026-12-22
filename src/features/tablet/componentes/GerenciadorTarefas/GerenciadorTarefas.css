@@ -538,3 +538,217 @@ button.gerenciador-linha.finalizando {
         opacity: 0.4;
     }
 }
+
+/* ---------- Aba Desempenho: lista (CPU, Memória, Vídeo) com mini gráfico na esquerda e o gráfico grande do
+   escolhido na direita, como no Windows. As cores da linha vêm de --desempenho-linha / --desempenho-area ---------- */
+.gerenciador-corpo {
+    --desempenho-linha: #6a4cff;
+    --desempenho-area: rgba(106, 76, 255, 0.18);
+    --desempenho-grade: rgba(75, 47, 214, 0.14);
+}
+
+.desempenho {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 128px 1fr;
+    gap: 10px;
+    min-height: 0;
+    padding-top: 8px;
+}
+
+.desempenho-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.desempenho-item {
+    all: unset;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 7px;
+    align-items: center;
+    padding: 5px 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10.5px;
+    line-height: 1.3;
+}
+
+.desempenho-item:hover {
+    background: var(--config-cartao);
+}
+
+.desempenho-item.escolhido {
+    border-color: var(--config-borda);
+    background: var(--config-cartao);
+}
+
+.desempenho-item:focus-visible {
+    outline: 2px solid var(--config-destaque);
+}
+
+.desempenho-item-texto {
+    display: flex;
+    flex-direction: column;
+    color: var(--config-texto-suave);
+    font-variant-numeric: tabular-nums;
+}
+
+.desempenho-item-texto b {
+    color: inherit;
+    filter: brightness(0.6);
+    font-size: 11.5px;
+}
+
+.desempenho-grafico {
+    display: block;
+    width: 44px;
+    height: 26px;
+    border: 1px solid var(--config-borda);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.desempenho-grafico.grande {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+}
+
+.desempenho-linha {
+    fill: none;
+    stroke: var(--desempenho-linha);
+    stroke-width: 1.5px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.desempenho-area {
+    fill: var(--desempenho-area);
+}
+
+.desempenho-grade {
+    stroke: var(--desempenho-grade);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+}
+
+.desempenho-detalhe {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    min-height: 0;
+}
+
+.desempenho-cabeca {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.desempenho-cabeca strong {
+    font-size: 15px;
+}
+
+.desempenho-cabeca span {
+    color: var(--config-texto-suave);
+    font-size: 10px;
+}
+
+.desempenho-aviso {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px dashed var(--config-borda);
+    color: var(--config-texto-suave);
+    text-align: center;
+}
+
+.desempenho-numeros {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+}
+
+.desempenho-numeros dt {
+    color: var(--config-texto-suave);
+    font-size: 9.5px;
+}
+
+.desempenho-numeros dd {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* CyberOS: linha neon ciano → violeta (o gradiente vai pela cor da linha e um brilho) */
+.tablet-tela[data-tema='padrao'] .gerenciador-corpo {
+    --desempenho-linha: #3dd6ff;
+    --desempenho-area: rgba(106, 76, 255, 0.2);
+}
+
+.tablet-tela[data-tema='padrao'] .desempenho-grafico.grande .desempenho-linha {
+    filter: drop-shadow(0 0 2px #3dd6ff);
+}
+
+.tablet-tela[data-tema='padrao'] .desempenho-item.escolhido {
+    box-shadow: inset 2px 0 0 #3dd6ff;
+}
+
+/* NightOS: linha suave de luar, com brilho */
+.tablet-tela[data-tema='noturno'] .gerenciador-corpo {
+    --desempenho-linha: #e6dcff;
+    --desempenho-area: rgba(185, 140, 255, 0.18);
+    --desempenho-grade: rgba(185, 140, 255, 0.12);
+}
+
+.tablet-tela[data-tema='noturno'] .desempenho-linha {
+    filter: drop-shadow(0 0 3px rgba(185, 140, 255, 0.9));
+}
+
+.tablet-tela[data-tema='noturno'] .desempenho-item-texto b {
+    filter: none;
+    color: #e6e3ff;
+}
+
+/* PixelOS: linha em degraus (montada no JS), dura, sem brilho nem cantos redondos */
+.tablet-tela[data-tema='pixel'] .gerenciador-corpo {
+    --desempenho-linha: #ffd166;
+    --desempenho-area: rgba(255, 209, 102, 0.16);
+    --desempenho-grade: rgba(246, 231, 161, 0.14);
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-linha {
+    stroke-width: 2px;
+    stroke-linejoin: miter;
+    shape-rendering: crispEdges;
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-item,
+.tablet-tela[data-tema='pixel'] .desempenho-grafico {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-item.escolhido {
+    border-width: 2px;
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-item-texto b {
+    filter: none;
+    color: #fdf6d8;
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-cabeca strong {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    font-weight: normal;
+    color: #ffd166;
+}
