@@ -16,12 +16,13 @@ import { CORES_DOS_LEDS, LUZ_DOS_FUROS_DO_RADIO, DESLOCAMENTO_DOS_FUROS, LUZES_D
 // Sem WebGL no navegador, a cena fica normal (não tem o modo apagado). A versão antiga, de camadas, está no commit
 // 75a7e67; ela não fica de reserva porque pesava demais (com tudo aceso, a placa ia a ~180 W).
 // O que está aceso vem das luzes da casa (LuzesDaCasa): a barra de teste daqui e o app Varanda do tablet mexem nelas.
+
 const CenaApagada = ({ radioLigado, corRadio }) => {
     const [semWebGL, setSemWebGL] = useState(false)
     const {
         apagada, ledsLigados, corDosLeds, coresDosLeds, velasAcesas, lentidao, luzEmDestaque,
         alternarCasa, alternarLed, escolherCorDosLeds, alternarVelas, acenderTudo, apagarTudo, resetar,
-        aplicarCena, voltarPara,
+        aplicarCena, voltarPara, mexidasNaMao, brilhoDaTela,
     } = useLuzesDaCasa()
 
     // tema NightOS: na PRIMEIRA vez que a pessoa troca para ele, a casa "vai dormir" junto (cena Noite); ao sair
@@ -33,20 +34,53 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
     luzesAgoraRef.current = { apagada, ledsLigados, coresDosLeds, velasAcesas }
     const temaAnteriorRef = useRef(tema)
     const antesDaNoiteRef = useRef(null)
+    const antesDoTerminalRef = useRef(null)
+    // tema CyberOS: as luzes acesas dão chiados e raios de vez em quando, até a pessoa mexer nelas na mão.
+    // Voltar para o CyberOS (vindo de outro tema) liga de novo.
+    const mexidasAgoraRef = useRef(mexidasNaMao)
+    mexidasAgoraRef.current = mexidasNaMao
+    const [mexidasAoEntrarNoCyber, setMexidasAoEntrarNoCyber] = useState(mexidasNaMao)
+    const comRaios = tema === TEMAS.padrao && mexidasNaMao === mexidasAoEntrarNoCyber
     useEffect(() => {
         const temaAnterior = temaAnteriorRef.current
         if (tema === temaAnterior) return
         temaAnteriorRef.current = tema
-        if (tema === TEMAS.noturno && !jaMostrouANoite) {
-            antesDaNoiteRef.current = luzesAgoraRef.current
-            // a primeira vez é especial: a casa vai dormindo no dobro do tempo
-            aplicarCena('noite', 2)
-            setJaMostrouANoite(true)
-        } else if (temaAnterior === TEMAS.noturno && antesDaNoiteRef.current) {
-            voltarPara(antesDaNoiteRef.current)
+        // como as luzes ficam depois de sair do tema anterior (é delas que o próximo tema guarda a lembrança)
+        let luzesDeAgora = luzesAgoraRef.current
+        if (temaAnterior === TEMAS.noturno && antesDaNoiteRef.current) {
+            luzesDeAgora = antesDaNoiteRef.current
+            voltarPara(luzesDeAgora)
             antesDaNoiteRef.current = null
         }
+        if (temaAnterior === TEMAS.terminal && antesDoTerminalRef.current) {
+            // se a pessoa mexeu nas luzes enquanto estava no terminal, fica como ela deixou
+            if (mexidasAgoraRef.current === antesDoTerminalRef.current.mexidas) {
+                luzesDeAgora = antesDoTerminalRef.current.luzes
+                voltarPara(luzesDeAgora)
+            }
+            antesDoTerminalRef.current = null
+        }
+
+        if (tema === TEMAS.padrao) setMexidasAoEntrarNoCyber(mexidasAgoraRef.current)
+        if (tema === TEMAS.noturno && !jaMostrouANoite) {
+            antesDaNoiteRef.current = luzesDeAgora
+            // a primeira vez é especial: a casa vai dormindo no dobro do tempo
+            aplicarCena('noite', 2, false)
+            setJaMostrouANoite(true)
+        }
+        // TerminalOS (toda vez): o tablet fica só texto e a varanda apaga inteira junto, devagar. Ao sair, volta
+        if (tema === TEMAS.terminal) {
+            antesDoTerminalRef.current = { luzes: luzesDeAgora, mexidas: mexidasAgoraRef.current }
+            voltarPara({ apagada: true, ledsLigados: [], velasAcesas: false, lentidao: 1.5 })
+        }
     }, [tema, jaMostrouANoite, setJaMostrouANoite, aplicarCena, voltarPara])
+    // abrir o site já no TerminalOS: a varanda também começa escura (o NightOS não faz isso; só na troca)
+    useEffect(() => {
+        if (temaAnteriorRef.current !== TEMAS.terminal) return
+        antesDoTerminalRef.current = { luzes: luzesAgoraRef.current, mexidas: mexidasAgoraRef.current }
+        voltarPara({ apagada: true, ledsLigados: [], velasAcesas: false })
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
     // teste: comparar a luz nova do rádio (mapa de luz) com a antiga (a sombra colorida feita à mão)
     const [luzDoRadioNova, setLuzDoRadioNova] = useState(true)
 
@@ -61,7 +95,6 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
 
     // o tablet: os números vão para o CSS (CenaApagada.css) como variáveis do body
     // brilhoDaTela: em % (BRILHO_DA_TELA); vira o brilho da tela do modal e, um pouco mais forte, da tela da mesa
-    const [brilhoDaTela, setBrilhoDaTela] = useState(BRILHO_DA_TELA.padrao)
     useEffect(() => {
         const { minimo, maximo, brilhoNoMinimo, brilhoNoMaximo } = BRILHO_DA_TELA
         const quanto = (brilhoDaTela - minimo) / (maximo - minimo) // 0 no mínimo, 1 no máximo
@@ -98,6 +131,7 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
                     corRadio={corRadio}
                     lentidao={lentidao}
                     destaque={luzEmDestaque}
+                    glitch={comRaios ? 'cyber' : null}
                     aoFalhar={() => setSemWebGL(true)}
                 />
             )}
@@ -142,18 +176,6 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
                     <button type='button' className={luzDoRadioNova ? 'ligado' : ''} onClick={() => setLuzDoRadioNova((atual) => !atual)}>
                         {luzDoRadioNova ? 'Rádio: luz nova' : 'Rádio: luz antiga'}
                     </button>
-                    <label className='cena-apagada-faixa'>
-                        Brilho da tela
-                        <input
-                            type='range'
-                            min={BRILHO_DA_TELA.minimo}
-                            max={BRILHO_DA_TELA.maximo}
-                            step='5'
-                            value={brilhoDaTela}
-                            onChange={(evento) => setBrilhoDaTela(Number(evento.target.value))}
-                        />
-                        {brilhoDaTela}%
-                    </label>
                     {CORES_DOS_LEDS.map(({ id, nome, cor }) => (
                         <button
                             key={id}

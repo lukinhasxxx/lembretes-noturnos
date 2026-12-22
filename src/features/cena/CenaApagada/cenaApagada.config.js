@@ -52,10 +52,10 @@ export const MACIEZ_DAS_LANTERNAS = 2
 export const TABLET_NO_ESCURO = { corpo: 0.38 }
 
 // Brilho da tela dos dois tablets (o do modal e o da mesa), em % (vai virar configuração do sistema):
-// 30% = 30% do brilho normal; 100% = o máximo (brilho 1.6). padrao: onde a barra começa (70% ≈ brilho normal).
-export const BRILHO_DA_TELA = { minimo: 30, maximo: 100, brilhoNoMinimo: 0.3, brilhoNoMaximo: 1.6, padrao: 70 }
-// A tela do tablet da mesa sempre um pouco mais forte que a do modal: 10% a mais no mínimo, até 20% a mais no 100%
-export const TELA_DA_MESA_A_MAIS = { noMinimo: 0.1, noMaximo: 0.2 }
+// 30% = 30% do brilho normal; 100% = o máximo (brilho 1.23, o antigo 80%). padrao: onde a barra começa (85% ≈ brilho normal).
+export const BRILHO_DA_TELA = { minimo: 30, maximo: 100, brilhoNoMinimo: 0.3, brilhoNoMaximo: 1.23, padrao: 85 }
+// A tela do tablet da mesa sempre um pouco mais forte que a do modal: 10% a mais no mínimo, até 17% a mais no 100%
+export const TELA_DA_MESA_A_MAIS = { noMinimo: 0.1, noMaximo: 0.17 }
 
 export const LUZ_DAS_VELAS = { mapa: '/imagens/luz_velas.webp', cor: '#ff9a3c', forca: 0.8 }
 

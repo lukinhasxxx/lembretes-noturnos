@@ -17,6 +17,8 @@ import { aleatorioEntre } from '../../../../shared/utils/aleatorio'
 import SecaoFormatar from '../SecaoFormatar/SecaoFormatar'
 import CenaMata from '../../sistema/CenaMata/CenaMata'
 import { WALLPAPERS_PRONTOS } from '../../wallpapers.config'
+import { useLuzesDaCasa, CENA_APAGADA_DISPONIVEL } from '../../../cena/LuzesDaCasa/LuzesDaCasa'
+import { BRILHO_DA_TELA } from '../../../cena/CenaApagada/cenaApagada.config'
 
 // horaNaMata: no PixelOS, o fundo de cada categoria é a mata numa hora do dia (0 manhã → 1 noite): o Config
 // vai anoitecendo de uma categoria para a outra. luz: o nome dessa hora, que o CSS usa para as cores da página
@@ -155,6 +157,29 @@ const Cena = ({ radioLigado, musicaTocando, corNeon, volume, aoMudarVolume, aoDe
     </>
 )
 
+// "Brilho da tela": o brilho do tablet (o modal e a tela da mesa), guardado nas luzes da casa (LuzesDaCasa)
+const SecaoBrilho = () => {
+    const { brilhoDaTela, setBrilhoDaTela } = useLuzesDaCasa()
+    return (
+        <>
+            <h3>Brilho da tela</h3>
+            <div className='config-linha'>
+                <input
+                    className='config-volume'
+                    type='range'
+                    min={BRILHO_DA_TELA.minimo}
+                    max={BRILHO_DA_TELA.maximo}
+                    step='5'
+                    value={brilhoDaTela}
+                    onChange={(evento) => setBrilhoDaTela(Number(evento.target.value))}
+                    aria-label='Brilho da tela'
+                />
+                <b className='config-valor'>{brilhoDaTela}%</b>
+            </div>
+        </>
+    )
+}
+
 // "Sincronizar com Brasília": o tempo que fica girando antes de acertar a hora (sorteado a cada clique)
 const SINCRONIZAR_MIN_MS = 500
 const SINCRONIZAR_MAX_MS = 1500
@@ -197,6 +222,7 @@ const Sistema = () => {
     return (
         <>
             <SecaoResolucao />
+            {CENA_APAGADA_DISPONIVEL && <SecaoBrilho />}
 
             <h3>Data e hora</h3>
             <div className='config-linha'>

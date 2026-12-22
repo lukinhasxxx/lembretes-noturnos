@@ -352,7 +352,7 @@ const CenaApagadaGL = ({ apagada, ledsLigados, coresDosLeds, velasAcesas, radioA
 
         const forcas = new Float32Array(11)
 
-        // falhas (tema CyberOS, por enquanto só no rascunho dos temas da cena): glitch = 'cyber' liga.
+        // falhas (tema CyberOS, até a pessoa mexer nas luzes; ver CenaApagada): glitch = 'cyber' liga.
         // Chiados: de vez em quando, em horas sorteadas, 1 ou 2 LEDs acesos dão um chiado rápido. Tudo sorteado a
         // cada falha: quais LEDs, quando, quanto dura e o desenho do chiado.
         const sorteio = (de, ate) => de + Math.random() * (ate - de)
