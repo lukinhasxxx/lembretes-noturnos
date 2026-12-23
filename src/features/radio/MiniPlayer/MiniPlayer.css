@@ -375,3 +375,39 @@
 @media (prefers-reduced-motion: reduce) {
     .mini-player-container.carregando .botao-play-pause img { animation: none; opacity: 0.6; }
 }
+
+/* RASCUNHO: etiqueta da estação quando um site de música está aberto no navegador do tablet (ver App.js) */
+.radio-estacao-do-site {
+    position: fixed;
+    left: 9vw;
+    top: 57vh;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 11px;
+    border: 1px solid color-mix(in srgb, var(--cor-estacao) 70%, white);
+    border-radius: 20px;
+    background: rgba(8, 6, 20, 0.78);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--cor-estacao) 55%, transparent);
+    color: #eee;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.radio-estacao-do-site span:nth-child(2) {
+    opacity: 0.65;
+}
+
+.radio-estacao-do-site-ponto {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cor-estacao);
+    box-shadow: 0 0 6px var(--cor-estacao);
+    animation: radio-estacao-pulso 1.6s ease-in-out infinite;
+}
+
+@keyframes radio-estacao-pulso {
+    50% { opacity: 0.3; }
+}

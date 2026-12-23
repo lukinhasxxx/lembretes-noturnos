@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { ModalTablet, TabletMesa, acabouDeFormatar, useSistemaTablet } from './features/tablet';
@@ -203,8 +203,22 @@ if(audioRef.current){
 }},[volume] )
 
 
+// RASCUNHO: site de música aberto no navegador do tablet (Lofi Café, Poolside...). O rádio da varanda "sintoniza"
+// nele: a música daqui pausa e o rádio da cena acende com a cor e o nome da estação. null = nenhum site tocando
+const [estacaoDoSite, setEstacaoDoSite] = useState(null)
+const sintonizarSite = useCallback((estacao) => {
+  if (estacao) {
+    audioRef.current?.pause()
+    setEstaTocando(false)
+  }
+  setEstacaoDoSite(estacao)
+}, [])
+// o que a cena mostra: o rádio de verdade ligado ou um site tocando
+const radioAceso = radioLigado || !!estacaoDoSite
+const corDoRadio = estacaoDoSite ? estacaoDoSite.cor : luzRadio
+
 // painel do rádio aceso enquanto a música toca
-const painelRadio = () => estaTocando
+const painelRadio = () => estaTocando || !!estacaoDoSite
 
 
 
@@ -297,12 +311,12 @@ useEffect(() => {
       arrastavel={celular && emPe}
       foco={focoCena}
     >
-      {comLuzDaCena && <Suspense fallback={null}><LuzDaCena radioLigado={radioLigado} corRadio={luzRadio} /></Suspense>}
-      {CENA_APAGADA_DISPONIVEL && <Suspense fallback={null}><CenaApagada radioLigado={radioLigado} corRadio={luzRadio} /></Suspense>}
+      {comLuzDaCena && <Suspense fallback={null}><LuzDaCena radioLigado={radioAceso} corRadio={corDoRadio} /></Suspense>}
+      {CENA_APAGADA_DISPONIVEL && <Suspense fallback={null}><CenaApagada radioLigado={radioAceso} corRadio={corDoRadio} /></Suspense>}
       <Ancora ponto='radio'>
         <PlayerRadio
-          corLuzRadio = {luzRadio}
-          radioLigado={radioLigado}
+          corLuzRadio = {corDoRadio}
+          radioLigado={radioAceso}
           setRadioLigado={setRadioLigado}
           aoClicarNoRadio = {gerenciarEstadoRadio}
           painelRadio = {painelRadio}
@@ -345,6 +359,15 @@ useEffect(() => {
     />
 
 
+
+{/* RASCUNHO: a etiqueta da estação do site, no lugar do mini player, enquanto o rádio daqui está desligado */}
+{estacaoDoSite && !radioLigado &&
+   <div className='radio-estacao-do-site' style={{ '--cor-estacao': estacaoDoSite.cor }}>
+     <span className='radio-estacao-do-site-ponto' />
+     <span>sintonizado no tablet</span>
+     <strong>{estacaoDoSite.nome}</strong>
+   </div>
+}
 
 {radioLigado === true &&
    <JanelaArrastavel
@@ -415,6 +438,7 @@ useEffect(() => {
       aoTocarOuPausar={tocarOuPausar}
       aoProximaMusica={proximaMusica}
       aoMusicaAnterior={musicaAnterior}
+      aoSintonizarSite={sintonizarSite}
     />
 </JanelaArrastavel>
  }

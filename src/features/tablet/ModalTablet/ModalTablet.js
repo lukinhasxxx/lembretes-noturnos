@@ -70,7 +70,7 @@ const HORA_DA_MATA_NOS_LEMBRETES = 1
 // Modal do tablet: desenha o sistema (área de trabalho, apps, barra, telas do sistema).
 // O estado do sistema (ligado/bloqueado..., tela na frente, apps abertos, wallpaper) vem do SistemaTabletProvider,
 // o mesmo que o tablet da mesa lê; aqui fica só o que é da interface do modal (texto digitado). O Config.exe fica no componente Config.
-const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente, haLembretesSalvos, muralJaTeveLembretes, aoLigarMural, aoMostrarPainel, corNeon, radioLigado, volume, aoMudarVolume, musicaTocando, aoDesligarRadio, indiceMusicaAtual, aoTocarFaixa, musicas, aoAdicionarMusicas, aoRemoverMusica, aoTocarOuPausar, aoProximaMusica, aoMusicaAnterior}) => {
+const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente, haLembretesSalvos, muralJaTeveLembretes, aoLigarMural, aoMostrarPainel, corNeon, radioLigado, volume, aoMudarVolume, musicaTocando, aoDesligarRadio, indiceMusicaAtual, aoTocarFaixa, musicas, aoAdicionarMusicas, aoRemoverMusica, aoTocarOuPausar, aoProximaMusica, aoMusicaAnterior, aoSintonizarSite}) => {
 
     const {alterarVisibilidadePainel, textoBotao, mostrarPainel} = useContext(VisibilidadePainelContext)
     const {
@@ -142,6 +142,8 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
         musicas, indiceAtual: indiceMusicaAtual, tocando: musicaTocando, ligado: radioLigado, volume,
         tocarFaixa: aoTocarFaixa, tocarOuPausar: aoTocarOuPausar, proxima: aoProximaMusica, anterior: aoMusicaAnterior,
         mudarVolume: aoMudarVolume, desligar: aoDesligarRadio,
+        // RASCUNHO: o navegador avisa quando um site de música está aberto (o rádio da cena acende com ele)
+        sintonizarSite: aoSintonizarSite,
     }
 
     // janela de app aberto que não está na frente (minimizada ou atrás de outra): continua montada, só escondida.
