@@ -1,4 +1,4 @@
-// Cena apagada (teste, só com ?apagado no endereço).
+// Cena apagada: as luzes da casa, os LEDs e as velas por cima da foto da varanda apagada.
 // Tudo em pixels da arte (frame 1920x1080), medido no poster-cena.jpg.
 
 // A foto da varanda com as luzes apagadas (feita com IA a partir do poster, esticada para 1920x1080).

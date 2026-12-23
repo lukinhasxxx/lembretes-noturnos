@@ -6,7 +6,7 @@ import { enderecoDaPasta } from './caminhos'
 import { rodarLinha } from './comandos'
 import { opcoesDoTab } from './completar'
 import { useInstalados } from '../Loja/instalados'
-import { useLuzesDaCasa, CENA_APAGADA_DISPONIVEL } from '../../../cena/LuzesDaCasa/LuzesDaCasa'
+import { useLuzesDaCasa } from '../../../cena/LuzesDaCasa/LuzesDaCasa'
 
 // quantas linhas a tela guarda (as mais velhas vão saindo, como no cmd)
 const MAXIMO_DE_LINHAS = 500
@@ -95,7 +95,7 @@ const Console = ({ boasVindas, ativo, semInterface = false, aoFechar, radio }) =
             tema,
             semInterface,
             radio,
-            luzes: luzesDaCasa && { ...luzesDaCasa, disponivel: CENA_APAGADA_DISPONIVEL },
+            luzes: luzesDaCasa,
             // texto (pode ter \n) e o tipo, ou uma linha inteira: { texto, tipo, rotulo, exemplo }
             escrever: (conteudo, tipo = 'saida') => {
                 if (typeof conteudo === 'object') novas.push(novaLinha(conteudo))

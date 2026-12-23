@@ -155,7 +155,8 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
             ))}
 
             {/* controles provisórios do teste, fora do palco (ele tem transform e cortaria um position: fixed) */}
-            {createPortal(
+            {/* a barra de teste só existe rodando local (npm start) e com ?teste no endereço; no site publicado ela nem vai no código */}
+            {process.env.NODE_ENV === 'development' && new URLSearchParams(window.location.search).has('teste') && createPortal(
                 <div className='cena-apagada-controles'>
                     <button type='button' className={apagada ? 'ligado' : ''} onClick={alternarCasa}>
                         {apagada ? 'Acender' : 'Apagar'}
@@ -191,6 +192,35 @@ const CenaApagada = ({ radioLigado, corRadio }) => {
                     <button type='button' onClick={resetar}>Resetar</button>
                     <button type='button' onClick={acenderTudo}>Acender tudo</button>
                     <button type='button' onClick={apagarTudo}>Apagar tudo</button>
+                    {/* TESTE-TEMPORARIO-LOADING: apagar este botão depois (mostra a tela de carregamento como se a
+                        internet estivesse lenta, uns 6 s; a tela fica no public/index.html) */}
+                    <button
+                        type='button'
+                        onClick={() => window.testarCarregamento?.()}
+                        style={{ fontSize: 18, fontWeight: 700, padding: '10px 18px', background: '#0b5cff', color: '#fff', border: '3px solid #fff' }}
+                    >
+                        TESTAR LOADING
+                    </button>
+                    {/* TESTE-TEMPORARIO-DICAS: apagar depois (zera as dicas do tablet, como quem nunca entrou) */}
+                    <button
+                        type='button'
+                        onClick={() => {
+                            ['lembretes-noturnos:dica-tablet-vista', 'lembretes-noturnos:tablet-vezes-aberto-piscando', 'celular-vezes-que-guardou-tablet']
+                                .forEach((chave) => localStorage.removeItem(chave))
+                            window.location.reload()
+                        }}
+                        style={{ fontSize: 18, fontWeight: 700, padding: '10px 18px', background: '#0a8f3c', color: '#fff', border: '3px solid #fff' }}
+                    >
+                        ZERAR DICAS DO TABLET
+                    </button>
+                    {/* TESTE-TEMPORARIO-NOITE: apagar este botão inteiro depois (esquece que a Noite já foi mostrada) */}
+                    <button
+                        type='button'
+                        onClick={() => setJaMostrouANoite(false)}
+                        style={{ fontSize: 18, fontWeight: 700, padding: '10px 18px', background: '#d60000', color: '#fff', border: '3px solid #fff' }}
+                    >
+                        TESTE TEMPORÁRIO: ZERAR 1ª VEZ DO NIGHTOS {jaMostrouANoite ? '(já mostrou)' : '(zerado ✓)'}
+                    </button>
                 </div>,
                 document.body,
             )}

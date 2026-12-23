@@ -1,5 +1,4 @@
 import { APPS, appsVisiveis } from '../../apps.config'
-import { CENA_APAGADA_DISPONIVEL } from '../../../cena/LuzesDaCasa/LuzesDaCasa'
 
 // Pesquisa do menu iniciar: só os títulos das telas (os apps, as categorias do Config e as abas do Sobre), cada
 // um com umas palavras a mais para achar pelo assunto ("rádio" acha a Cena, "benchmark" acha o Desempenho).
@@ -25,7 +24,7 @@ const NO_CONFIG = [
     { id: 'personalizacao', titulo: 'Personalização', onde: 'Config', palavras: 'aparencia personalize appearance', destino: { categoria: 'personalizacao' } },
     { id: 'cena', titulo: 'Cena', onde: 'Config', palavras: 'radio musica volume luz led neon cor varanda som scene music light', destino: { categoria: 'cena', secao: 'Luz do rádio' } },
     { id: 'tela', titulo: 'Tela e resolução', onde: 'Config › Sistema', palavras: 'resolucao tamanho escala zoom maior menor screen resolution size', destino: { categoria: 'sistema' } },
-    ...(CENA_APAGADA_DISPONIVEL ? [{ id: 'brilho', titulo: 'Brilho da tela', onde: 'Config › Sistema', palavras: 'brilho luminosidade claridade claro escuro escurecer clarear tela brightness screen', destino: { categoria: 'sistema', secao: 'Brilho da tela' } }] : []),
+    { id: 'brilho', titulo: 'Brilho da tela', onde: 'Config › Sistema', palavras: 'brilho luminosidade claridade claro escuro escurecer clarear tela brightness screen', destino: { categoria: 'sistema', secao: 'Brilho da tela' } },
     { id: 'data', titulo: 'Data e hora', onde: 'Config › Sistema', palavras: 'relogio horario calendario dia date time clock calendar', destino: { categoria: 'sistema', secao: 'Data e hora' } },
     { id: 'idioma', titulo: 'Idioma', onde: 'Config › Sistema', palavras: 'language ingles english portugues lingua', destino: { categoria: 'sistema', destacar: 'idioma' } },
     { id: 'formatar', titulo: 'Formatar', onde: 'Config › Sistema', palavras: 'resetar restaurar apagar tudo limpar reset format', destino: { categoria: 'sistema', secao: 'Formatar' } },

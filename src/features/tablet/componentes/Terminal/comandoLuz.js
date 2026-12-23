@@ -50,7 +50,7 @@ const naoEntendeu = (palavra, opcoes, exemplo, terminal) => {
 
 export const controlarLuz = (argumento, terminal) => {
     const { luzes } = terminal
-    if (!luzes?.disponivel) return terminal.escrever('As luzes da varanda ainda não estão disponíveis aqui.', 'erro')
+    if (!luzes) return terminal.escrever('As luzes da varanda ainda não estão disponíveis aqui.', 'erro')
     const [alvo = '', ...resto] = normalizar(argumento).split(/\s+/).filter(Boolean)
 
     if (!alvo) return mostrarComoEsta(luzes, terminal)

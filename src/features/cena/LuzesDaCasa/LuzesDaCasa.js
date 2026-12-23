@@ -3,12 +3,10 @@ import { BRILHO_DA_TELA, CENAS_PRONTAS, CORES_DOS_LEDS, LUZES_DE_LED } from '../
 import { useEstadoPersistido } from '../../../shared/hooks/useEstadoPersistido'
 
 // As luzes da casa num lugar só: a cena apagada (que desenha) e o app Varanda do tablet (que liga e desliga) leem
-// e mexem no mesmo estado. Por enquanto a cena apagada é um teste (só com ?apagado no endereço).
+// e mexem no mesmo estado.
 // apagada: a casa com as luzes normais apagadas; ledsLigados: ids de LUZES_DE_LED; coresDosLeds: a cor de cada LED
 // ({ id: cor }, cores de CORES_DOS_LEDS); velasAcesas: as 9 chamas (um interruptor só); lentidao: quantas vezes mais devagar a próxima troca acontece (1 =
 // normal; a cena Noite da 1ª vez no NightOS usa 2). Qualquer outra mudança volta para 1
-export const CENA_APAGADA_DISPONIVEL = new URLSearchParams(window.location.search).has('apagado')
-
 const TODOS_OS_LEDS = LUZES_DE_LED.map((luz) => luz.id)
 // todos os LEDs na mesma cor
 const todosNa = (cor) => Object.fromEntries(TODOS_OS_LEDS.map((id) => [id, cor]))

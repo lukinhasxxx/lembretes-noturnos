@@ -19,7 +19,7 @@ const nomeCurto = (nome) => {
 const Chave = () => <span className='varanda-chave' aria-hidden='true' />
 
 // Varanda: o "app de casa inteligente" da varanda, em tela cheia. Mexe nas luzes de verdade da cena (LuzesDaCasa),
-// que mudam atrás do tablet enquanto ele está aberto. Por enquanto só existe no teste da cena apagada (?apagado).
+// que mudam atrás do tablet enquanto ele está aberto.
 // Esquerda: a própria varanda em miniatura, com um pontinho em cada LED (padrão dos apps de casa com planta: tocar
 // no aparelho do mapa mexe nele), e as cenas prontas embaixo. Direita: luz da casa e velas (cartões com chave, tocar
 // em qualquer lugar do cartão liga/desliga) e o cartão dos LEDs, que mexe em TODOS ou no LED marcado no mapa.

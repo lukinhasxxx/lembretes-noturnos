@@ -17,7 +17,7 @@ import { aleatorioEntre } from '../../../../shared/utils/aleatorio'
 import SecaoFormatar from '../SecaoFormatar/SecaoFormatar'
 import CenaMata from '../../sistema/CenaMata/CenaMata'
 import { WALLPAPERS_PRONTOS } from '../../wallpapers.config'
-import { useLuzesDaCasa, CENA_APAGADA_DISPONIVEL } from '../../../cena/LuzesDaCasa/LuzesDaCasa'
+import { useLuzesDaCasa } from '../../../cena/LuzesDaCasa/LuzesDaCasa'
 import { BRILHO_DA_TELA } from '../../../cena/CenaApagada/cenaApagada.config'
 
 // horaNaMata: no PixelOS, o fundo de cada categoria é a mata numa hora do dia (0 manhã → 1 noite): o Config
@@ -240,7 +240,7 @@ const Sistema = () => {
     return (
         <>
             <SecaoResolucao />
-            {CENA_APAGADA_DISPONIVEL && <SecaoBrilho />}
+            <SecaoBrilho />
 
             <h3>Data e hora</h3>
             <div className='config-linha'>

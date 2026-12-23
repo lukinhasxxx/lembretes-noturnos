@@ -372,7 +372,7 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                     />
                 ))}
 
-                {/* as luzes da varanda (só existe no teste da cena apagada) */}
+                {/* as luzes da varanda */}
                 {APPS.app_varanda && guardar('varanda.exe', (
                     <Varanda
                         fecharApp={fecharApp}

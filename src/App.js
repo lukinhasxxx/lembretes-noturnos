@@ -11,12 +11,12 @@ import { useEstadoPersistido } from './shared/hooks/useEstadoPersistido';
 import { useDispositivo } from './shared/hooks/useDispositivo';
 import { vibrar } from './shared/utils/vibrar';
 import { lazy, Suspense } from 'react';
-import { LuzesDaCasaProvider, CENA_APAGADA_DISPONIVEL } from './features/cena/LuzesDaCasa/LuzesDaCasa';
+import { LuzesDaCasaProvider } from './features/cena/LuzesDaCasa/LuzesDaCasa';
 
 // Luz da cena (experimental): só aparece com ?luz no endereço; sem ele o código nem é baixado
 const LuzDaCena = lazy(() => import('./features/cena/LuzDaCena/LuzDaCena'));
 const comLuzDaCena = new URLSearchParams(window.location.search).has('luz');
-// Cena apagada (teste): só com ?apagado no endereço
+// Cena apagada: a varanda com as luzes da casa, os LEDs e as velas (o app Varanda mexe nelas)
 const CenaApagada = lazy(() => import('./features/cena/CenaApagada/CenaApagada'));
 
 // momento em que a borda neon definitiva do mural acende (neonGlow começa com 6s de atraso em .painel-surgindo,
@@ -312,7 +312,7 @@ useEffect(() => {
       foco={focoCena}
     >
       {comLuzDaCena && <Suspense fallback={null}><LuzDaCena radioLigado={radioAceso} corRadio={corDoRadio} /></Suspense>}
-      {CENA_APAGADA_DISPONIVEL && <Suspense fallback={null}><CenaApagada radioLigado={radioAceso} corRadio={corDoRadio} /></Suspense>}
+      <Suspense fallback={null}><CenaApagada radioLigado={radioAceso} corRadio={corDoRadio} /></Suspense>
       <Ancora ponto='radio'>
         <PlayerRadio
           corLuzRadio = {corDoRadio}

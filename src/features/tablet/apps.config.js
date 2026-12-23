@@ -10,7 +10,6 @@
 // daLoja: true = vem da Loja: só existe no sistema depois de instalado (ver componentes/Loja); com o id de um item da
 // Loja, vem junto com ele (o Personalizar vem com o tema Personalizado). Quem lista apps usa
 // appsVisiveis(), não Object.values(APPS)
-import { CENA_APAGADA_DISPONIVEL } from '../cena/LuzesDaCasa/LuzesDaCasa'
 import { estaInstalado } from './componentes/Loja/instalados'
 
 export const APPS = {
@@ -110,17 +109,15 @@ export const APPS = {
         naAreaDeTrabalho: false,
         flutuante: true,
     },
-    // as luzes da varanda (casa, velas, LEDs, cenas prontas). Por enquanto só no teste da cena apagada (?apagado)
-    ...(CENA_APAGADA_DISPONIVEL ? {
-        app_varanda: {
-            id: 'app_varanda',
-            nome: 'Varanda',
-            icone: '/imagens/windows/varandaIcone.svg',
-            telas: ['varanda.exe'],
-            telaInicial: 'varanda.exe',
-            tamanhoIconeBarra: 26,
-        },
-    } : {}),
+    // as luzes da varanda (casa, velas, LEDs, cenas prontas)
+    app_varanda: {
+        id: 'app_varanda',
+        nome: 'Varanda',
+        icone: '/imagens/windows/varandaIcone.svg',
+        telas: ['varanda.exe'],
+        telaInicial: 'varanda.exe',
+        tamanhoIconeBarra: 26,
+    },
     // os pacotes de cores reais do tema Personalizado (Dracula, Nord...): vem junto com ele, da Loja
     app_pacotes_de_tema: {
         id: 'app_pacotes_de_tema',
