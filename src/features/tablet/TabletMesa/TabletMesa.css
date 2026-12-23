@@ -61,3 +61,14 @@
     height: auto;
     pointer-events: none;
 }
+
+
+/* nas primeiras aberturas (PC e celular): um contorno ciano que segue o formato do tablet, pulsando devagar */
+.zona-interacao-tablet.contornando {
+    animation: tablet-contorno 2.4s ease-in-out infinite;
+}
+
+@keyframes tablet-contorno {
+    0%, 100% { filter: drop-shadow(0 0 0 rgba(150, 245, 255, 0)) drop-shadow(0 0 0 rgba(150, 245, 255, 0)); }
+    50%      { filter: drop-shadow(0 0 max(3px, calc(1.5 * var(--px-arte))) rgba(150, 245, 255, 1)) drop-shadow(0 0 max(14px, calc(7 * var(--px-arte))) rgba(150, 245, 255, 0.75)); }
+}

@@ -6,7 +6,7 @@ import { MuralDeNotas, VisibilidadePainelProvider } from './features/mural';
 import { PlayerRadio, MiniPlayer, PLAYLIST, useMusicasDaPessoa } from './features/radio';
 import { Palco, Ancora } from './features/cena';
 import { JanelaArrastavel, MINI_PLAYER, MODAL_TABLET } from './features/hud';
-import { ModoCelular } from './features/celular';
+import { ModoCelular, GuardarTablet } from './features/celular';
 import { useEstadoPersistido } from './shared/hooks/useEstadoPersistido';
 import { useDispositivo } from './shared/hooks/useDispositivo';
 import { vibrar } from './shared/utils/vibrar';
@@ -442,6 +442,9 @@ useEffect(() => {
     />
 </JanelaArrastavel>
  }
+
+ {/* celular: o tablet cobre quase a tela (e o tablet da mesa, que fecha ele): botão fixo para guardar */}
+ {celular && <GuardarTablet aberto={modalAberto} aoGuardar={gerenciarTablet} />}
 
 
 

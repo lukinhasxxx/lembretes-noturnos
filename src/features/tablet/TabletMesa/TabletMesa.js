@@ -9,17 +9,23 @@ import { useEstadoPersistido } from '../../../shared/hooks/useEstadoPersistido'
 // Por cima da imagem fica o espelho da tela do sistema, encaixado na telinha.
 // Ao abrir/fechar, um rastro de luz liga a telinha ao modal (ligado = modal aberto).
 // Primeira visita (só em tela de toque, pelo CSS): um "toque fantasma" pulsa em cima dele até a pessoa tocar.
+// Nas primeiras aberturas (PC e celular), guardado ele pisca um contorno ciano no formato dele, chamando o clique.
+const VEZES_PISCANDO = 2
+
 const TabletMesa = ({ ligado, aoClicar }) => {
     const zonaRef = useRef(null)
     const [jaTocou, setJaTocou] = useEstadoPersistido('dica-tablet-vista', false)
+    const [vezesAberto, setVezesAberto] = useEstadoPersistido('tablet-vezes-aberto-piscando', 0)
+    const piscando = !ligado && vezesAberto < VEZES_PISCANDO
 
     const clicar = (evento) => {
         setJaTocou(true)
+        if (!ligado) setVezesAberto((vezes) => vezes + 1)
         aoClicar(evento)
     }
 
     return (
-        <div ref={zonaRef} className='zona-interacao-tablet' onClick={clicar}>
+        <div ref={zonaRef} className={`zona-interacao-tablet ${piscando ? 'contornando' : ''}`} onClick={clicar}>
             {!jaTocou && !ligado && <span className='tablet-dica-toque' aria-hidden='true' />}
             <img
                 className='tablet-img'
