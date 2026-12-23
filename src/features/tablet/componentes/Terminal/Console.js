@@ -5,6 +5,7 @@ import { useAbrirArquivo } from '../Arquivos/useAbrirArquivo'
 import { enderecoDaPasta } from './caminhos'
 import { rodarLinha } from './comandos'
 import { opcoesDoTab } from './completar'
+import { useInstalados } from '../Loja/instalados'
 import { useLuzesDaCasa, CENA_APAGADA_DISPONIVEL } from '../../../cena/LuzesDaCasa/LuzesDaCasa'
 
 // quantas linhas a tela guarda (as mais velhas vão saindo, como no cmd)
@@ -50,7 +51,8 @@ const Console = ({ boasVindas, ativo, semInterface = false, aoFechar, radio }) =
     const entradaRef = useRef(null)
     const timerStartxRef = useRef(null)
 
-    // a árvore muda quando entra ou sai uma música da pessoa
+    // a árvore muda quando entra ou sai uma música da pessoa (ou um jogo da Loja)
+    useInstalados()
     const raiz = montarRaiz(radio.musicas)
     const prompt = `${enderecoDaPasta(raiz, caminho)}>`
 

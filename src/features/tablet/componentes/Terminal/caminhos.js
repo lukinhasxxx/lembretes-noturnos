@@ -1,4 +1,4 @@
-import { APPS } from '../../apps.config'
+import { appsVisiveis } from '../../apps.config'
 import { atalhoDoApp, enderecoDoCaminho, pastasDoCaminho } from '../Arquivos/sistemaDeArquivos'
 
 // Nomes e caminhos do Terminal: achar a pasta, o arquivo ou o app que a pessoa digitou. Tudo sai da mesma árvore
@@ -61,7 +61,7 @@ export const acharCaminho = (raiz, caminhoAtual, texto) => {
 export const acharApp = (texto) => {
     const procurado = normalizar(tirarAspas(texto).replace(/\.exe$/i, ''))
     if (!procurado) return undefined
-    const apps = Object.values(APPS)
+    const apps = appsVisiveis()
     const app = apps.find((app) => normalizar(app.nome) === procurado)
         ?? apps.find((app) => normalizar(app.nome).split(' ')[0] === procurado)
     return app && atalhoDoApp(app)

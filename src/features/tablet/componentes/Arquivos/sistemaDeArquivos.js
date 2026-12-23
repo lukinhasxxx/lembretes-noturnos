@@ -1,4 +1,5 @@
-import { APPS } from '../../apps.config'
+import { appsVisiveis } from '../../apps.config'
+import { temAtalhoNaAreaDeTrabalho } from '../Loja/instalados'
 import { WALLPAPERS_PRONTOS } from '../../wallpapers.config'
 import { NOME_SISTEMA_POR_TEMA } from '../../tablet.config'
 import { TEMAS } from '../../hooks/useTemaSistema'
@@ -35,7 +36,7 @@ const arquivosDeMusica = (musicas) => musicas.map((musica, indice) => {
     }
 })
 
-// o nome é o do arquivo de verdade (previa1.png...)
+// o nome é o do arquivo de verdade (previa1.webp...)
 const IMAGENS = WALLPAPERS_PRONTOS.map((wallpaper) => ({
     id: `imagem-${wallpaper.id}`,
     nome: wallpaper.src.split('/').pop(),
@@ -53,7 +54,8 @@ const ARQUIVOS_DE_TEMA = Object.values(TEMAS).map((tema) => ({
 }))
 
 // musicas: a lista do rádio (sem passar, só as do projeto)
-const pastaJogos = () => ({ id: 'jogos', nome: 'Jogos', tipo: 'pasta', filhos: Object.values(APPS).filter((app) => app.jogo).map(atalhoDoApp) })
+// (os jogos vêm da Loja: a pasta fica vazia até instalar algum)
+const pastaJogos = () => ({ id: 'jogos', nome: 'Jogos', tipo: 'pasta', filhos: appsVisiveis().filter((app) => app.jogo).map(atalhoDoApp) })
 
 export const montarRaiz = (musicas = PLAYLIST) => ({
     id: 'raiz',
@@ -66,8 +68,9 @@ export const montarRaiz = (musicas = PLAYLIST) => ({
             tipo: 'pasta',
             // como a área de trabalho de verdade: os jogos ficam dentro da pasta Jogos
             filhos: [
-                ...Object.values(APPS).filter((app) => app.naAreaDeTrabalho !== false && !app.jogo).map(atalhoDoApp),
+                ...appsVisiveis().filter((app) => app.naAreaDeTrabalho !== false && !app.jogo).map(atalhoDoApp),
                 pastaJogos(),
+                ...appsVisiveis().filter((app) => app.jogo && temAtalhoNaAreaDeTrabalho(app.id)).map(atalhoDoApp),
             ],
         },
         pastaJogos(),

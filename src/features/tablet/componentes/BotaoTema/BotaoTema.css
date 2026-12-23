@@ -365,3 +365,24 @@
     85%  { opacity: 1; }
     100% { top: 100%; opacity: 0; }
 }
+
+/* Personalizado (vem da Loja): a paleta, apagada até o hover ou até estar em uso */
+.botao-tema-paleta {
+    width: 40px;
+    height: 40px;
+    fill: #e9e4ff;
+    stroke: #6a4cff;
+    stroke-width: 1.2;
+    opacity: 0.6;
+    transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+}
+
+.botao-tema-personalizado:hover .botao-tema-paleta,
+.botao-tema-personalizado.ligado .botao-tema-paleta {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(139, 233, 253, 0.6));
+}
+
+.botao-tema-personalizado:hover .botao-tema-paleta {
+    transform: rotate(-12deg);
+}

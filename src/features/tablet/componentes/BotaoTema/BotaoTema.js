@@ -7,6 +7,7 @@ import LuaEclipse from './LuaEclipse'
 import ChoqueLua from './ChoqueLua'
 import IconePixel from './IconePixel'
 import { useTrocaDeTema } from './useTrocaDeTema'
+import { useInstalados } from '../Loja/instalados'
 
 // Botões dos temas, só com o ícone de cada um: o logo do CyberOS (tema padrão), a lua em eclipse do NightOS e a
 // janela com o sol do PixelOS. O do tema ativo fica aceso. Hover na lua anima (~2 s, com o choquezinho em volta e
@@ -20,8 +21,10 @@ const BotaoTema = () => {
     // a troca em si (e as passagens de cada tema) fica no useTrocaDeTema, que os arquivos .tema também usam
     const {
         tema, ocupado, indoPara, setFaseTransicao, setFaseCyber,
-        aplicarNoturno, voltarAoCyber, aplicarPixel, aplicarTerminal, transicoes,
+        aplicarNoturno, voltarAoCyber, aplicarPixel, aplicarTerminal, aplicarPersonalizado, transicoes,
     } = useTrocaDeTema()
+    // o 5º (Personalizado) só aparece depois de instalado pela Loja
+    const personalizadoInstalado = Boolean(useInstalados().tema_personalizado)
     const [mouseNaLua, setMouseNaLua] = useState(false)
     const [mouseNaJanela, setMouseNaJanela] = useState(false)
     // muda a cada entrada do mouse: sorteia arcos novos para o choque
@@ -97,6 +100,25 @@ const BotaoTema = () => {
             >
                 <span className='botao-tema-prompt' aria-hidden='true'>&gt;<i>_</i></span>
             </button>
+
+            {/* Personalizado (vem da Loja): a paleta. Escolhido, o Config mostra o botão Personalizar */}
+            {personalizadoInstalado && (
+                <button
+                    type='button'
+                    className={`botao-tema botao-tema-personalizado ${acesoNo === TEMAS.personalizado ? 'ligado' : ''}`}
+                    aria-label={NOME_SISTEMA_POR_TEMA.personalizado}
+                    title={`${NOME_SISTEMA_POR_TEMA.personalizado} (Personalizado)`}
+                    onClick={aplicarPersonalizado}
+                >
+                    <svg className='botao-tema-paleta' viewBox='0 0 24 24' aria-hidden='true'>
+                        <path d='M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.7-1.7H16.6A4.4 4.4 0 0 0 21 10.8C21 6.5 17 3 12 3z' />
+                        <circle cx='7.5' cy='11' r='1.4' style={{ fill: '#ff79c6', stroke: 'none' }} />
+                        <circle cx='10' cy='7' r='1.4' style={{ fill: '#8be9fd', stroke: 'none' }} />
+                        <circle cx='14.5' cy='7' r='1.4' style={{ fill: '#50fa7b', stroke: 'none' }} />
+                        <circle cx='17' cy='10.5' r='1.4' style={{ fill: '#f1fa8c', stroke: 'none' }} />
+                    </svg>
+                </button>
+            )}
 
             {transicoes}
         </div>

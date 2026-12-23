@@ -1,4 +1,4 @@
-import { APPS } from '../../apps.config'
+import { APPS, appsVisiveis } from '../../apps.config'
 import { NOME_SISTEMA_POR_TEMA } from '../../tablet.config'
 import { TEMAS } from '../../hooks/useTemaSistema'
 import { pastasDoCaminho } from '../Arquivos/sistemaDeArquivos'
@@ -91,7 +91,7 @@ export const COMANDOS = [
     {
         nomes: ['abrir', 'start', 'open'],
         descricao: 'Abre um app ou arquivo (como dois cliques).',
-        exemplos: ['abrir Sudoku', 'start Imagens\\previa1.png', 'abrir C:\\Sistema\\Temas\\PixelOS.tema'],
+        exemplos: ['abrir Sudoku', 'start Imagens\\previa1.webp', 'abrir C:\\Sistema\\Temas\\PixelOS.tema'],
         completar: 'app',
         executar: (argumento, terminal) => {
             if (!argumento) return terminal.escrever('Diga o que abrir. Ex.: abrir Sudoku', 'dica')
@@ -106,7 +106,7 @@ export const COMANDOS = [
     {
         nomes: ['type', 'cat'],
         descricao: 'Mostra as informações de um arquivo.',
-        exemplos: ['type Jogos\\DOOM.exe', 'cat Imagens\\previa1.png'],
+        exemplos: ['type Jogos\\DOOM.exe', 'cat Imagens\\previa1.webp'],
         completar: 'arquivo',
         executar: (argumento, terminal) => {
             if (!argumento) {
@@ -202,7 +202,7 @@ export const rodarLinha = (linha, terminal) => {
     const pastas = pastasDoCaminho(terminal.raiz, terminal.caminho)
     const parecido = nomeParecido(palavra, [
         ...COMANDOS.flatMap((comando) => comando.nomes),
-        ...Object.values(APPS).map((app) => app.nome),
+        ...appsVisiveis().map((app) => app.nome),
         ...pastas[pastas.length - 1].filhos.map((item) => item.nome),
     ])
     // comando parecido: a linha inteira já corrigida ("dri Jogos" → "dir Jogos")

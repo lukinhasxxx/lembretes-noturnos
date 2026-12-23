@@ -1,4 +1,4 @@
-import { APPS } from '../../apps.config'
+import { appsVisiveis } from '../../apps.config'
 import { pastasDoCaminho } from '../Arquivos/sistemaDeArquivos'
 import { acharCaminho, normalizar, tirarAspas } from './caminhos'
 import { COMANDOS, acharComando } from './comandos'
@@ -19,7 +19,7 @@ export const opcoesDoTab = (linha, raiz, caminho) => {
     const [, palavra, espaco, argumento] = linha.match(/^\s*(\S*)(\s*)(.*)$/)
     const pastas = pastasDoCaminho(raiz, caminho)
     const pastaAtual = pastas[pastas.length - 1]
-    const nomesDosApps = Object.values(APPS).map((app) => app.nome)
+    const nomesDosApps = appsVisiveis().map((app) => app.nome)
 
     if (!espaco) {
         const nomes = [...COMANDOS.flatMap((comando) => comando.nomes), ...nomesDosApps, ...pastaAtual.filhos.map((item) => item.nome)]

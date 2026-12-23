@@ -24,6 +24,8 @@ const ANIMACAO_JANELA_POR_TEMA = {
     [TEMAS.pixel]: { duracaoAnimacaoMs: DURACAO_JANELA_PIXEL_MS, animarAoAbrir: true, animarAoFechar: true, duracaoFecharMs: DURACAO_FECHAR_PIXEL_MS },
     // TTY: os apps abrem em tela cheia por cima do terminal, sem animação
     [TEMAS.terminal]: {},
+    // Personalizado: como o original
+    [TEMAS.personalizado]: {},
 }
 
 export const SistemaTabletProvider = ({ children }) => {

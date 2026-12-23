@@ -13,6 +13,8 @@ export const NOME_SISTEMA_POR_TEMA = {
     pixel: 'PixelOS',
     // o tema sem interface: o tablet inteiro vira só texto (ver Terminal/ModoTerminal.js)
     terminal: 'TerminalOS',
+    // o que vem da Loja (ver componentes/Loja)
+    personalizado: 'CustomOS',
 }
 
 // por onde o tablet passa: desligado → ligando (boot) → boasVindas → areaDeTrabalho

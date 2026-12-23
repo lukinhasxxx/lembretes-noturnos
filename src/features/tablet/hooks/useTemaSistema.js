@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { useEstadoPersistido } from '../../../shared/hooks/useEstadoPersistido'
+import { estaInstalado } from '../componentes/Loja/instalados'
 
 export const TEMAS = {
     padrao: 'padrao',
@@ -7,7 +8,13 @@ export const TEMAS = {
     pixel: 'pixel',
     // TTY: o tablet sem interface, só texto. Entrar e sair reiniciam o tablet (ver useTrocaDeTema)
     terminal: 'terminal',
+    // o 5º, que vem da Loja: uma base simples pintada com um pacote de cores real (ver PacotesDeTema). Só vale
+    // depois de instalado
+    personalizado: 'personalizado',
 }
+
+// o tema existe e está disponível (o Personalizado só depois de instalado pela Loja)
+const temaValido = (tema) => Object.values(TEMAS).includes(tema) && (tema !== TEMAS.personalizado || estaInstalado('tema_personalizado'))
 
 // a passagem que o próximo boot mostra depois de entrar no PixelOS ou sair dele (ver PassagemPixel.js):
 // { tipo: 'entrada' | 'saida', temaDoBoot } — na entrada, o boot do tema de antes pixelando até o do PixelOS;
@@ -33,8 +40,8 @@ export const useTemaSistema = () => {
     const [passagemPixel, setPassagemPixel] = useEstadoPersistido('passagem-pixel', null)
     const [antesDoTerminalSalvo, setAntesDoTerminal] = useEstadoPersistido('tema-antes-do-terminal', TEMAS.padrao)
     // valor estranho salvo (ex.: um tema que deixou de existir) volta para o padrão
-    const tema = Object.values(TEMAS).includes(temaSalvo) ? temaSalvo : TEMAS.padrao
-    const temaAntesDoTerminal = Object.values(TEMAS).includes(antesDoTerminalSalvo) && antesDoTerminalSalvo !== TEMAS.terminal
+    const tema = temaValido(temaSalvo) ? temaSalvo : TEMAS.padrao
+    const temaAntesDoTerminal = temaValido(antesDoTerminalSalvo) && antesDoTerminalSalvo !== TEMAS.terminal
         ? antesDoTerminalSalvo : TEMAS.padrao
 
     const setTema = (temaNovo) => {

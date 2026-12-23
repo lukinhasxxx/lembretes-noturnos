@@ -1,5 +1,5 @@
 import './TelaTexto.css'
-import { APPS } from '../../apps.config'
+import { appsVisiveis } from '../../apps.config'
 import { DURACAO_BOOT_TEXTO_MS, DURACAO_ENCERRANDO_MS, DURACAO_LOGIN_TEXTO_MS, SISTEMA } from '../../tablet.config'
 import { montarRaiz } from '../../componentes/Arquivos/sistemaDeArquivos'
 
@@ -25,7 +25,7 @@ const ETAPAS = {
             '[ OK ] Ligando o tablet',
             '[ OK ] Montando o disco C:',
             `[ OK ] Lendo as pastas: ${nomesDasPastas()}`,
-            `[ OK ] ${Object.keys(APPS).length} apps prontos para abrir pelo nome`,
+            `[ OK ] ${appsVisiveis().length} apps prontos para abrir pelo nome`,
             '[ OK ] Rádio da varanda à espera',
             '[ OK ] Interface gráfica: desligada',
             'Iniciando o tty1...',

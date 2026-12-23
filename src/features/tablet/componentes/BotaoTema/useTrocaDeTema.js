@@ -33,7 +33,9 @@ export const useTrocaDeTema = () => {
     const aplicandoTema = faseTransicao === 'carregando' || faseTransicao === 'raio'
     const aplicandoCyber = faseCyber === 'glitch' || faseCyber === 'varredura'
     const ocupado = aplicandoTema || aplicandoCyber || trocaPixel !== null
-    const indoPara = aplicandoTema ? TEMAS.noturno : aplicandoCyber ? TEMAS.padrao : trocaPixel?.para ?? null
+    // para onde o glitch leva: o CyberOS ou o Personalizado (os dois entram do mesmo jeito)
+    const [alvoDoGlitch, setAlvoDoGlitch] = useState(TEMAS.padrao)
+    const indoPara = aplicandoTema ? TEMAS.noturno : aplicandoCyber ? alvoDoGlitch : trocaPixel?.para ?? null
 
     useEffect(() => () => timersTransicao.current.forEach(clearTimeout), [])
 
@@ -80,22 +82,25 @@ export const useTrocaDeTema = () => {
         ]
     }
 
-    // CyberOS: a imagem falha (glitch), o tema troca no auge e uma linha de varredura desce a tela
-    const voltarAoCyber = () => {
-        if (tema === TEMAS.terminal) return reiniciarNoTema(TEMAS.padrao)
-        if (ocupado || tema === TEMAS.padrao) return
+    // CyberOS (e o Personalizado): a imagem falha (glitch), o tema troca no auge e uma linha de varredura desce a tela
+    const entrarComGlitch = (alvo) => {
+        if (tema === TEMAS.terminal) return reiniciarNoTema(alvo)
+        if (ocupado || tema === alvo) return
         const vindoDoPixel = tema === TEMAS.pixel
+        setAlvoDoGlitch(alvo)
         setFaseTransicao(null)
         setFaseCyber('glitch')
         timersTransicao.current = [
             setTimeout(() => {
-                setTema(TEMAS.padrao)
+                setTema(alvo)
                 setFaseCyber('varredura')
-                if (vindoDoPixel) despixelarSaindo(TEMAS.padrao)
+                if (vindoDoPixel) despixelarSaindo(alvo)
             }, GLITCH_MS),
             setTimeout(() => setFaseCyber(null), GLITCH_MS + VARREDURA_MS),
         ]
     }
+    const voltarAoCyber = () => entrarComGlitch(TEMAS.padrao)
+    const aplicarPersonalizado = () => entrarComGlitch(TEMAS.personalizado)
 
     // PixelOS: a tela pixela, o tema troca no auge e ela despixela
     const aplicarPixel = () => {
@@ -117,6 +122,7 @@ export const useTrocaDeTema = () => {
         if (temaNovo === TEMAS.terminal) aplicarTerminal()
         else if (temaNovo === TEMAS.noturno) aplicarNoturno(origem)
         else if (temaNovo === TEMAS.pixel) aplicarPixel()
+        else if (temaNovo === TEMAS.personalizado) aplicarPersonalizado()
         else voltarAoCyber()
     }
 
@@ -143,6 +149,6 @@ export const useTrocaDeTema = () => {
 
     return {
         tema, ocupado, indoPara, faseTransicao, setFaseTransicao, faseCyber, setFaseCyber,
-        aplicarNoturno, voltarAoCyber, aplicarPixel, aplicarTerminal, aplicarTema, sairDoTerminal, transicoes,
+        aplicarNoturno, voltarAoCyber, aplicarPixel, aplicarTerminal, aplicarPersonalizado, aplicarTema, sairDoTerminal, transicoes,
     }
 }

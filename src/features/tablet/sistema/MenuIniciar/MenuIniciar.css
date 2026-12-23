@@ -334,12 +334,22 @@
 
 .menu-iniciar-blocos {
     flex: 1;
+    min-height: 0;
     padding: 8px 10px;
+    /* com muitos apps (Loja, jogos instalados) os blocos podem passar da altura do menu: rolam sem barra */
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
 }
 
+.menu-iniciar-blocos::-webkit-scrollbar {
+    display: none;
+}
+
+/* 2 por linha, blocos mais baixos que largos: cabem os fixados de hoje sem rolar */
 .menu-iniciar-grade-blocos {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
 }
 
@@ -348,8 +358,8 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    aspect-ratio: 1;
-    padding: 8px;
+    aspect-ratio: 3 / 2;
+    padding: 5px 8px;
     background: linear-gradient(135deg, rgba(110, 240, 255, 0.28), rgba(185, 140, 255, 0.28));
     border: 1px solid transparent;
     transition: border-color 0.15s, box-shadow 0.15s;
@@ -361,15 +371,18 @@
 }
 
 .menu-iniciar-bloco img {
-    width: 30px;
-    height: 30px;
+    width: 24px;
+    height: 24px;
     object-fit: contain;
     align-self: center;
-    margin-top: 8px;
+    margin-top: 4px;
 }
 
 .menu-iniciar-bloco span {
-    font-size: 11px;
+    overflow: hidden;
+    font-size: 10px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 /* ---------- Tema noturno: céu noturno com estrelinhas, destaque lilás no lugar do ciano ---------- */

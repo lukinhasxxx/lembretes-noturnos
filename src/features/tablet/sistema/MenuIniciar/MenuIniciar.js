@@ -1,13 +1,14 @@
 import './MenuIniciar.css'
 import { useRef, useState } from 'react'
 import { useIdioma } from '../../../../shared/i18n/Idioma'
-import { APPS } from '../../apps.config'
+import { APPS, appsVisiveis } from '../../apps.config'
+import { useInstalados } from '../../componentes/Loja/instalados'
 import { SISTEMA } from '../../tablet.config'
 import { pesquisar } from './pesquisaMenuIniciar'
 
 // apps em ordem alfabética, agrupados pela primeira letra (como a lista do Windows 10)
 const agruparAppsPorLetra = () => {
-    const appsEmOrdem = Object.values(APPS).sort((a, b) => a.nome.localeCompare(b.nome))
+    const appsEmOrdem = appsVisiveis().sort((a, b) => a.nome.localeCompare(b.nome))
     return appsEmOrdem.reduce((grupos, app) => {
         const letra = app.nome[0].toUpperCase()
         grupos[letra] = [...(grupos[letra] ?? []), app]
@@ -60,6 +61,8 @@ const MenuIniciar = ({ aoAbrirApp, aoAbrirDestino, aoBloquear, aoDesligar, aoRei
     // ☰: coluna da esquerda expandida (ícones + nomes, por cima da lista de apps)
     const [colunaExpandida, setColunaExpandida] = useState(false)
     const colunaRef = useRef(null)
+    // instalar ou desinstalar pela Loja redesenha a lista
+    useInstalados()
     const appsPorLetra = agruparAppsPorLetra()
     const [consulta, setConsulta] = useState('')
     const pesquisando = consulta.trim() !== ''
@@ -227,7 +230,8 @@ const MenuIniciar = ({ aoAbrirApp, aoAbrirDestino, aoBloquear, aoDesligar, aoRei
                 <section className='menu-iniciar-blocos'>
                     <span className='menu-iniciar-titulo-secao'>{t('menuIniciar.fixados')}</span>
                     <div className='menu-iniciar-grade-blocos'>
-                        {Object.values(APPS).filter(app => app.fixado !== false).map(app => (
+                        {/* o que vem da Loja (jogos, Personalizar) fica na lista e na pasta Jogos, não nos fixados: cabem sem rolar */}
+                        {appsVisiveis().filter(app => app.fixado !== false && !app.daLoja).map(app => (
                             <button
                                 key={app.id}
                                 type='button'

@@ -1,4 +1,4 @@
-import { APPS } from '../../apps.config'
+import { APPS, appsVisiveis } from '../../apps.config'
 import { CENA_APAGADA_DISPONIVEL } from '../../../cena/LuzesDaCasa/LuzesDaCasa'
 
 // Pesquisa do menu iniciar: só os títulos das telas (os apps, as categorias do Config e as abas do Sobre), cada
@@ -12,6 +12,8 @@ const PALAVRAS_DOS_APPS = {
     app_sudoku: 'jogo numeros game',
     app_xadrez: 'jogo chess stockfish partida game',
     app_doom: 'jogo tiro fps id software game',
+    app_navegador: 'internet sites web browser wikipedia chrome edge pesquisar youtube',
+    app_loja: 'store instalar baixar jogos apps temas download install',
     app_gerenciador: 'processos finalizar tarefa desempenho cpu memoria task manager',
     app_arquivos: 'pastas explorador musicas imagens jogos temas files explorer folders music pictures',
     app_terminal: 'prompt de comando cmd console linha de comandos shell bash powershell command line'
@@ -36,8 +38,9 @@ const NO_CONFIG = [
 // sem acento e em minúsculas ("Resolução" acha com "resolucao")
 const normalizar = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-const ITENS = [
-    ...Object.values(APPS).map((app) => ({
+// montada a cada pesquisa: os apps da Loja entram depois de instalados
+const montarItens = () => [
+    ...appsVisiveis().map((app) => ({
         id: app.id,
         titulo: app.nome,
         onde: 'App',
@@ -55,7 +58,7 @@ const MINIMO_PARA_PALAVRAS_EXTRAS = 2
 export const pesquisar = (consulta) => {
     const termos = normalizar(consulta).split(/\s+/).filter(Boolean)
     if (!termos.length) return []
-    return ITENS
+    return montarItens()
         .map((item) => {
             const palavrasDoTitulo = item.tituloNormal.split(/\s+/)
             let pontos = 0

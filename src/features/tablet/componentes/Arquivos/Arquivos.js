@@ -9,6 +9,7 @@ import { TEMAS } from '../../hooks/useTemaSistema'
 import { useSistemaTablet } from '../../contexts/SistemaTablet'
 import { useJanelaFlutuante } from '../../hooks/useJanelaFlutuante'
 import { enderecoDoCaminho, montarRaiz, pastasDoCaminho } from './sistemaDeArquivos'
+import { useInstalados } from '../Loja/instalados'
 import { useAbrirArquivo } from './useAbrirArquivo'
 
 // quanto o recado da barra de baixo fica (depois de soltar ou tirar uma música)
@@ -92,7 +93,8 @@ const Arquivos = ({
         if (selecionado) conteudoRef.current?.querySelector(`[data-item="${CSS.escape(selecionado)}"]`)?.scrollIntoView({ block: 'nearest' })
     }, [selecionado, musicas])
 
-    // a árvore muda quando entra ou sai uma música da pessoa
+    // a árvore muda quando entra ou sai uma música da pessoa (ou um jogo da Loja)
+    useInstalados()
     const raiz = montarRaiz(musicas)
     const pastas = pastasDoCaminho(raiz, caminho)
     const pastaAtual = pastas[pastas.length - 1]

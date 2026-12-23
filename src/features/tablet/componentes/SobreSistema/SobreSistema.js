@@ -48,7 +48,7 @@ const INTERVALO_CHOQUE_MS = [2800, 5600]
 // PixelOS: o Sobre fica à noite (a mata do Config), então o emblema mostra a janela ainda escura, com estrelas
 const DIA_DO_EMBLEMA_PIXEL = 0.12
 
-const NOME_DO_TEMA = { [TEMAS.padrao]: 'CyberOS', [TEMAS.noturno]: 'NightOS', [TEMAS.pixel]: 'PixelOS', [TEMAS.terminal]: 'TerminalOS' }
+const NOME_DO_TEMA = { [TEMAS.padrao]: 'CyberOS', [TEMAS.noturno]: 'NightOS', [TEMAS.pixel]: 'PixelOS', [TEMAS.terminal]: 'TerminalOS', [TEMAS.personalizado]: 'CustomOS' }
 
 const doisDigitos = (numero) => String(numero).padStart(2, '0')
 

@@ -51,9 +51,19 @@ const PreviaTablet = ({ wallpaper }) => (
 const Personalizacao = () => {
     const {
         wallpaperAtual, previa, selecionarPreset, lidarComMudancas, voltarParaWallpaperPadrao,
-        tema, temasDisponiveis, destacarTemas, setDestacarTemas, destacarWallpaper, setDestacarWallpaper,
+        tema, temasDisponiveis, destacarTemas, setDestacarTemas, destacarWallpaper, setDestacarWallpaper, abrirApp,
     } = useSistemaTablet()
     const [galeriaAberta, setGaleriaAberta] = useState(false)
+    // wallpaper escolhido: a miniatura pulsa ~0,35 s e só então troca (nada no sistema é instantâneo)
+    const [aplicando, setAplicando] = useState(null)
+    const escolherWallpaper = (src) => {
+        if (aplicando) return
+        setAplicando(src)
+        setTimeout(() => {
+            selecionarPreset(src)
+            setAplicando(null)
+        }, 350)
+    }
     const tituloGaleriaRef = useRef(null)
 
     // veio da notificação de wallpaper: abre a galeria e rola até ela
@@ -89,20 +99,28 @@ const Personalizacao = () => {
                             <img
                                 onDragStart={(e) => e.preventDefault()}
                                 key={wallpaper.id}
-                                className='miniatura-preset'
+                                className={`miniatura-preset ${aplicando === wallpaper.src ? 'aplicando' : ''}`}
                                 src={process.env.PUBLIC_URL + (wallpaper.miniatura ?? wallpaper.src)}
                                 alt={wallpaper.alt}
-                                onClick={() => selecionarPreset(wallpaper.src)}
+                                onClick={() => escolherWallpaper(wallpaper.src)}
                             />
                         ))}
                     </div>
-                    {tema === TEMAS.noturno && <WallpaperEspecial aoEscolher={selecionarPreset} />}
+                    {tema === TEMAS.noturno && <WallpaperEspecial aoEscolher={escolherWallpaper} />}
                 </div>
             )}
 
             {/* só aparece depois da "instalação" dos temas (notificação na barra de tarefas) */}
             {temasDisponiveis && (
                 <SecaoTemas destacada={destacarTemas} aoTerminarDestaque={() => setDestacarTemas(false)} />
+            )}
+
+            {/* tema Personalizado (vem da Loja) em uso: o atalho grande para os pacotes de cores */}
+            {tema === TEMAS.personalizado && (
+                <button type='button' className='config-botao-personalizar' onClick={() => abrirApp('app_pacotes_de_tema', 'pacotes.exe')}>
+                    <strong>Personalizar</strong>
+                    <span>Escolha as cores: Dracula, Nord, Tokyo Night e outros pacotes reais</span>
+                </button>
             )}
         </>
     )

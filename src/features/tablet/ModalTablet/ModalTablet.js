@@ -26,8 +26,11 @@ import TelaTexto from '../sistema/TelaTexto/TelaTexto'
 import { useAbrirDestino } from '../hooks/useAbrirDestino'
 import { useIdioma } from '../../../shared/i18n/Idioma'
 import { ESTADOS_SISTEMA } from '../tablet.config'
-import { APPS, appDaTela } from '../apps.config'
+import { APPS, appDaTela, appsVisiveis } from '../apps.config'
+import { IMPORTAR } from '../componentes/Loja/catalogoDaLoja'
+import { mudarAtalhoNaAreaDeTrabalho, temAtalhoNaAreaDeTrabalho, useInstalados } from '../componentes/Loja/instalados'
 import { useSistemaTablet } from '../contexts/SistemaTablet'
+import { useAplicarPacoteDeTema } from '../componentes/PacotesDeTema/useAplicarPacoteDeTema'
 
 // jogos: cada um vira um arquivo à parte, baixado só quando a pessoa abre o jogo pela primeira vez
 // (o código deles e o chess.js não pesam na abertura do site). Na 1ª abertura o "Abrindo..." (CarregandoApp)
@@ -37,22 +40,28 @@ const comEsperaMinima = (importar, espera = ESPERA_MINIMA_CARREGANDO_MS) => () =
     importar(),
     new Promise((resolver) => setTimeout(resolver, espera)),
 ]).then(([modulo]) => modulo)
-const JogoSudoku = lazy(comEsperaMinima(() => import('../componentes/JogoSudoku/JogoSudoku')))
-const JogoXadrez = lazy(comEsperaMinima(() => import('../componentes/JogoXadrez/JogoXadrez')))
-const JogoDoom = lazy(comEsperaMinima(() => import('../componentes/JogoDoom/JogoDoom')))
+// (os jogos vêm da Loja: o import é o mesmo que ela usa para instalar, ver Loja/catalogoDaLoja.js)
+const JogoSudoku = lazy(comEsperaMinima(IMPORTAR.app_sudoku))
+const JogoXadrez = lazy(comEsperaMinima(IMPORTAR.app_xadrez))
+const JogoDoom = lazy(comEsperaMinima(IMPORTAR.app_doom))
+const Loja = lazy(comEsperaMinima(() => import('../componentes/Loja/Loja')))
+const Navegador = lazy(comEsperaMinima(() => import('../componentes/Navegador/Navegador')))
 // a Varanda abre com um "Abrindo..." mais longo (~1,4s): dá tempo de tudo carregar antes de aparecer
 const Varanda = lazy(comEsperaMinima(() => import('../componentes/Varanda/Varanda'), 1400))
+// TESTE (22/12): pacotes de tema reais
+const PacotesDeTema = lazy(comEsperaMinima(IMPORTAR.tema_personalizado))
 
 // os ícones da área de trabalho: os apps do registro (menos os com naAreaDeTrabalho: false) e, no lugar dos jogos,
-// a pasta Jogos (abre o Arquivos nela), como no Windows, para a área de trabalho não encher
+// a pasta Jogos (abre o Arquivos nela), como no Windows, para a área de trabalho não encher. A pasta fica sempre
+// (vazia até instalar algum jogo pela Loja), logo depois da Loja
 const PASTA_JOGOS = { id: 'pasta-jogos', nome: 'Jogos', icone: '/imagens/windows/pastaJogosIcone.svg', pasta: ['jogos'] }
-const ICONES_NA_AREA_DE_TRABALHO = Object.values(APPS)
-    .filter((app) => app.naAreaDeTrabalho !== false)
-    .flatMap((app, indice, lista) => {
-        if (!app.jogo) return [app]
-        // a pasta entra no lugar do primeiro jogo; os outros somem
-        return lista.findIndex((outro) => outro.jogo) === indice ? [PASTA_JOGOS] : []
-    })
+const iconesNaAreaDeTrabalho = () => [
+    ...appsVisiveis()
+        .filter((app) => app.naAreaDeTrabalho !== false && !app.jogo)
+        .flatMap((app) => app.id === 'app_loja' ? [app, PASTA_JOGOS] : [app]),
+    // jogos que a pessoa mandou para a área de trabalho (botão direito na pasta Jogos)
+    ...appsVisiveis().filter((app) => app.jogo && temAtalhoNaAreaDeTrabalho(app.id)),
+]
 
 // PixelOS: a hora da mata atrás de cada janela do app de lembretes (0 = manhã, 1 = noite; ver CenaMata.js)
 const HORA_DA_MATA_NO_ABOUT = 0
@@ -70,6 +79,10 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
         wallpaperAtual, registrarTelaDoModal, telaDoModal, tema, animacaoJanela, telaDeFundo, trazerFundoParaFrente,
         setDestinoArquivos,
     } = useSistemaTablet()
+    // TESTE (22/12): o pacote de tema em uso pinta o tablet (fica guardado no navegador)
+    useAplicarPacoteDeTema()
+    // instalar ou desinstalar pela Loja redesenha os ícones
+    useInstalados()
     const { t } = useIdioma()
     const abrirDestino = useAbrirDestino()
     const [nome, setNome] = useState('')
@@ -168,6 +181,27 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
             ]
         }
         const areaDeTrabalhoNaTela = telaAtiva === 'desktop' || telaDeFundo === 'desktop'
+        // jogo instalado: na pasta Jogos (janela do Arquivos) manda para a área de trabalho; no ícone, tira de lá
+        const itemDoArquivos = alvo.closest('.arquivos-item[data-item^="atalho-"]')
+        const jogoNoArquivos = itemDoArquivos && APPS[itemDoArquivos.dataset.item.slice('atalho-'.length)]
+        if (jogoNoArquivos?.jogo) {
+            const comAtalho = temAtalhoNaAreaDeTrabalho(jogoNoArquivos.id)
+            return [
+                { rotulo: 'Abrir', icone: jogoNoArquivos.icone, aoEscolher: () => abrirApp(jogoNoArquivos.id, jogoNoArquivos.telaInicial) },
+                { separador: true },
+                comAtalho
+                    ? { rotulo: 'Tirar da área de trabalho', aoEscolher: () => mudarAtalhoNaAreaDeTrabalho(jogoNoArquivos.id, false) }
+                    : { rotulo: 'Enviar para a área de trabalho', aoEscolher: () => mudarAtalhoNaAreaDeTrabalho(jogoNoArquivos.id, true) },
+            ]
+        }
+        const jogoNoIcone = areaDeTrabalhoNaTela && !alvo.closest('.janela-flutuante') && APPS[alvo.closest('[data-app]')?.dataset.app]
+        if (jogoNoIcone?.jogo) {
+            return [
+                { rotulo: 'Abrir', icone: jogoNoIcone.icone, aoEscolher: () => abrirApp(jogoNoIcone.id, jogoNoIcone.telaInicial) },
+                { separador: true },
+                { rotulo: 'Excluir ícone', aoEscolher: () => mudarAtalhoNaAreaDeTrabalho(jogoNoIcone.id, false) },
+            ]
+        }
         if (areaDeTrabalhoNaTela && alvo.closest('.area-de-trabalho') && !alvo.closest('.janela-flutuante')) {
             return [
                 { rotulo: t('contexto.atualizar'), aoEscolher: atualizarAreaDeTrabalho },
@@ -243,9 +277,10 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
 
                 {(telaVisivel('desktop') || appCarregando) && !semInterface && (
                     <div className='icones-area-de-trabalho'>
-                        {ICONES_NA_AREA_DE_TRABALHO.map((item) => (
+                        {iconesNaAreaDeTrabalho().map((item) => (
                             <IconeAreaDeTrabalho
                                 key={item.id}
+                                idDoApp={item.pasta ? undefined : item.id}
                                 icone={item.icone}
                                 nome={item.pasta ? item.nome : `${item.nome}.exe`}
                                 alt={`Abrir ${item.nome}`}
@@ -281,6 +316,22 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                         fecharApp={fecharApp}
                         minimizarApp={minimizarApp}
                         classeAnimacao={classeAnimacaoJanela('app_sudoku')}
+                    />
+                ))}
+
+                {guardar('navegador.exe', (
+                    <Navegador
+                        fecharApp={fecharApp}
+                        minimizarApp={minimizarApp}
+                        classeAnimacao={classeAnimacaoJanela('app_navegador')}
+                        radio={radio}
+                    />
+                ))}
+                {guardar('loja.exe', (
+                    <Loja
+                        fecharApp={fecharApp}
+                        minimizarApp={minimizarApp}
+                        classeAnimacao={classeAnimacaoJanela('app_loja')}
                     />
                 ))}
 
@@ -325,6 +376,15 @@ const ModalTablet = ({aoSubmeter, validarLigadoDesligado, painelLigadoPermanente
                         fecharApp={fecharApp}
                         minimizarApp={minimizarApp}
                         classeAnimacao={classeAnimacaoJanela('app_varanda')}
+                    />
+                ))}
+
+                {/* TESTE (22/12): pacotes de tema reais */}
+                {guardar('pacotes.exe', (
+                    <PacotesDeTema
+                        fecharApp={fecharApp}
+                        minimizarApp={minimizarApp}
+                        classeAnimacao={classeAnimacaoJanela('app_pacotes_de_tema')}
                     />
                 ))}
 

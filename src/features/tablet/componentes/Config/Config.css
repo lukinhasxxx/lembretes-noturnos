@@ -683,3 +683,44 @@
     from { opacity: 0; transform: translateY(4px); }
     to   { opacity: 1; transform: translateY(0); }
 }
+
+/* tema Personalizado (vem da Loja) em uso: o atalho grande para os pacotes de cores */
+.config-botao-personalizar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--config-destaque, #6a4cff);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--config-destaque, #6a4cff) 14%, transparent);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.config-botao-personalizar:hover {
+    background: color-mix(in srgb, var(--config-destaque, #6a4cff) 24%, transparent);
+}
+
+.config-botao-personalizar strong {
+    font-size: 16px;
+}
+
+.config-botao-personalizar span {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* wallpaper escolhido: pulsa enquanto "aplica" */
+.miniatura-preset.aplicando {
+    animation: config-aplicando 0.35s ease-in-out;
+}
+
+@keyframes config-aplicando {
+    50% { transform: scale(0.92); opacity: 0.6; }
+}

@@ -12,6 +12,8 @@ import Desempenho, { PONTOS_DO_GRAFICO } from './Desempenho'
 // quanto cada app "pesa" em relação aos outros (o DOOM pesa mais que o Sudoku). Os TOTAIS são medidos de verdade
 // (useUsoReal); estes pesos só repartem o total entre os processos, porque o navegador não mede app por app
 const PESO_DOS_APPS = {
+    app_loja: { cpu: 1, memoria: 14 },
+    app_navegador: { cpu: 3, memoria: 48 },
     app_doom: { cpu: 14, memoria: 182 },
     app_xadrez: { cpu: 4, memoria: 64 },
     app_sudoku: { cpu: 1, memoria: 23 },
@@ -21,6 +23,7 @@ const PESO_DOS_APPS = {
     app_arquivos: { cpu: 1, memoria: 28 },
     app_terminal: { cpu: 1, memoria: 12 },
     app_varanda: { cpu: 1, memoria: 18 },
+    app_pacotes_de_tema: { cpu: 1, memoria: 9 },
 }
 // a cada quanto os números mudam (como o "Velocidade de atualização: Normal" do Windows)
 const ATUALIZAR_A_CADA_MS = 1200

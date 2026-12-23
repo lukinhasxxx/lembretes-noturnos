@@ -7,7 +7,11 @@
 // naAreaDeTrabalho: false = sem ícone na área de trabalho (os outros aparecem lá sozinhos, na ordem desta lista)
 // jogo: true = aparece na pasta Jogos do app Arquivos
 // flutuante: true = janela menor, no meio da tela e arrastável, com a tela de antes atrás (ver useAreaDeTrabalho)
+// daLoja: true = vem da Loja: só existe no sistema depois de instalado (ver componentes/Loja); com o id de um item da
+// Loja, vem junto com ele (o Personalizar vem com o tema Personalizado). Quem lista apps usa
+// appsVisiveis(), não Object.values(APPS)
 import { CENA_APAGADA_DISPONIVEL } from '../cena/LuzesDaCasa/LuzesDaCasa'
+import { estaInstalado } from './componentes/Loja/instalados'
 
 export const APPS = {
     app_lembretes: {
@@ -34,6 +38,7 @@ export const APPS = {
         telaInicial: 'sudoku.exe',
         tamanhoIconeBarra: 26,
         jogo: true,
+        daLoja: true,
     },
     app_xadrez: {
         id: 'app_xadrez',
@@ -43,6 +48,7 @@ export const APPS = {
         telaInicial: 'xadrez.exe',
         tamanhoIconeBarra: 26,
         jogo: true,
+        daLoja: true,
     },
     app_doom: {
         id: 'app_doom',
@@ -52,6 +58,25 @@ export const APPS = {
         telaInicial: 'doom.exe',
         tamanhoIconeBarra: 26,
         jogo: true,
+        daLoja: true,
+    },
+    // a Loja: instala de verdade os jogos e o tema Personalizado (ver componentes/Loja)
+    app_loja: {
+        id: 'app_loja',
+        nome: 'Loja',
+        icone: '/imagens/windows/lojaIcone.svg',
+        telas: ['loja.exe'],
+        telaInicial: 'loja.exe',
+        tamanhoIconeBarra: 26,
+    },
+    // mini navegador: abre de verdade os sites que deixam ser abertos dentro de outro (ver componentes/Navegador)
+    app_navegador: {
+        id: 'app_navegador',
+        nome: 'Navegador',
+        icone: '/imagens/windows/navegadorIcone.svg',
+        telas: ['navegador.exe'],
+        telaInicial: 'navegador.exe',
+        tamanhoIconeBarra: 24,
     },
     // explorador: as pastas do sistema (Jogos, Músicas, Imagens, Sistema), com coisas de verdade dentro
     app_arquivos: {
@@ -96,7 +121,21 @@ export const APPS = {
             tamanhoIconeBarra: 26,
         },
     } : {}),
+    // os pacotes de cores reais do tema Personalizado (Dracula, Nord...): vem junto com ele, da Loja
+    app_pacotes_de_tema: {
+        id: 'app_pacotes_de_tema',
+        nome: 'Personalizar',
+        daLoja: 'tema_personalizado',
+        naAreaDeTrabalho: false,
+        icone: '/imagens/windows/pacotesTemaIcone.svg',
+        telas: ['pacotes.exe'],
+        telaInicial: 'pacotes.exe',
+        tamanhoIconeBarra: 24,
+    },
 }
+
+// os apps que existem agora no sistema: os da Loja só depois de instalados
+export const appsVisiveis = () => Object.values(APPS).filter((app) => !app.daLoja || estaInstalado(app.daLoja === true ? app.id : app.daLoja))
 
 // id do app dono de uma tela ('desktop' e telas do sistema não têm dono → undefined)
 export const appDaTela = (tela) => Object.values(APPS).find(app => app.telas.includes(tela))?.id
