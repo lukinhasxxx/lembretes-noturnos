@@ -1,0 +1,726 @@
+/* Config.exe com categorias: trilho de ícones na esquerda + conteúdo (o .janela-configuracao-led de sempre,
+   que guarda as cores de cada tema no ModalTablet.css) na direita. */
+
+/* a janela "prende" os z-index de dentro dela (menu, calendário, instalador): sem isso o menu (z-index 6)
+   passava por cima de outra janela animando na frente do Config (que usa z-index 3) */
+.janela-config {
+    isolation: isolate;
+}
+.config-corpo {
+    --config-menu-largura: 52px;
+    --config-menu-fundo: linear-gradient(180deg, #c9c3f0 0%, #b9eef0 100%);
+    --config-icone: #4a3fa0;
+    --config-icone-ativo: #2a1d80;
+    --config-brilho: #6a4cff;
+    --config-destaque: #6a4cff;
+    --config-texto-suave: #5d5778;
+    --config-cartao: rgba(255, 255, 255, 0.55);
+    --config-borda: rgba(75, 47, 214, 0.25);
+    --config-espaco-secao: 30px;
+
+    position: relative;
+    display: flex;
+    height: 319px;
+}
+
+.tablet-tela[data-tema='noturno'] .config-corpo {
+    --config-menu-fundo: linear-gradient(180deg, #0d0b26 0%, #1a1446 100%);
+    --config-icone: #9d97cf;
+    --config-icone-ativo: #e6e3ff;
+    --config-brilho: #b98cff;
+    --config-destaque: #b98cff;
+    --config-texto-suave: #9d97cf;
+    --config-cartao: rgba(138, 120, 255, 0.1);
+    --config-borda: rgba(185, 140, 255, 0.35);
+}
+
+/* ---------- PixelOS: o Config na mata, cada categoria numa hora do dia (data-luz, ver Config.js) ----------
+   As cores de cada hora ficam em variáveis --pixel-*: papel, letras, botões, rolagem, menu e barra de cima. O menu
+   e a barra (que não são refeitos ao trocar de categoria) passam de uma cor para a outra devagar, junto com a luz */
+.tablet-tela[data-tema='pixel'] .janela-config[data-luz='manha'] {
+    --pixel-menu: #3f9a45;
+    --pixel-barra: #5aa8e8;
+    --pixel-papel: rgba(253, 249, 232, 0.8);
+    --pixel-borda: #6f9a54;
+    --pixel-texto: #34311f;
+    --pixel-texto-suave: #556640;
+    --pixel-titulo: #2b5a8a;
+    --pixel-sombra-titulo: rgba(255, 255, 255, 0.75);
+    --pixel-sombra-letra: #1f5a3a;
+    --pixel-destaque: #e0782a;
+    --pixel-cartao: rgba(255, 255, 255, 0.6);
+    --pixel-rolagem: #7a9a4a;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config[data-luz='tarde'] {
+    --pixel-menu: #4a8a40;
+    --pixel-barra: #d9965a;
+    --pixel-papel: rgba(255, 238, 210, 0.76);
+    --pixel-borda: #b8804a;
+    --pixel-texto: #43281a;
+    --pixel-texto-suave: #7a5232;
+    --pixel-titulo: #9a4316;
+    --pixel-sombra-titulo: rgba(255, 222, 168, 0.85);
+    --pixel-sombra-letra: #7a3a14;
+    --pixel-destaque: #c94a1a;
+    --pixel-cartao: rgba(255, 248, 232, 0.6);
+    --pixel-rolagem: #b8703a;
+}
+
+/* anoitecer: penumbra lilás, letras claras */
+.tablet-tela[data-tema='pixel'] .janela-config[data-luz='anoitecer'] {
+    --pixel-menu: #367a66;
+    --pixel-barra: #5a4f8a;
+    --pixel-papel: rgba(52, 42, 80, 0.7);
+    --pixel-borda: #8a78b8;
+    --pixel-texto: #ece4ff;
+    --pixel-texto-suave: #c4b6e4;
+    --pixel-titulo: #ffd2a8;
+    --pixel-sombra-titulo: rgba(28, 18, 48, 0.9);
+    --pixel-sombra-letra: #2a1f45;
+    --pixel-destaque: #ffa982;
+    --pixel-cartao: rgba(255, 255, 255, 0.08);
+    --pixel-rolagem: #a88ad8;
+}
+
+/* noite: vidro azul-escuro, e os cartões (tema, idioma...) mais sólidos */
+.tablet-tela[data-tema='pixel'] .janela-config[data-luz='noite'] {
+    --pixel-menu: #275e58;
+    --pixel-barra: #16324a;
+    --pixel-papel: rgba(6, 18, 32, 0.66);
+    --pixel-borda: #2f7272;
+    --pixel-texto: #dcf3ec;
+    --pixel-texto-suave: #8fbcb0;
+    --pixel-titulo: #b6f4cc;
+    --pixel-sombra-titulo: rgba(0, 10, 20, 0.9);
+    --pixel-sombra-letra: #04121c;
+    --pixel-destaque: #c8ff6a;
+    --pixel-cartao: rgba(8, 26, 40, 0.88);
+    --pixel-rolagem: #4ab894;
+}
+
+.tablet-tela[data-tema='pixel'] .config-corpo {
+    --config-icone: #e9f5d0;
+    --config-icone-ativo: #fff3b0;
+    --config-brilho: #ffd166;
+    --config-destaque: var(--pixel-destaque);
+    --config-texto-suave: var(--pixel-texto-suave);
+    --config-cartao: var(--pixel-cartao);
+    --config-borda: var(--pixel-borda);
+}
+
+/* menu e barra de cima: cor da hora (passando devagar) com faixas claras por cima, como em pixel art */
+.tablet-tela[data-tema='pixel'] .janela-config .config-menu {
+    background-color: var(--pixel-menu);
+    background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 0 50%, transparent 50%);
+    transition: background-color 1.2s ease;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .window-bar {
+    background-color: var(--pixel-barra);
+    background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 0 34%, rgba(255, 255, 255, 0.08) 34% 67%, transparent 67%);
+    transition: background-color 1.2s ease;
+}
+
+/* a mata (CenaMata) atrás do conteúdo, ao lado do menu. z-index -1 (dentro da janela, que isola as camadas): fica
+   atrás do conteúdo sem o conteúdo precisar de position, senão a caixinha do instalador de idioma passava a rolar
+   junto com ele em vez de ficar fixa sobre o Config */
+.tablet-tela[data-tema='pixel'] .config-cena {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: var(--config-menu-largura);
+    width: calc(100% - var(--config-menu-largura));
+    height: 100%;
+}
+
+/* no conteúdo, a cor "ativa" é a dos títulos da hora (no menu ela continua clara) */
+.tablet-tela[data-tema='pixel'] .config-corpo .janela-configuracao-led {
+    --config-icone-ativo: var(--pixel-titulo);
+    --config-brilho: var(--pixel-sombra-titulo);
+    background: transparent;
+    color: var(--pixel-texto);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .janela-configuracao-led p {
+    color: var(--pixel-texto-suave);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .janela-configuracao-led h3 {
+    color: var(--pixel-titulo);
+    text-shadow: 2px 2px 0 var(--pixel-sombra-titulo);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .janela-configuracao-led strong {
+    color: var(--pixel-destaque);
+}
+
+/* o cabeçalho fica direto na cena: letra creme com sombra de pixel na cor da hora */
+.tablet-tela[data-tema='pixel'] .config-corpo .config-cabecalho {
+    box-sizing: border-box;
+    height: var(--altura-cabecalho-pixel);
+    margin-bottom: 0;
+    padding-top: 6px;
+}
+
+.tablet-tela[data-tema='pixel'] .config-corpo .config-cabecalho h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 16px;
+    color: #fffaf0;
+    text-shadow: 2px 2px 0 var(--pixel-sombra-letra), -1px 0 0 var(--pixel-sombra-letra), 0 -1px 0 var(--pixel-sombra-letra);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led .wrapper-configuracao .config-cabecalho p {
+    margin-top: 8px;
+    color: #fffaf0;
+    text-shadow: 1px 1px 0 var(--pixel-sombra-letra), -1px 0 0 var(--pixel-sombra-letra);
+}
+
+/* o resto num papel meio transparente na cor da hora, com borda fina e cantos em degraus de pixel (nem quadradão
+   nem arredondado liso), rolando por cima da mata */
+.tablet-tela[data-tema='pixel'] .config-corpo .wrapper-configuracao {
+    --altura-cabecalho-pixel: 96px;
+    position: relative;
+    isolation: isolate;
+    padding: 0 14px 14px;
+    /* sem a margem de baixo: o papel vai até o fim da janela, senão a mata (cachoeira, espuma) aparecia numa
+       faixa embaixo dele, parecendo coisa vazando */
+    margin-bottom: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .config-corpo .wrapper-configuracao::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: var(--altura-cabecalho-pixel);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--pixel-papel);
+    box-shadow: inset 0 0 0 2px var(--pixel-borda);
+    clip-path: polygon(
+        0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0,
+        calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px,
+        100% calc(100% - 6px), calc(100% - 2px) calc(100% - 6px), calc(100% - 2px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 2px), calc(100% - 6px) calc(100% - 2px), calc(100% - 6px) 100%,
+        6px 100%, 6px calc(100% - 2px), 4px calc(100% - 2px), 4px calc(100% - 4px), 2px calc(100% - 4px), 2px calc(100% - 6px), 0 calc(100% - 6px)
+    );
+}
+
+/* botões: quadrados, borda de 2 px e sombra de pixel, nas cores da hora */
+.tablet-tela[data-tema='pixel'] .janela-config .config-botao {
+    border-width: 2px;
+    border-radius: 0;
+    box-shadow: 2px 2px 0 var(--pixel-borda);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .config-botao:hover {
+    box-shadow: 2px 2px 0 var(--pixel-destaque);
+}
+
+/* upload do wallpaper: o brilho roxo do hover vira uma sombra de pixel na cor de destaque da hora, e o
+   "↺ Padrão" acende nela também (o BotaoUpload.css continua o original) */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .imagem-upload:hover {
+    filter: drop-shadow(2px 2px 0 var(--pixel-destaque));
+}
+
+/* prévia do wallpaper escolhido: os títulos em Press Start são mais largos e chegavam até ela, então aqui ela fica
+   menor, mais à direita e um pouco mais para baixo (entre os dois títulos), com cantos de 6 px, contorno escuro e a
+   sombra leve da galeria. O "↺ Padrão" passa para a esquerda dela (à direita não cabia) */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .previa-wallpaper {
+    margin-left: 286px;
+    margin-top: calc(-8% + 8px);
+    width: 130px;
+    height: 80px;
+    object-fit: cover;
+    border: 2px solid #2b2a1f;
+    border-radius: 6px;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--pixel-sombra-letra) 45%, transparent);
+}
+
+/* "↺ Padrão" vira só a seta, colada à direita da prévia, com um destaque mínimo (fundo e borda bem fracos na cor
+   da hora): o texto some (font-size 0, continua sendo o nome do botão para leitor de tela) e a seta volta num
+   ::before */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .botao-wallpaper-padrao {
+    left: 426px;
+    top: 34px;
+    padding: 2px 6px;
+    border: 2px solid color-mix(in srgb, var(--pixel-destaque) 35%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--pixel-destaque) 12%, transparent);
+    color: var(--pixel-texto-suave);
+    font-size: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .botao-wallpaper-padrao::before {
+    content: '↺';
+    font-size: 16px;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-upload .botao-wallpaper-padrao:hover {
+    border-color: var(--pixel-destaque);
+    color: var(--pixel-texto);
+}
+
+/* botão "Wallpapers": o mesmo botão de canto cortado, em mata escura com o texto creme em Press Start e sombra de
+   pixel (no lugar do preto com brilho roxo); o glitch do hover continua, nas cores da mata */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa {
+    background: linear-gradient(45deg, transparent 17%, #1f4d26 17%);
+    border-radius: 0;
+    color: #fdf6d8;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    filter: drop-shadow(2px 2px 0 var(--pixel-borda));
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa:after {
+    background: linear-gradient(45deg, transparent 3%, #ffd166 3%, #ffd166 5%, #1a4321 5%);
+    border-radius: 0;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    text-shadow: -2px -2px 0 #ffd166;
+}
+
+/* com a galeria aberta o Config.js põe um brilho azul direto no botão (style): aqui ele dá lugar à sombra de pixel
+   na cor de destaque, a mesma do hover */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa {
+    box-shadow: none !important;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa:hover,
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .botao-abrir-previa:has(+ .area-galeria-presets) {
+    filter: drop-shadow(2px 2px 0 var(--pixel-destaque));
+}
+
+/* galeria de wallpapers: moldura escura reta com sombra de pixel na cor da hora, no lugar do brilho roxo; no hover
+   ela só cresce um pouco (no original vai de 0,9 a 1,11, aqui ficava enorme no papel). O fundo que aparece atrás
+   das miniaturas no hover vira tons da mata */
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .container-galeria-presets {
+    background: conic-gradient(#3f9a45 0deg 90deg, #f6e7a1 90deg 180deg, #24572a 180deg 270deg, #5aa8e8 270deg 360deg);
+    border: 2px solid #2b2a1f;
+    border-radius: 0;
+    /* sombra leve e esfumada na cor da hora (a sombra de pixel dura deixava tudo quadradão demais) */
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--pixel-sombra-letra) 45%, transparent);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .wrapper-configuracao .container-galeria-presets:hover {
+    border: 2px solid #2b2a1f;
+    border-radius: 0;
+    box-shadow: 0 5px 18px color-mix(in srgb, var(--pixel-destaque) 55%, transparent);
+    transform: scale(0.93);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .container-galeria-presets .miniatura-preset:hover {
+    border-radius: 0;
+    box-shadow: 0 0 0 2px #fdf6d8;
+}
+
+/* rolagem: sem trilho, barrinha quadrada na cor da hora */
+.tablet-tela[data-tema='pixel'] .janela-config .janela-configuracao-led::-webkit-scrollbar-track {
+    background: transparent;
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-config .janela-configuracao-led::-webkit-scrollbar-thumb {
+    background: var(--pixel-rolagem);
+    border-radius: 0;
+    background-clip: content-box;
+    border: solid 3px rgba(0, 0, 0, 0);
+}
+
+/* hover: a barrinha só clareia um pouco */
+.tablet-tela[data-tema='pixel'] .janela-config .janela-configuracao-led::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--pixel-rolagem) 78%, #ffffff);
+    background-clip: content-box;
+    border: solid 3px rgba(0, 0, 0, 0);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .tablet-tela[data-tema='pixel'] .janela-config .janela-configuracao-led {
+        scrollbar-color: var(--pixel-rolagem) transparent;
+    }
+}
+
+/* o nome do sistema no Sobre na fonte pixel, como os títulos */
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led .sobre-heroi .sobre-heroi-nome {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    text-shadow: 2px 2px 0 var(--pixel-sombra-titulo);
+}
+
+/* o conteúdo agora divide a largura com o menu */
+.config-corpo .janela-configuracao-led {
+    flex: 1;
+    width: auto;
+    height: 100%;
+}
+
+/* ---------- menu (trilho de ícones; o nome aparece ao lado no hover) ---------- */
+
+.config-menu {
+    position: relative;
+    z-index: 6;
+    flex: 0 0 var(--config-menu-largura);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 10px;
+    background: var(--config-menu-fundo);
+    border-right: 1px solid var(--config-borda);
+}
+
+.config-menu button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    border: 0;
+    padding: 0;
+    color: var(--config-icone);
+    background: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.config-menu button svg {
+    transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.config-menu button:hover {
+    color: var(--config-icone-ativo);
+}
+
+.config-menu button:hover svg {
+    filter: drop-shadow(0 0 4px var(--config-brilho));
+    transform: scale(1.08);
+}
+
+/* categoria aberta: ícone aceso e um risco de luz na borda esquerda */
+.config-menu button.ativa {
+    color: var(--config-icone-ativo);
+}
+
+.config-menu button.ativa svg {
+    filter: drop-shadow(0 0 5px var(--config-brilho));
+}
+
+.config-menu button.ativa::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--config-destaque);
+    box-shadow: 0 0 8px var(--config-brilho);
+}
+
+/* nome da categoria: etiqueta que sai do ícone no hover */
+.config-menu em {
+    position: absolute;
+    left: calc(100% + 6px);
+    top: 50%;
+    padding: 4px 10px;
+    border: 1px solid var(--config-borda);
+    border-radius: 6px;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+    font-style: normal;
+    white-space: nowrap;
+    color: var(--config-icone-ativo);
+    background: var(--config-menu-fundo);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--config-brilho) 35%, transparent);
+    opacity: 0;
+    transform: translate(-6px, -50%);
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.config-menu button:hover em {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+/* ---------- conteúdo ---------- */
+
+.config-corpo .wrapper-configuracao {
+    animation: config-categoria-entrando 0.22s ease-out;
+}
+
+.config-cabecalho {
+    margin-bottom: 6px;
+}
+
+/* espaço padrão entre uma seção e outra (cada título h3 abre uma seção): coisa nova que entrar no Config
+   já nasce com o mesmo respiro */
+.config-corpo .wrapper-configuracao h3 {
+    margin: var(--config-espaco-secao) 0 10px;
+}
+
+.config-corpo .wrapper-configuracao .config-cabecalho + h3,
+.config-corpo .wrapper-configuracao .config-previa + h3 {
+    margin-top: 18px;
+}
+
+.config-cabecalho h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.janela-configuracao-led .wrapper-configuracao .config-cabecalho p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--config-texto-suave);
+}
+
+/* item com controle ao lado (cor do LED, volume, relógio + botão) */
+.config-linha {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: 3%;
+}
+
+.janela-configuracao-led .wrapper-configuracao .config-linha p {
+    margin: 0;
+}
+
+/* seletor de cor do LED: aqui fica na linha do texto (não mais solto pela janela) */
+.config-corpo .input-cor {
+    position: static;
+    width: 44px;
+    height: 28px;
+}
+
+.config-volume {
+    width: 200px;
+    accent-color: var(--config-destaque);
+    cursor: pointer;
+}
+
+.config-valor {
+    min-width: 40px;
+    font-weight: 600;
+}
+
+.config-relogio {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.config-botao {
+    padding: 5px 10px;
+    border: 1px solid var(--config-borda);
+    border-radius: 6px;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+    color: inherit;
+    background: var(--config-cartao);
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.config-botao:hover {
+    border-color: var(--config-destaque);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--config-brilho) 45%, transparent);
+}
+
+.config-botao:active {
+    transform: scale(0.97);
+}
+
+.config-botao.ativo {
+    border-color: var(--config-destaque);
+}
+
+/* "Alterar" data e hora: o calendário da barra de tarefas, 15% menor, flutuando no canto direito do Config
+   (preso ao Config inteiro, e não à parte que rola: assim ele nunca fica cortado embaixo) */
+.config-calendario {
+    position: absolute;
+    z-index: 7;
+    top: 50%;
+    right: 18px;
+    translate: 0 -50%;
+    zoom: 0.85;
+}
+
+/* lá na barra ele "sobe" colado nela (sem borda embaixo); aqui ele fica solto, então ganha a borda toda */
+.config-calendario .calendario {
+    position: static;
+    border-bottom: 1px solid var(--cor-borda-neon-sistema);
+    border-radius: 8px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+/* o Config antigo tem uma regra "span = 26px" (do título); dentro do calendário os spans voltam aos
+   tamanhos dele (os mesmos do Calendario.css) */
+.janela-configuracao-led .config-calendario .calendario-sincronizar-icone { font-size: 13px; }
+.janela-configuracao-led .config-calendario .calendario-nome-do-mes { font-size: 12px; }
+.janela-configuracao-led .config-calendario .calendario-dia-da-semana { font-size: 10px; }
+
+/* botão de ação perigosa já confirmando (ex.: apagar tudo) */
+.config-botao.config-botao-perigo {
+    border-color: #e0506a;
+    color: #e0506a;
+}
+
+/* o circulozinho do "Sincronizar": gira enquanto acerta a hora. Caixa quadrada com o centro no meio do
+   símbolo (senão ele "balança" ao girar) e um giro que acelera e desacelera, mais macio que o linear */
+.config-botao-giro {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    text-align: center;
+    font-style: normal;
+    transform-origin: 50% 50%;
+}
+
+.config-botao.sincronizando {
+    cursor: progress;
+}
+
+.config-botao.sincronizando .config-botao-giro {
+    animation: config-girando 1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+
+@keyframes config-girando {
+    to { transform: rotate(360deg); }
+}
+
+/* prévia ao vivo do tablet (Personalização) */
+.config-previa {
+    margin: 10px 0 4px 3%;
+    padding: 6px;
+    width: 176px;
+    border-radius: 10px;
+    background: #111;
+    box-shadow: 0 0 0 1px var(--config-borda), 0 0 12px color-mix(in srgb, var(--config-brilho) 30%, transparent);
+}
+
+.config-previa-tela {
+    position: relative;
+    height: 98px;
+    overflow: hidden;
+    border-radius: 4px;
+    background-size: cover;
+    background-position: center;
+    transition: background-image 0.3s ease;
+}
+
+.config-previa-janela {
+    position: absolute;
+    top: 14px;
+    left: 26px;
+    width: 76px;
+    height: 46px;
+    border-radius: 3px;
+    background: rgba(215, 218, 243, 0.85);
+    box-shadow: inset 0 7px 0 #bcabff;
+}
+
+.tablet-tela[data-tema='noturno'] .config-previa-janela {
+    background: rgba(18, 15, 51, 0.9);
+    box-shadow: inset 0 7px 0 #413385;
+}
+
+.config-previa-barra {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 9px;
+    background: rgba(10, 14, 30, 0.85);
+}
+
+/* PixelOS: a mesma prévia, só com a cara do tema. Moldura reta com borda e sombra de pixel na cor da hora; a
+   janelinha creme com contorno escuro e a barra de cima na cor da barra do Config; a barra de tarefas no verde-mata */
+.tablet-tela[data-tema='pixel'] .config-previa {
+    border-radius: 0;
+    background: #1a1f16;
+    box-shadow: 0 0 0 2px var(--pixel-borda), 3px 3px 0 2px var(--pixel-sombra-letra);
+}
+
+.tablet-tela[data-tema='pixel'] .config-previa-tela {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .config-previa-janela {
+    border-radius: 0;
+    background: rgba(253, 249, 232, 0.9);
+    box-shadow: inset 0 7px 0 var(--pixel-barra), 0 0 0 1px #2b2a1f;
+}
+
+.tablet-tela[data-tema='pixel'] .config-previa-barra {
+    background: rgba(10, 32, 16, 0.8);
+}
+
+/* a galeria de wallpapers era centralizada numa janela mais larga: aqui ela encosta mais à esquerda
+   (ainda deixando o espaço do wallpaper especial do noturno) para não sobrar barra de rolagem de lado */
+.config-corpo .wrapper-configuracao .container-galeria-presets {
+    margin-left: 26%;
+    /* 3% menor que a original (400 × 250) */
+    width: 388px;
+    height: 243px;
+}
+
+.config-corpo .wrapper-configuracao .container-galeria-presets img {
+    width: 194px;
+    height: 121.5px;
+}
+
+/* prévia do wallpaper especial (aberta pelo botão de vidro): um pouco mais para baixo, longe da galeria */
+.config-corpo .wallpaper-especial-modal {
+    margin-top: 30px;
+}
+
+@keyframes config-categoria-entrando {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* tema Personalizado (vem da Loja) em uso: o atalho grande para os pacotes de cores */
+.config-botao-personalizar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--config-destaque, #6a4cff);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--config-destaque, #6a4cff) 14%, transparent);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.config-botao-personalizar:hover {
+    background: color-mix(in srgb, var(--config-destaque, #6a4cff) 24%, transparent);
+}
+
+.config-botao-personalizar strong {
+    font-size: 16px;
+}
+
+.config-botao-personalizar span {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* wallpaper escolhido: pulsa enquanto "aplica" */
+.miniatura-preset.aplicando {
+    animation: config-aplicando 0.35s ease-in-out;
+}
+
+@keyframes config-aplicando {
+    50% { transform: scale(0.92); opacity: 0.6; }
+}

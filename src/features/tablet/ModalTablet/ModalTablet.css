@@ -1,0 +1,1010 @@
+
+
+.tablet-tela {
+    display: flex;
+    flex-wrap: wrap;
+    opacity: 1;
+    height: 385px;
+    position: absolute;
+    width: 666px;
+    top: 9.7%;
+    left: 6.35%;
+    /* nada do sistema é selecionável (boot, boas-vindas, reiniciando, bloqueio, janelas...), como num sistema de verdade */
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* exceção: onde a pessoa digita (caixa do lembrete, campo de hora do calendário) continua selecionável */
+.tablet-tela textarea,
+.tablet-tela input {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* wallpaper */
+
+.tablet-tela .area-de-trabalho {
+    width: 665px;
+    height: 101%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+/* about */
+
+
+.tablet-tela .area-de-trabalho .about .tela-about {
+  background: linear-gradient(to right, #d0cbd5, #fff3c6);
+  padding: 36px 64px;
+  align-self: center;
+  height: 247px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.about .tela-about .strong-about{
+    font-size: 19px;
+    color: #ffffff;
+    text-shadow: 2px 1px 8px #00ffe7;
+}
+
+.tablet-tela .area-de-trabalho .about .listas-desordenadas-about {
+  margin-left: 40px;
+}
+
+/* a lista era um <ui> (tag inexistente) com <br> entre os itens: virou <ul> sem a margem/recuo padrão,
+   e o espaço de uma linha que o <br> dava agora é a margem de baixo de cada item */
+.tablet-tela .area-de-trabalho .about .listas-desordenadas-about ul {
+  margin: 0;
+  padding: 0;
+}
+
+.tablet-tela .area-de-trabalho .about .listas-desordenadas-about li {
+  margin-bottom: 1.2em;
+}
+
+
+.tablet-tela .area-de-trabalho .about .tela-about h2{
+margin-top: 0px;
+    color: aliceblue;
+    text-shadow: 2px 1px 1px #001fff;
+}
+
+
+
+/* aqui sao as tabs, guias dentro do about*/
+
+.tablet-tela .area-de-trabalho .about .window-bar .janela-pro-lembrete,
+.tablet-tela .janela-lembretes  .janela-pro-about
+
+{
+    margin-left: 5px;
+    margin-top: 4px;
+    height: 25px;
+    width: 90px;
+    position: absolute;
+    border: rgb(0, 255, 213) solid 1px;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: rgb(95, 95, 252);
+    box-shadow: 2px 2px 2px rgb(0 0 0);
+    opacity: 0.9;
+    transition: background-color 0.5s ease, transform 0.3s ease; 
+}
+
+.tablet-tela .area-de-trabalho .about .window-bar .janela-pro-lembrete:hover,
+.tablet-tela .janela-lembretes  .janela-pro-about:hover
+
+{
+  opacity: 0.7;
+  background-color: rgb(77 171 255);
+  box-shadow: 2px 2px 2px rgb(24, 59, 255)
+}
+
+.tablet-tela .area-de-trabalho .about .window-bar .janela-pro-lembrete:active,
+.tablet-tela .janela-lembretes .janela-pro-about:active
+{
+  transform: scale(0.90);
+}
+
+.tablet-tela .area-de-trabalho .about .window-bar .janela-pro-lembrete p,
+.tablet-tela .janela-lembretes  .janela-pro-about p
+
+{
+    margin-top: 3px;
+    margin-left: 5px;
+    font-size: 15px;
+    color: #38fff7d1;
+    text-shadow: 2px 1px 2px #3325a3ad;
+}
+
+ .about .tela-about .abrir-lembrete {
+    margin-left: 10px;
+    font-size: 18px;
+    display: inline-block;
+    color: #f052ff;
+    text-shadow: 2px 2px 5px #43ffc1;
+    cursor: pointer;
+ }
+
+.about .tela-about .abrir-lembrete:hover {
+  transform: scale(1.05);
+}
+
+/* Ícones da área de trabalho: grade que enche de cima para baixo (3 por coluna) e depois vai para a direita
+   (cabem 4 colunas). O visual de cada ícone fica no IconeAreaDeTrabalho.css. */
+.tablet-tela .area-de-trabalho .icones-area-de-trabalho {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, 90px);
+    grid-auto-columns: 150px;
+    gap: 6px 8px;
+    width: max-content;
+    padding: 19px 0 0 16px;
+}
+
+
+
+.janela-configuracao-led {
+  overflow: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    height: 319px;
+    width: 665px;
+    background-color: rgb(215, 218, 243);
+}
+
+/* tema noturno — barra de rolagem do Config: trilho preto → roxo, como a barra de cima */
+.tablet-tela[data-tema='noturno'] .janela-configuracao-led::-webkit-scrollbar-track {
+    background: linear-gradient(to bottom, #000000, #413385de);
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='noturno'] .janela-configuracao-led::-webkit-scrollbar-thumb {
+    background: #8a78ff;
+    background-clip: content-box;
+    border: solid 3px rgba(0, 0, 0, 0);
+}
+
+.tablet-tela[data-tema='noturno'] .janela-configuracao-led::-webkit-scrollbar-thumb:hover {
+    background: #a99bff;
+    background-clip: content-box;
+    border: solid 3px rgba(0, 0, 0, 0);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .tablet-tela[data-tema='noturno'] .janela-configuracao-led {
+        scrollbar-color: #8a78ff #120b3a;
+    }
+}
+
+/* tema noturno — moldura das janelas (barra + corpo) com fundo escuro, passando 1px para fora: com o modal
+   escalado, o navegador desenha as emendas em "meio pixel" e deixava vazar um fio do wallpaper colorido */
+.tablet-tela[data-tema='noturno'] .janela-config,
+.tablet-tela[data-tema='noturno'] .janela-lembretes,
+.tablet-tela[data-tema='noturno'] .about {
+    background: #07061a;
+    box-shadow: 0 0 0 1px #07061a;
+}
+
+/* tema noturno — Lembretes (formulário) e About: o mesmo céu noturno do Config */
+.tablet-tela[data-tema='noturno'] form,
+.tablet-tela[data-tema='noturno'] .area-de-trabalho .about .tela-about {
+    background: linear-gradient(160deg, #07061a 0%, #120f33 55%, #1d1652 100%);
+    color: #e6e3ff;
+}
+
+.tablet-tela[data-tema='noturno'] form h2,
+.tablet-tela[data-tema='noturno'] .area-de-trabalho .about .tela-about h2 {
+    color: #e6e3ff;
+    text-shadow: 0 0 8px rgba(185, 140, 255, 0.7);
+}
+
+/* abas (About ↔ Lembretes) na barra escura: o mesmo lilás de antes, mas sólido (transparente, as estrelinhas
+   da barra apareciam através do botão) */
+.tablet-tela[data-tema='noturno'] .area-de-trabalho .about .window-bar .janela-pro-lembrete,
+.tablet-tela[data-tema='noturno'] .janela-lembretes .janela-pro-about {
+    z-index: 2;
+    background-color: #221d47;
+    border-color: rgba(185, 140, 255, 0.6);
+    box-shadow: none;
+    opacity: 1;
+}
+
+.tablet-tela[data-tema='noturno'] .area-de-trabalho .about .window-bar .janela-pro-lembrete:hover,
+.tablet-tela[data-tema='noturno'] .janela-lembretes .janela-pro-about:hover {
+    background-color: #3a3275;
+}
+
+.tablet-tela[data-tema='noturno'] .area-de-trabalho .about .window-bar .janela-pro-lembrete p,
+.tablet-tela[data-tema='noturno'] .janela-lembretes .janela-pro-about p {
+    color: #e6e3ff;
+    text-shadow: none;
+}
+
+/* caixa de texto do lembrete */
+.tablet-tela[data-tema='noturno'] .area-texto {
+    background: #0d0b26;
+    border-color: #6a5cff;
+    color: #e6e3ff;
+}
+
+.tablet-tela[data-tema='noturno'] .area-texto::placeholder {
+    color: #8a85b8;
+}
+
+/* botão "Mostrar/Esconder painel" */
+.tablet-tela[data-tema='noturno'] .botao-mostrar-esconder-painel {
+    background: linear-gradient(to right, rgba(138, 120, 255, 0.28), rgba(90, 25, 255, 0.08));
+    color: #c9bfff;
+}
+
+.tablet-tela[data-tema='noturno'] .botao-mostrar-esconder-painel:hover {
+    background: rgba(138, 120, 255, 0.4);
+    color: #ffffff;
+    text-shadow: none;
+    box-shadow: 0 0 8px rgba(138, 120, 255, 0.6);
+}
+
+/* botão "Enviar lembrete": roxo-noite no lugar do azul (o hover preto com glitch continua igual) */
+.tablet-tela[data-tema='noturno'] form .botao-lembrete {
+    background-color: #3d2f99;
+    box-shadow: 0 0 10px rgba(65, 51, 133, 0.6);
+}
+
+.tablet-tela[data-tema='noturno'] form .botao-lembrete:hover {
+    background: #050808;
+    box-shadow: 1px 1px 13px #12e2ff;
+}
+
+/* barras de rolagem do Lembretes e do About no mesmo estilo da do Config */
+.tablet-tela[data-tema='noturno'] form::-webkit-scrollbar-track,
+.tablet-tela[data-tema='noturno'] .tela-about::-webkit-scrollbar-track {
+    background: linear-gradient(to bottom, #000000, #413385de);
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='noturno'] form::-webkit-scrollbar-thumb,
+.tablet-tela[data-tema='noturno'] .tela-about::-webkit-scrollbar-thumb {
+    background: #8a78ff;
+    background-clip: content-box;
+    border: solid 3px rgba(0, 0, 0, 0);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .tablet-tela[data-tema='noturno'] form,
+    .tablet-tela[data-tema='noturno'] .tela-about {
+        scrollbar-color: #8a78ff #120b3a;
+    }
+}
+
+/* tema noturno — conteúdo do Config: céu noturno (azul-noite → roxo, na mesma família da barra de cima),
+   textos em branco-lavanda, títulos em lilás e o título principal com um brilho lilás no lugar do verde */
+.tablet-tela[data-tema='noturno'] .janela-configuracao-led {
+    background: linear-gradient(160deg, #07061a 0%, #120f33 55%, #1d1652 100%);
+    color: #e6e3ff;
+}
+
+.tablet-tela[data-tema='noturno'] .janela-configuracao-led .texto-configuracao {
+    text-shadow: 0 0 8px rgba(185, 140, 255, 0.7);
+}
+
+.tablet-tela[data-tema='noturno'] .janela-configuracao-led p {
+    color: #b3aee0;
+}
+
+.tablet-tela[data-tema='noturno'] .janela-configuracao-led h3 {
+    color: #c9bfff;
+}
+
+.tablet-tela[data-tema='noturno'] .janela-configuracao-led strong {
+    color: #ff9ec4;
+}
+
+/* botõezinhos de texto ("↺ Padrão", "↺ Original") */
+.tablet-tela[data-tema='noturno'] .wrapper-upload .botao-wallpaper-padrao,
+.tablet-tela[data-tema='noturno'] .botao-tema-original {
+    color: #9d97cf;
+}
+
+.tablet-tela[data-tema='noturno'] .wrapper-upload .botao-wallpaper-padrao:hover,
+.tablet-tela[data-tema='noturno'] .botao-tema-original:hover {
+    border-color: #8a78ff;
+    color: #ffffff;
+}
+
+/* botão "Wallpapers" (preto) ganha um contorno lilás fino para não sumir no fundo escuro */
+.tablet-tela[data-tema='noturno'] .wrapper-configuracao .botao-abrir-previa {
+    box-shadow: 0 0 0 1px rgba(138, 120, 255, 0.45);
+}
+
+/* mantém o brilho roxo do hover (a regra de cima, mais específica, apagaria ele) */
+.tablet-tela[data-tema='noturno'] .wrapper-configuracao .botao-abrir-previa:hover {
+    box-shadow: 0 0 0 1px rgba(138, 120, 255, 0.45), 1px 1px 11px #8a00ff;
+}
+
+/* galeria de wallpapers: o fundo continua o original (cada cor combina com um wallpaper, feita à mão);
+   no noturno muda só a moldura, no tom do céu, e o brilho lilás */
+.tablet-tela[data-tema='noturno'] .wrapper-configuracao .container-galeria-presets {
+    border-color: #07061a;
+    box-shadow: 0 0 0 1px rgba(138, 120, 255, 0.45), 0 0 12px rgba(138, 120, 255, 0.5);
+}
+
+.tablet-tela[data-tema='noturno'] .wrapper-configuracao .container-galeria-presets:hover {
+    border-color: #07061a;
+    box-shadow: 0 0 0 1px rgba(185, 140, 255, 0.6), 0 0 22px rgba(138, 120, 255, 0.7);
+}
+
+.tablet-tela[data-tema='noturno'] .container-galeria-presets .miniatura-preset:hover {
+    box-shadow: 0 0 8px #b98cff;
+}
+
+/* seletor de cor do LED: vidro escuro com borda lilás no lugar do cinza do navegador */
+.tablet-tela[data-tema='noturno'] .input-cor {
+    background-color: #0d0b26;
+    border: 1px solid rgba(185, 140, 255, 0.6);
+}
+
+.tablet-tela[data-tema='noturno'] .input-cor:hover,
+.tablet-tela[data-tema='noturno'] .input-cor:active {
+    background-color: rgba(138, 120, 255, 0.3);
+    box-shadow: 0 0 8px rgba(138, 120, 255, 0.6);
+}
+
+/* ---------- PixelOS (1ª passada, até as referências): janelas como caixa de diálogo de RPG ----------
+   corpo creme, texto marrom-escuro, títulos na fonte pixel (Press Start 2P, já carregada no index.html) e a
+   moldura escura grossa; botões com "sombra de pixel" (deslocada, sem desfoque) */
+.tablet-tela[data-tema='pixel'] .janela-config,
+.tablet-tela[data-tema='pixel'] .janela-lembretes,
+.tablet-tela[data-tema='pixel'] .about {
+    background: #fbf1d0;
+    /* moldura por dentro (outline com offset negativo, desenhado por cima do conteúdo): a sombra de 3px que ficava
+       por fora deixava a janela 6px mais larga que nos outros temas e entrava na barra de tarefas. 4px: com 3 ela
+       ficava fina, porque agora cobre a beirada do conteúdo em vez de somar por fora */
+    box-shadow: none;
+    outline: 4px solid #2b2340;
+    outline-offset: -4px;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led,
+.tablet-tela[data-tema='pixel'] form,
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about .tela-about {
+    background: #fbf1d0;
+    color: #3b2a1a;
+}
+
+/* títulos: fonte pixel, menor (ela é larga) e sem brilho */
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led .texto-configuracao,
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led h3,
+.tablet-tela[data-tema='pixel'] form h2,
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about .tela-about h2 {
+    font-family: 'Press Start 2P', monospace;
+    color: #2b3d7a;
+    text-shadow: 2px 2px 0 #e9d9a6;
+    letter-spacing: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led h3 {
+    font-size: 12px;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led p {
+    color: #5a4630;
+}
+
+/* "Lembretes Noturnos" no texto do Sobre o projeto: verde-mata com sombra de pixel no lugar do brilho ciano */
+.tablet-tela[data-tema='pixel'] .about .tela-about .strong-about {
+    color: #3f9a45;
+    text-shadow: 2px 2px 0 #e9d9a6;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led strong {
+    color: #c0552b;
+}
+
+/* caixa de texto do lembrete: papel claro com borda escura */
+.tablet-tela[data-tema='pixel'] .area-texto {
+    background: #fffaf0;
+    border: 2px solid #2b2340;
+    color: #3b2a1a;
+}
+
+.tablet-tela[data-tema='pixel'] .area-texto::placeholder {
+    color: #a08c6a;
+}
+
+/* botões: verde-mata com sombra de pixel; no hover sobem um pouco */
+.tablet-tela[data-tema='pixel'] form .botao-lembrete,
+.tablet-tela[data-tema='pixel'] .botao-mostrar-esconder-painel {
+    background: #3f9a45;
+    color: #fffaf0;
+    border: 2px solid #2b2340;
+    box-shadow: 3px 3px 0 #2b2340;
+    text-shadow: none;
+}
+
+.tablet-tela[data-tema='pixel'] form .botao-lembrete:hover,
+.tablet-tela[data-tema='pixel'] .botao-mostrar-esconder-painel:hover {
+    background: #55b83a;
+    color: #fffaf0;
+    box-shadow: 4px 4px 0 #2b2340;
+    transform: translate(-1px, -1px);
+}
+
+/* abas (About ↔ Lembretes) na barra de céu */
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about .window-bar .janela-pro-lembrete,
+.tablet-tela[data-tema='pixel'] .janela-lembretes .janela-pro-about {
+    background-color: #fbf1d0;
+    border-color: #2b2340;
+    box-shadow: 2px 2px 0 #2b2340;
+    opacity: 1;
+}
+
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about .window-bar .janela-pro-lembrete p,
+.tablet-tela[data-tema='pixel'] .janela-lembretes .janela-pro-about p {
+    color: #2b3d7a;
+    text-shadow: none;
+}
+
+/* barras de rolagem: trilho creme e "tronco" marrom, quadradas */
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led::-webkit-scrollbar-track,
+.tablet-tela[data-tema='pixel'] form::-webkit-scrollbar-track,
+.tablet-tela[data-tema='pixel'] .tela-about::-webkit-scrollbar-track {
+    background: #efe2b8;
+    box-shadow: inset 2px 0 0 #2b2340;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-configuracao-led::-webkit-scrollbar-thumb,
+.tablet-tela[data-tema='pixel'] form::-webkit-scrollbar-thumb,
+.tablet-tela[data-tema='pixel'] .tela-about::-webkit-scrollbar-thumb {
+    background: #8a5a3b;
+    border-radius: 0;
+    background-clip: content-box;
+    border: solid 3px rgba(0, 0, 0, 0);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .tablet-tela[data-tema='pixel'] .janela-configuracao-led,
+    .tablet-tela[data-tema='pixel'] form,
+    .tablet-tela[data-tema='pixel'] .tela-about {
+        scrollbar-color: #8a5a3b #efe2b8;
+    }
+}
+
+
+.janela-configuracao-led .wrapper-configuracao {
+margin: 2% 4%;
+}
+.janela-configuracao-led .wrapper-configuracao p {
+  margin-left: 3%;
+}
+
+
+.luz-radio {
+  display: inline-block;
+
+  
+}
+ .janela-configuracao-led .aviso-radio-desligado,
+.janela-configuracao-led .texto-alterar-luz-radio
+ {
+  
+  margin-top: 1%;
+}
+
+.janela-configuracao-led .texto-configuracao {
+  text-shadow: 1px 1px 1px rgb(71 255 77 / 93%);
+}                                      
+
+.janela-configuracao-led span {
+  font-size: 26px;
+}
+/* lugar do botão de tema (teste): mesma margem do botão "Wallpapers" */
+.wrapper-configuracao .espaco-botao-tema {
+  margin-left: 3%;
+  min-height: 53px;
+}
+
+.wrapper-configuracao .botao-abrir-previa,
+.wrapper-configuracao .botao-abrir-previa:after {
+  margin-left: 3%;
+  width: 110px;
+  height: 53px;
+  line-height: 78px;
+  font-size: 13px;
+  font-family: sans-serif;
+  background: linear-gradient(45deg, transparent 17%, 0%, #000000 5%);
+  border-radius: 20px;
+  color: #fff;
+  letter-spacing: 3px;
+  outline: transparent;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+
+.wrapper-configuracao .botao-abrir-previa:after {
+  --slice-0: inset(50% 50% 50% 50%);
+  --slice-1: inset(80% -6px 0 0);
+  --slice-2: inset(50% -6px 30% 0);
+  --slice-3: inset(10% -6px 85% 0);
+  --slice-4: inset(40% -6px 43% 0);
+  --slice-5: inset(80% -6px 5% 0);
+  
+  content: 'ЯƎԳAԳ⅃⅃AW';
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+    background: linear-gradient(45deg, transparent 3%, #00E6F6 3%, #00E6F6 5%, #0f0d0e 5%);
+    text-shadow: -3px -3px 0px #F8F005, 3px;
+  clip-path: var(--slice-0);
+}
+
+
+.wrapper-configuracao .botao-abrir-previa:hover {
+  box-shadow: 1px 1px 11px #8a00ff;
+  cursor: pointer;
+  transform: scale(1.03);
+}
+
+
+
+.wrapper-configuracao .botao-abrir-previa:hover:after {
+  animation: 1s glitch;
+  animation-timing-function: steps(2, end);
+}
+
+/* envolve a galeria só para o wallpaper especial do noturno se posicionar ao lado dela */
+.wrapper-configuracao .area-galeria-presets {
+  position: relative;
+}
+
+.wrapper-configuracao .container-galeria-presets {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  grid-template-rows: repeat(2,1fr);
+  width:400px;
+  height: 250px;
+  margin-left: 30%;
+    background: conic-gradient(
+    #57409c 0deg 90deg,
+    #08d3cbc4 90deg 180deg,
+    #83259c 180deg 270deg,
+    #284676 270deg 360deg );
+  border: 2px solid rgb(0, 0, 0);
+  box-shadow: 1px 1px 11px #8a00ff;
+  border-radius: 15px;
+  overflow: hidden;
+  transform: scale(0.9);
+  
+
+}
+
+.wrapper-configuracao .miniatura-preset:hover {
+  transform: scale(0.95);
+  transition: 0.5s;
+  border-radius: 20px;
+  object-fit: cover;
+  
+}
+.container-galeria-presets .miniatura-preset:nth-child(1):hover {
+box-shadow:0 0 8px #4fe4ff;
+}
+
+.container-galeria-presets .miniatura-preset:nth-child(2):hover {
+  box-shadow: 0 0 8px #caabf6;
+}
+
+.container-galeria-presets .miniatura-preset:nth-child(3):hover {
+  box-shadow: 0 0 8px #eed3f5;
+}
+
+.container-galeria-presets .miniatura-preset:nth-child(4):hover {
+  box-shadow: 0 0 8px #000000;
+}
+
+.wrapper-configuracao .miniatura-preset:active {
+  transform: scale(1.08);
+}
+
+.wrapper-configuracao .container-galeria-presets:hover{
+box-shadow: 1px 1px 22px #8a00ff;
+cursor: pointer;
+border-radius: 25px;
+border: 4px solid rgb(0, 0, 0);
+transform: scale(1.11);
+}
+
+.wrapper-configuracao .container-galeria-presets img {
+  width:200px;
+  height: 125px;
+
+}
+
+
+@keyframes glitch {
+  0% {
+    clip-path: var(--slice-1);
+    transform: translate(-20px, -10px);
+  }
+  10% {
+    clip-path: var(--slice-3);
+    transform: translate(10px, 10px);
+  }
+  20% {
+    clip-path: var(--slice-1);
+    transform: translate(-10px, 10px);
+  }
+  30% {
+    clip-path: var(--slice-3);
+    transform: translate(0px, 5px);
+  }
+  40% {
+    clip-path: var(--slice-2);
+    transform: translate(-5px, 0px);
+  }
+  50% {
+    clip-path: var(--slice-3);
+    transform: translate(5px, 0px);
+  }
+  60% {
+    clip-path: var(--slice-4);
+    transform: translate(5px, 10px);
+  }
+  70% {
+    clip-path: var(--slice-2);
+    transform: translate(-10px, 10px);
+  }
+  80% {
+    clip-path: var(--slice-5);
+    transform: translate(20px, -10px);
+  }
+  90% {
+    clip-path: var(--slice-1);
+    transform: translate(-10px, 0px);
+  }
+  100% {
+    clip-path: var(--slice-1);
+    transform: translate(0);
+  }
+}
+
+
+/* forms */
+.tablet-tela form {
+background: linear-gradient(to right, #d0cbd5, #fff3c6);
+padding: 36px 64px;
+box-shadow:  8px 8px 16px rgba(0,0,0,0.15);
+align-self: center;
+height: 244px;
+overflow-y: auto;
+position: relative;
+}
+
+form h2 {
+  margin-top: 0px;
+  color: aliceblue;
+  text-shadow: 1px 1px 1px #ff00fc;
+}
+
+/* barra de tarefas */
+.secao-tablet-modal .tablet-modal {
+    -webkit-user-select: none;
+    user-select: none;
+    position: absolute;
+    height: 482px;
+    width: 760px;
+    pointer-events: none;
+}
+
+.botao-mostrar-esconder-painel {
+    width: 74px;
+    height: 55px;
+    margin-left: 470px;
+    background: linear-gradient(to right, rgb(255, 234, 202), #5a19ff17);
+    cursor: pointer;
+    position: absolute;
+    border-radius: 34px;
+}
+
+
+.botao-mostrar-esconder-painel p{
+  pointer-events: none;
+     margin-left: 10px;
+    padding-bottom: 10px;
+    font-size: 13px;
+
+}
+
+.botao-mostrar-esconder-painel:hover{
+    background-color: rgb(229 220 206);
+    color: rgb(20 40 41);
+    text-shadow: 2px 1px 2px #ffffff;
+    box-shadow: 2px 3px 8px #2bad9ba3;
+}
+
+
+.botao-mostrar-esconder-painel:active{
+transform: scale(0.95);
+}
+
+.area-texto{
+  border: 2px solid #0085ff;
+    border-radius: 28px;
+    height: 60px;
+    width: 268px;
+    padding: 11px 8px;
+}
+
+
+  .handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0; /* só pra ver */
+  cursor: grab;
+}
+
+.handle:active{
+  cursor: grabbing;
+}
+
+
+
+/* responsividade */
+
+/* tamanho base do modal (escala 1); o HUD escala o conjunto (features/hud) */
+.App .secao-tablet-modal {
+    width: 760px;
+    height: 482px;
+    position: absolute;
+    transform-origin: center bottom;
+}
+
+/* minimizar / restaurar pela barra: a janela encolhe até o ícone dela na barra de tarefas (e volta de lá).
+   --origem-janela-x (centro do ícone) vem do ModalTablet.js; o "100% + 18px" é a altura do meio da barra.
+   A duração acompanha DURACAO_ANIMACAO_JANELA_MS (useAreaDeTrabalho.js) */
+.tablet-tela .janela-minimizando,
+.tablet-tela .janela-restaurando {
+    transform-origin: var(--origem-janela-x, 50%) calc(100% + 18px);
+    pointer-events: none;
+}
+
+/* a janela animando fica por cima da outra tela, que continua desenhada embaixo durante a animação:
+   minimizando = a que vai aparecer; restaurando = a que estava na frente */
+.tablet-tela .janela-minimizando,
+.tablet-tela .janela-restaurando {
+    position: absolute;
+    top: 0;
+    left: 0;
+    /* largura cheia, igual à da janela parada: sem isso o absolute "encolhe" a janela no tamanho do conteúdo
+       durante a animação (o texto quebrava diferente e o Config virava um quadrado) */
+    right: 0;
+    z-index: 3;
+}
+
+.tablet-tela .janela-minimizando {
+    animation: janela-minimizando 0.15s ease-in forwards;
+}
+
+.tablet-tela .janela-restaurando {
+    animation: janela-restaurando 0.15s ease-out;
+}
+
+@keyframes janela-minimizando {
+    from { transform: scale(1);    opacity: 1; }
+    to   { transform: scale(0.06); opacity: 0; }
+}
+
+@keyframes janela-restaurando {
+    from { transform: scale(0.06); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+}
+
+/* tema noturno: a janela abre e fecha em CÍRCULO (como uma lua surgindo/sumindo), saindo do ícone dela na barra.
+   A duração acompanha ANIMACAO_JANELA_POR_TEMA (SistemaTablet.js) */
+.tablet-tela[data-tema='noturno'] .janela-minimizando,
+.tablet-tela[data-tema='noturno'] .janela-restaurando {
+    transform: none;
+    opacity: 1;
+}
+
+.tablet-tela[data-tema='noturno'] .janela-minimizando {
+    animation: janela-noturna-fechando 0.34s cubic-bezier(0.55, 0, 0.75, 0.4) forwards;
+}
+
+.tablet-tela[data-tema='noturno'] .janela-restaurando {
+    animation: janela-noturna-abrindo 0.34s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* enquanto anima, a janela fica num roxo um pouco mais claro (brilho/saturação a mais) e volta ao normal no fim:
+   com outra janela do mesmo tema embaixo (mesma paleta), dá para ver o círculo crescendo/fechando */
+@keyframes janela-noturna-abrindo {
+    from { clip-path: circle(0% at var(--origem-janela-x, 50%) calc(100% + 18px)); filter: brightness(1.45) saturate(1.25); }
+    to   { clip-path: circle(150% at var(--origem-janela-x, 50%) calc(100% + 18px)); filter: brightness(1) saturate(1); }
+}
+
+@keyframes janela-noturna-fechando {
+    from { clip-path: circle(150% at var(--origem-janela-x, 50%) calc(100% + 18px)); filter: brightness(1) saturate(1); }
+    to   { clip-path: circle(0% at var(--origem-janela-x, 50%) calc(100% + 18px)); filter: brightness(1.45) saturate(1.25); }
+}
+
+/* abrindo (CyberOS, o tema padrão): o tablet "se materializa". Espera a projeção que sai da mesa chegar (RastroTablet), aparece como um
+   holograma ciano piscando e com tranquinhos, e em seguida vira o tablet físico.
+   A classe só existe com o modal aberto, então a animação roda de novo a cada abertura */
+.App .secao-tablet-modal.secao-tablet-modal-aberta {
+    animation:
+        tablet-materializando-piscando 0.62s steps(1, end) both,
+        tablet-materializando-solidificando 0.62s ease-in both;
+}
+
+/* pisca em saltos (sinal pegando) e dá tranquinhos de poucos px; os primeiros 35% são a espera da projeção */
+/* tema noturno: por enquanto a entrada leve de antes (o holograma é a cara do CyberOS) */
+.App .secao-tablet-modal.secao-tablet-modal-aberta[data-tema='noturno'] {
+    animation: tablet-abrindo 0.28s ease-out;
+}
+
+.App .secao-tablet-modal.secao-tablet-modal-aberta[data-tema='noturno']::after {
+    content: none;
+}
+
+@keyframes tablet-abrindo {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes tablet-materializando-piscando {
+    0%   { opacity: 0;    transform: none; }
+    35%  { opacity: 0.45; transform: translate(-5px, 1px); }
+    41%  { opacity: 0.1;  transform: translate(4px, 0); }
+    47%  { opacity: 0.6;  transform: translate(0, -1px); }
+    53%  { opacity: 0.25; transform: translate(-3px, 0); }
+    59%  { opacity: 0.85; transform: translate(2px, 1px); }
+    66%  { opacity: 1;    transform: none; }
+}
+
+/* de holograma (claro, desbotado) para o tablet de verdade */
+@keyframes tablet-materializando-solidificando {
+    0%, 35% { filter: brightness(1.7) saturate(0.35) drop-shadow(0 0 14px rgba(110, 240, 255, 0.8)); }
+    100%    { filter: none; }
+}
+
+/* a "pele" de holograma por cima do tablet: vidro ciano com linhas de varredura (as mesmas da projeção),
+   recortada no formato dele (a imagem do tablet + o retângulo da tela), que pisca em fatias e some */
+.App .secao-tablet-modal.secao-tablet-modal-aberta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* acima das janelas do sistema (que usam z-index dentro da tela) */
+    z-index: 20;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(0deg, rgba(110, 240, 255, 0.35) 0 1px, transparent 1px 4px),
+        linear-gradient(135deg, rgba(110, 240, 255, 0.4), rgba(185, 140, 255, 0.3));
+    -webkit-mask-image: var(--mascara-tablet-modal), linear-gradient(#000 0 0);
+    mask-image: var(--mascara-tablet-modal), linear-gradient(#000 0 0);
+    /* a tela: mesmo lugar e tamanho da .tablet-tela (6.35% / 9.7% de 760 × 482) */
+    -webkit-mask-size: 100% 100%, 666px 385px;
+    mask-size: 100% 100%, 666px 385px;
+    -webkit-mask-position: 0 0, 48.26px 46.75px;
+    mask-position: 0 0, 48.26px 46.75px;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    opacity: 0;
+    animation:
+        tablet-pele-holograma 0.62s ease-in both,
+        tablet-pele-fatias 0.62s steps(1, end) both;
+}
+
+@keyframes tablet-pele-holograma {
+    0%, 34% { opacity: 0; }
+    35%     { opacity: 1; }
+    60%     { opacity: 0.8; }
+    100%    { opacity: 0; }
+}
+
+/* uma faixa do holograma por vez "pulando" de lado (o glitch do botão "Wallpapers"); depois cobre tudo e some */
+@keyframes tablet-pele-fatias {
+    0%   { clip-path: none; transform: none; }
+    38%  { clip-path: inset(10% 0 70% 0); transform: translate(-12px, 0); }
+    44%  { clip-path: inset(55% 0 25% 0); transform: translate(10px, 0); }
+    50%  { clip-path: inset(30% 0 45% 0); transform: translate(-6px, 0); }
+    56%  { clip-path: inset(75% 0 5% 0);  transform: translate(8px, 0); }
+    62%  { clip-path: none;               transform: none; }
+}
+
+/* seletor de cor do LED do rádio, no app Config.exe */
+.input-cor{
+    position: absolute;
+    width: 4%; 
+    top: 50%;
+    left: 73%;
+    border-radius: 10px;
+
+}
+
+.input-cor:hover {
+    background-color: rgb(90 241 206 / 45%);
+    box-shadow: 1px 1px 8px rgb(0 78 255 / 80%);
+}
+
+.input-cor:active {
+    background-color: rgb(90 241 206 / 45%);
+    box-shadow: 1px 1px 2px rgba(25, 0, 255, 0.7);
+    transform: translate(1px);
+}
+
+/* tela apagada (entre desligar e fechar o modal, e entre reiniciar e o boot): preto puro por cima de tudo.
+   height: 101% pelo mesmo motivo das outras telas do sistema (área de trabalho e barra passam ~4px da .tablet-tela) */
+.tela-sistema-apagada {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 101%;
+    z-index: 10;
+    background: #000;
+}
+
+/* ---------- PixelOS: a mata (CenaMata) atrás das janelas do app de lembretes, cada uma numa hora, como as páginas do
+   Config: o About de manhã (papel claro) e os Lembretes de noite (vidro azul-escuro, letras claras) ---------- */
+.tablet-tela[data-tema='pixel'] .janela-lembretes,
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about {
+    isolation: isolate;
+}
+
+/* a janela parada vira a referência da mata. Animando (minimizar/restaurar) não: aí ela já é absolute (passa por
+   cima da outra tela, ver .janela-minimizando), e um relative aqui ganhava dela e as duas telas se empurravam */
+.tablet-tela[data-tema='pixel'] .janela-lembretes:not(.janela-minimizando):not(.janela-restaurando),
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about:not(.janela-minimizando):not(.janela-restaurando) {
+    position: relative;
+}
+
+.tablet-tela[data-tema='pixel'] .cena-janela {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+}
+
+/* About (manhã): o papel fica translúcido para a mata aparecer por trás */
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about .tela-about {
+    background: rgba(253, 249, 232, 0.8);
+    color: #34311f;
+}
+
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about .tela-about h2 {
+    color: #2b5a8a;
+    text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Lembretes (noite): vidro azul-escuro, letras claras e a caixa de texto no mesmo vidro */
+.tablet-tela[data-tema='pixel'] .janela-lembretes form {
+    background: rgba(6, 18, 32, 0.66);
+    box-shadow: none;
+    color: #dcf3ec;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-lembretes form h2 {
+    color: #b6f4cc;
+    text-shadow: 2px 2px 0 rgba(0, 10, 20, 0.9);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-lembretes .area-texto {
+    background: rgba(8, 26, 40, 0.88);
+    border-color: #2f7272;
+    color: #dcf3ec;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-lembretes .area-texto::placeholder {
+    color: #8fbcb0;
+}

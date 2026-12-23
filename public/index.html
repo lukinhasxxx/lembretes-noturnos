@@ -1,44 +1,156 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- uma requisição só, com as fontes realmente usadas (Orbitron removida: só aparecia num comentário) -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Press+Start+2P&display=swap" rel="stylesheet">
+
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0a0a1e" />
     <meta
       name="description"
-      content="Web site created using create-react-app"
+      content="Lembretes Noturnos: uma cobertura cyberpunk lo-fi em uma noite de chuva. Ligue o rádio, abra o tablet e deixe seus lembretes no mural holográfico."
     />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-   
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>React App</title>
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+
+    <title>Lembretes Noturnos</title>
+    <!-- tela de carregamento: fica aqui no HTML (e não no React) para aparecer NA HORA, antes até do código baixar.
+         O script no fim do body mede o que já carregou e tira a tela quando tudo está pronto -->
+    <style>
+      #carregando { position: fixed; inset: 0; z-index: 2147483647; background: #05050d; color: #d8f6ff;
+        font-family: 'Share Tech Mono', ui-monospace, Consolas, monospace; display: flex; align-items: flex-end;
+        justify-content: center; transition: opacity .7s ease; --p: 0; }
+      #carregando.saindo { opacity: 0; pointer-events: none; }
+      /* a própria varanda ao fundo, escura e borrada, clareando conforme carrega */
+      #carregando .carregando-fundo { position: absolute; inset: 0; background: url('%PUBLIC_URL%/imagens/poster-cena.jpg') center / cover no-repeat;
+        filter: brightness(calc(0.12 + var(--p) * 0.6)) blur(calc((1 - var(--p)) * 8px)); transform: scale(1.04);
+        transition: filter .6s, transform .6s; }
+      /* reta final (98%+): o fundo vira a cena parada de verdade, nítida e sem escurecer */
+      #carregando.quase .carregando-fundo { filter: none; transform: none; }
+      #carregando::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,13,.92) 0%, rgba(5,5,13,.55) 38%, rgba(5,5,13,0) 70%); }
+      #carregando .carregando-caixa { position: relative; z-index: 1; width: min(440px, 86vw); margin-bottom: 9vh; }
+      #carregando .carregando-linha { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+      #carregando .carregando-titulo { font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: #8aa0c8; }
+      #carregando .carregando-numero { font-size: 34px; color: #6ef0ff; text-shadow: 0 0 12px rgba(110,240,255,.55); font-variant-numeric: tabular-nums; }
+      #carregando .carregando-barra { height: 4px; background: rgba(110,240,255,.15); border-radius: 2px; overflow: hidden; }
+      #carregando .carregando-preenche { height: 100%; width: 0; background: linear-gradient(90deg, #5b2bd6, #6ef0ff); box-shadow: 0 0 10px #6ef0ff; }
+      #carregando ul { list-style: none; margin: 16px 0 0; padding: 0; font-size: 13px; }
+      #carregando li { display: flex; gap: 10px; align-items: center; padding: 3px 0; color: #7d8bb0; transition: color .3s; }
+      #carregando li::before { content: ''; width: 9px; height: 9px; border: 2px solid rgba(110,240,255,.35); border-top-color: #6ef0ff;
+        border-radius: 50%; animation: carregando-gira .8s linear infinite; flex: none; }
+      #carregando li.pronto { color: #d8f6ff; }
+      #carregando li.pronto::before { content: '✓'; border: 0; width: 13px; height: auto; animation: none; color: #6ef0ff; font-size: 13px; line-height: 1; }
+      #carregando li .carregando-quanto { margin-left: auto; color: #6ef0ff; opacity: .8; }
+      @keyframes carregando-gira { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #carregando li::before { animation: none; } }
+    </style>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>Você precisa habilitar o JavaScript para usar o Lembretes Noturnos.</noscript>
     <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
+    <div id="carregando" role="status" aria-live="polite" aria-label="Carregando">
+      <div class="carregando-fundo"></div>
+      <div class="carregando-caixa">
+        <div class="carregando-linha">
+          <span class="carregando-titulo">carregando</span>
+          <span class="carregando-numero"><span id="carregando-pct">0</span>%</span>
+        </div>
+        <div class="carregando-barra"><div class="carregando-preenche" id="carregando-preenche"></div></div>
+        <ul>
+          <li data-item="sistema">ligando o sistema</li>
+          <li data-item="varanda">acendendo a varanda<span class="carregando-quanto"></span></li>
+          <li data-item="radio">sintonizando o rádio</li>
+          <li data-item="lembretes">escrevendo os lembretes</li>
+        </ul>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var tela = document.getElementById('carregando')
+        var pct = document.getElementById('carregando-pct')
+        var preenche = document.getElementById('carregando-preenche')
+        var itens = {}
+        tela.querySelectorAll('li').forEach(function (li) { itens[li.dataset.item] = li })
+        var PESOS = { sistema: 25, varanda: 45, radio: 15, lembretes: 15 }
+        var MINIMO = 1000 // mesmo carregando na hora, a tela fica pelo menos 1 s
+        var TRAVADO = 15000 // sem limite de tempo: espera até 100%. Só desiste se o vídeo ficar 15 s sem baixar nada (ou der erro)
+        var estado, inicio, mostrado, simulado, prazos, relogio, ultimoBaixado, ultimaMudanca, desistiu
 
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
+        function medir (t) {
+          if (simulado) { // teste: tudo chegando devagar, em horas sorteadas, em uns 6 s
+            estado.sistema = t >= prazos.sistema ? 1 : 0
+            estado.radio = t >= prazos.radio ? 1 : 0
+            estado.lembretes = t >= prazos.lembretes ? 1 : 0
+            estado.varanda = Math.min(1, Math.pow(t / prazos.varanda, 1.4))
+            return
+          }
+          estado.sistema = document.getElementById('root').children.length ? 1 : 0
+          var video = document.querySelector('video.palco-video')
+          if (video) {
+            var baixado = 0
+            try { if (video.buffered.length) baixado = video.buffered.end(video.buffered.length - 1) } catch (e) {}
+            if (baixado !== ultimoBaixado) { ultimoBaixado = baixado; ultimaMudanca = t }
+            // celular em economia de bateria às vezes nem baixa o vídeo: aí a cena entra com a foto parada
+            if (video.error || t - ultimaMudanca > TRAVADO) desistiu = true
+            if (video.readyState >= 3 || desistiu) estado.varanda = 1
+            else {
+              var parte = 0
+              try { if (video.buffered.length && video.duration) parte = video.buffered.end(video.buffered.length - 1) / Math.min(video.duration, 4) } catch (e) {}
+              estado.varanda = Math.max(estado.varanda, Math.min(0.95, parte))
+            }
+          }
+          var radio = document.querySelector('img[src*="playerRadio"]')
+          estado.radio = radio && radio.complete ? 1 : 0
+          estado.lembretes = !document.fonts || document.fonts.status === 'loaded' ? 1 : 0
+        }
 
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
+        function passo () {
+          var t = performance.now() - inicio
+          medir(t)
+          var alvo = 0
+          for (var nome in PESOS) alvo += PESOS[nome] * estado[nome]
+          // o número anda suave atrás do alvo e nunca volta
+          mostrado = Math.min(alvo, mostrado + Math.max(0.4, (alvo - mostrado) * 0.12))
+          pct.textContent = Math.floor(mostrado)
+          preenche.style.width = mostrado + '%'
+          tela.style.setProperty('--p', (mostrado / 100).toFixed(3))
+          for (var item in itens) itens[item].classList.toggle('pronto', estado[item] >= 1)
+          itens.varanda.querySelector('.carregando-quanto').textContent = estado.varanda >= 1 ? '' : Math.floor(estado.varanda * 100) + '%'
+          tela.classList.toggle('quase', mostrado >= 98)
+          if (mostrado >= 99.5 && t >= MINIMO) terminar()
+        }
+
+        function terminar () {
+          clearInterval(relogio)
+          pct.textContent = 100
+          tela.classList.add('saindo')
+          setTimeout(function () { if (tela.classList.contains('saindo')) tela.style.display = 'none' }, 750)
+        }
+
+        function comecar (teste) {
+          simulado = !!teste
+          inicio = performance.now()
+          mostrado = 0
+          estado = { sistema: 0, varanda: 0, radio: 0, lembretes: 0 }
+          prazos = { sistema: 400 + Math.random() * 900, radio: 1500 + Math.random() * 1800, lembretes: 2200 + Math.random() * 2000, varanda: 6000 }
+          tela.style.display = ''
+          tela.classList.remove('saindo', 'quase')
+          ultimoBaixado = -1
+          ultimaMudanca = 0
+          desistiu = false
+          clearInterval(relogio)
+          relogio = setInterval(passo, 50)
+        }
+
+        // TESTE-TEMPORARIO-LOADING: o botão "TESTAR LOADING" da barra de teste chama isto
+        window.testarCarregamento = function () { comecar(true) }
+        comecar(false)
+      })()
+    </script>
+
   </body>
 </html>

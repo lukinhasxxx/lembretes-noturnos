@@ -1,0 +1,527 @@
+/* Menu iniciar: abre logo acima da barra de tarefas, alinhado à esquerda (como no Windows 10) */
+.menu-iniciar {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    z-index: 5;
+    display: flex;
+    width: 360px;
+    height: 280px;
+    /* sem backdrop-filter: dentro do modal escalado (transform: scale) ele fazia o navegador redesenhar
+       tudo, deixando a tela levemente arroxeada e "descendo" 1px enquanto o menu ficava aberto */
+    background: var(--cor-fundo-menu-iniciar);
+    border: 1px solid var(--cor-borda-neon-sistema);
+    border-bottom: none;
+    color: var(--cor-texto-sistema);
+    font-family: var(--fonte-sistema);
+    font-size: var(--tamanho-fonte-sistema);
+    user-select: none;
+    animation: menu-iniciar-subindo 0.2s ease-out;
+}
+
+@keyframes menu-iniciar-subindo {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* fechando: a mesma animação de abrir, ao contrário; no fim o menu é desmontado (onAnimationEnd) */
+.menu-iniciar.fechando {
+    animation: menu-iniciar-descendo 0.2s ease-in forwards;
+    pointer-events: none;
+}
+
+@keyframes menu-iniciar-descendo {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(12px); }
+}
+
+/* zera o estilo padrão de <button> do navegador em tudo do menu */
+.menu-iniciar button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: default;
+}
+
+/* ---------- coluna de atalhos (esquerda) ---------- */
+
+/* espaço fixo de 44px no layout: o painel dentro dele expande por cima da lista sem empurrar nada */
+.menu-iniciar-coluna {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+}
+
+.menu-iniciar-coluna-painel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 44px;
+    padding: 4px 0;
+    background-color: transparent;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    transition: width 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
+}
+
+/* ☰: expande mostrando os nomes, com fundo quase opaco para cobrir a lista de apps */
+.menu-iniciar-coluna-painel.expandida {
+    width: 170px;
+    background-color: rgba(14, 18, 36, 0.98);
+    border-right-color: var(--cor-borda-neon-sistema);
+}
+
+.menu-iniciar-coluna-base {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ícone numa caixa fixa de 44px (fica no mesmo lugar recolhido ou expandido) + nome ao lado */
+.menu-iniciar .menu-iniciar-atalho {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 40px;
+    overflow: hidden;
+}
+
+.menu-iniciar-atalho-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+}
+
+/* recolhida: nome invisível; expandida: aparece logo depois da largura começar a abrir */
+.menu-iniciar-atalho-nome {
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.12s ease-out;
+}
+
+.menu-iniciar-coluna-painel.expandida .menu-iniciar-atalho-nome {
+    opacity: 1;
+    transition: opacity 0.2s ease-out 0.08s;
+}
+
+/* "Iniciar" no topo: título em caixa alta, como o "INICIAR" do Windows 10 */
+.menu-iniciar-atalho-nome-titulo {
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* faixa neon na lateral do item com hover: o toque CyberOS no hover do Windows */
+.menu-iniciar .menu-iniciar-atalho:hover,
+.menu-iniciar .menu-iniciar-item:hover {
+    background-color: var(--cor-hover-sistema);
+    box-shadow: inset 2px 0 0 var(--cor-destaque-sistema);
+}
+
+/* usuário e energia (os que abrem o popup de Bloquear / Desligar / Reiniciar): ao clicar, o fundo do hover
+   clareia bem pouco, com uma transição curta para não "trocar seco". Os botões dentro do popup não entram aqui */
+.menu-iniciar .menu-iniciar-com-popup > .menu-iniciar-atalho {
+    transition: background-color 0.12s ease-out;
+}
+
+.menu-iniciar .menu-iniciar-com-popup > .menu-iniciar-atalho:active {
+    background-color: rgba(58, 58, 66, 0.8);
+}
+
+.menu-iniciar-atalho svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--cor-texto-sistema);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.menu-iniciar-atalho img {
+    height: 22px;
+}
+
+/* popups de usuário e energia: abrem ao lado da coluna */
+.menu-iniciar-com-popup {
+    position: relative;
+}
+
+.menu-iniciar-popup {
+    position: absolute;
+    left: 100%;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 120px;
+    padding: 4px 0;
+    background: rgba(18, 22, 40, 0.97);
+    border: 1px solid var(--cor-borda-neon-sistema);
+    box-shadow: 0 0 10px rgba(185, 140, 255, 0.2);
+}
+
+.menu-iniciar-popup-titulo {
+    padding: 6px 12px;
+    color: var(--cor-destaque-sistema);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.menu-iniciar .menu-iniciar-popup button {
+    padding: 7px 12px;
+}
+
+.menu-iniciar .menu-iniciar-popup button:hover {
+    background-color: var(--cor-hover-sistema);
+}
+
+/* ---------- lista de apps (meio) ---------- */
+
+.menu-iniciar-lista {
+    width: 140px;
+    padding: 8px 4px;
+    overflow-y: auto;
+}
+
+.menu-iniciar-titulo-secao {
+    display: block;
+    margin: 0 6px 6px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--cor-destaque-secundaria-sistema);
+}
+
+.menu-iniciar-letra {
+    display: block;
+    padding: 6px 8px 2px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.menu-iniciar .menu-iniciar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 8px;
+}
+
+.menu-iniciar-item img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+/* ---------- pesquisa: campo em cima da lista de apps; os resultados ocupam o lugar dos fixados ---------- */
+
+.menu-iniciar-pesquisa {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 4px 8px;
+    padding: 4px 6px;
+    border: 1px solid var(--cor-borda-neon-sistema);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.25);
+    cursor: text;
+}
+
+.menu-iniciar-pesquisa:focus-within {
+    border-color: var(--cor-destaque-sistema);
+}
+
+.menu-iniciar-pesquisa svg {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    opacity: 0.7;
+}
+
+.menu-iniciar-pesquisa input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    user-select: text;
+}
+
+.menu-iniciar-pesquisa input::placeholder {
+    color: currentColor;
+    opacity: 0.5;
+}
+
+/* o "x" de limpar do navegador não combina com o menu (Esc limpa) */
+.menu-iniciar-pesquisa input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.menu-iniciar-resultados {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+}
+
+.menu-iniciar .menu-iniciar-resultado {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 8px;
+    border-left: 2px solid transparent;
+}
+
+.menu-iniciar .menu-iniciar-resultado:hover,
+.menu-iniciar .menu-iniciar-resultado:focus-visible {
+    background-color: var(--cor-hover-sistema);
+    border-left-color: var(--cor-destaque-sistema);
+}
+
+/* o primeiro é o que o Enter abre: fica marcado */
+.menu-iniciar .menu-iniciar-resultado.primeiro {
+    background-color: var(--cor-hover-sistema);
+}
+
+.menu-iniciar-resultado img {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.menu-iniciar-resultado-textos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.menu-iniciar-resultado-titulo {
+    font-size: 12px;
+}
+
+.menu-iniciar-resultado small {
+    font-size: 10px;
+    opacity: 0.6;
+}
+
+.menu-iniciar-sem-resultados {
+    margin: 4px 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 0.7;
+}
+
+.tablet-tela[data-tema='pixel'] .menu-iniciar-pesquisa {
+    border-width: 2px;
+    border-radius: 0;
+    background: rgba(4, 18, 10, 0.35);
+}
+
+/* ---------- blocos fixados (direita) ---------- */
+
+.menu-iniciar-blocos {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 10px;
+    /* com muitos apps (Loja, jogos instalados) os blocos podem passar da altura do menu: rolam sem barra */
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.menu-iniciar-blocos::-webkit-scrollbar {
+    display: none;
+}
+
+/* 2 por linha, blocos mais baixos que largos: cabem os fixados de hoje sem rolar */
+.menu-iniciar-grade-blocos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+/* bloco com o degradê do logo, como um "live tile" neon */
+.menu-iniciar .menu-iniciar-bloco {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 3 / 2;
+    padding: 5px 8px;
+    background: linear-gradient(135deg, rgba(110, 240, 255, 0.28), rgba(185, 140, 255, 0.28));
+    border: 1px solid transparent;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.menu-iniciar .menu-iniciar-bloco:hover {
+    border-color: var(--cor-destaque-sistema);
+    box-shadow: 0 0 8px rgba(110, 240, 255, 0.45);
+}
+
+.menu-iniciar-bloco img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    align-self: center;
+    margin-top: 4px;
+}
+
+.menu-iniciar-bloco span {
+    overflow: hidden;
+    font-size: 10px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Tema noturno: céu noturno com estrelinhas, destaque lilás no lugar do ciano ---------- */
+/* as variáveis valem só dentro do menu (a barra de tarefas e o login continuam como estão) */
+.tablet-tela[data-tema='noturno'] .menu-iniciar {
+    --cor-destaque-sistema: #b9a8ff;
+    --cor-destaque-secundaria-sistema: #c9bfff;
+    --cor-borda-neon-sistema: rgba(138, 120, 255, 0.45);
+    --cor-hover-sistema: rgba(138, 120, 255, 0.18);
+    background:
+        radial-gradient(circle at 18% 6%, rgba(255, 255, 255, 0.8) 0 0.6px, rgba(185, 140, 255, 0.14) 1.2px, transparent 1.7px),
+        radial-gradient(circle at 42% 12%, rgba(220, 210, 255, 0.7) 0 0.6px, rgba(185, 140, 255, 0.12) 1.2px, transparent 1.7px),
+        radial-gradient(circle at 63% 4%, rgba(255, 255, 255, 0.75) 0 0.6px, rgba(185, 140, 255, 0.12) 1.2px, transparent 1.7px),
+        radial-gradient(circle at 81% 15%, rgba(255, 255, 255, 0.6) 0 0.6px, rgba(185, 140, 255, 0.1) 1.2px, transparent 1.7px),
+        radial-gradient(circle at 92% 7%, rgba(220, 210, 255, 0.65) 0 0.6px, rgba(185, 140, 255, 0.1) 1.2px, transparent 1.7px),
+        radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.5) 0 0.5px, transparent 1.3px),
+        radial-gradient(circle at 71% 26%, rgba(255, 255, 255, 0.45) 0 0.5px, transparent 1.3px),
+        linear-gradient(160deg, #07061a 0%, #120f33 55%, #1d1652 100%);
+}
+
+.tablet-tela[data-tema='noturno'] .menu-iniciar-coluna-painel.expandida {
+    background-color: rgba(10, 8, 30, 0.98);
+}
+
+.tablet-tela[data-tema='noturno'] .menu-iniciar-popup {
+    background: rgba(14, 11, 38, 0.97);
+}
+
+/* ---------- PixelOS (1ª passada): mata escura em faixas, borda creme e destaque no amarelo do sol ---------- */
+.tablet-tela[data-tema='pixel'] .menu-iniciar {
+    --cor-destaque-sistema: #ffd166;
+    --cor-destaque-secundaria-sistema: #fff3b0;
+    --cor-borda-neon-sistema: #f6e7a1;
+    --cor-hover-sistema: rgba(255, 243, 176, 0.16);
+    background: linear-gradient(to bottom, #24572a 0 34%, #1f4d26 34% 67%, #1a4321 67% 100%);
+    box-shadow: none;
+    border-width: 2px;
+    /* cantos de cima em degraus de pixel (como o papel do Config): o recorte tira a quina e os degraus da borda
+       são desenhados no ::before/::after */
+    clip-path: polygon(
+        0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0,
+        calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px,
+        100% 100%, 0 100%
+    );
+}
+
+/* os degraus da borda: um quadradinho de 2px e a sombra dele um degrau abaixo, para dentro */
+.tablet-tela[data-tema='pixel'] .menu-iniciar::before,
+.tablet-tela[data-tema='pixel'] .menu-iniciar::after {
+    content: '';
+    position: absolute;
+    z-index: 10;
+    top: 0;
+    width: 2px;
+    height: 2px;
+    background: var(--cor-borda-neon-sistema);
+    pointer-events: none;
+}
+
+.tablet-tela[data-tema='pixel'] .menu-iniciar::before {
+    left: 2px;
+    box-shadow: -2px 2px 0 var(--cor-borda-neon-sistema);
+}
+
+.tablet-tela[data-tema='pixel'] .menu-iniciar::after {
+    right: 2px;
+    box-shadow: 2px 2px 0 var(--cor-borda-neon-sistema);
+}
+
+.tablet-tela[data-tema='pixel'] .menu-iniciar-coluna-painel.expandida,
+.tablet-tela[data-tema='pixel'] .menu-iniciar-popup {
+    background: #1f4d26;
+}
+
+.tablet-tela[data-tema='pixel'] .menu-iniciar .menu-iniciar-bloco {
+    background: #3f9a45;
+    border-radius: 0;
+    box-shadow: inset 0 0 0 2px #2b2340;
+}
+
+.tablet-tela[data-tema='pixel'] .menu-iniciar .menu-iniciar-bloco:hover {
+    background: #55b83a;
+}
+
+/* rolagem da lista: barrinha fina e quadrada em creme, sem trilho, no lugar da barra neon */
+.tablet-tela[data-tema='pixel'] .menu-iniciar-lista::-webkit-scrollbar {
+    width: 4px;
+}
+
+.tablet-tela[data-tema='pixel'] .menu-iniciar-lista::-webkit-scrollbar-track {
+    background: transparent;
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='pixel'] .menu-iniciar-lista::-webkit-scrollbar-thumb {
+    background: #f6e7a1;
+    border: 0;
+    border-radius: 0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .tablet-tela[data-tema='pixel'] .menu-iniciar-lista {
+        scrollbar-color: #f6e7a1 transparent;
+    }
+}
+
+/* blocos: roxo profundo → lilás, com brilho lilás no hover */
+.tablet-tela[data-tema='noturno'] .menu-iniciar .menu-iniciar-bloco {
+    background: linear-gradient(135deg, rgba(65, 51, 133, 0.6), rgba(138, 120, 255, 0.3));
+}
+
+.tablet-tela[data-tema='noturno'] .menu-iniciar .menu-iniciar-bloco:hover {
+    box-shadow: 0 0 8px rgba(138, 120, 255, 0.55);
+}
+
+/* rolagem da lista: barrinha fina de uma cor só (roxo quase preto), sem trilho, no lugar da barra neon */
+.tablet-tela[data-tema='noturno'] .menu-iniciar-lista::-webkit-scrollbar {
+    width: 4px;
+}
+
+.tablet-tela[data-tema='noturno'] .menu-iniciar-lista::-webkit-scrollbar-track {
+    background: transparent;
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='noturno'] .menu-iniciar-lista::-webkit-scrollbar-thumb {
+    background: #1f1739;
+    border: 0;
+    border-radius: 2px;
+}
+
+/* hover levinho: só clareia um pouco */
+.tablet-tela[data-tema='noturno'] .menu-iniciar-lista::-webkit-scrollbar-thumb:hover {
+    background: #362a62;
+    border: 0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .tablet-tela[data-tema='noturno'] .menu-iniciar-lista {
+        scrollbar-color: #1f1739 transparent;
+    }
+}

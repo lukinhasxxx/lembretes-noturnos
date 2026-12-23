@@ -1,0 +1,58 @@
+.wrapper-upload {
+position: relative;
+width: 150px;
+height: 54px;
+margin-left: 15%;
+}
+
+
+.wrapper-upload .imagem-upload {
+position: absolute;
+cursor: pointer;
+position: absolute;
+width: 70px;
+height: auto;
+}
+
+.wrapper-upload .imagem-upload:hover{
+transform: scale(1.05);
+filter: drop-shadow(3px 1px 2px rgba(174, 0, 255, 0.7));
+transition: transform 0.25s, box-shadow 0.25s;
+}
+
+
+
+.wrapper-upload .previa-wallpaper {
+margin-left: 200px;
+margin-top: -8%;
+height: 110px;
+width: 180px;
+border-radius: 45px;
+}
+
+/* "↺ Padrão": botãozinho discreto de texto à direita da prévia; a borda só aparece no hover */
+.wrapper-upload .botao-wallpaper-padrao {
+position: absolute;
+left: 395px;
+top: 40px;
+padding: 3px 8px;
+border: 1px solid transparent;
+border-radius: 6px;
+background: none;
+color: #5b5f7a;
+font-size: 12px;
+white-space: nowrap;
+cursor: pointer;
+transition: border-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.wrapper-upload .botao-wallpaper-padrao:hover {
+border-color: #8a00ff;
+color: #3a1d6e;
+}
+
+.wrapper-upload .botao-upload {
+display: none; 
+width: 146px;
+height: 50px;
+}

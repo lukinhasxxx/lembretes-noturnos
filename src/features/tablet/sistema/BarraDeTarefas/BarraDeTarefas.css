@@ -1,0 +1,256 @@
+.tablet-tela .barra-de-tarefas {
+    /* a barra tem 36px e passa 4px do fim da tela (é o lugar original dela, com os ícones na altura certa). Presa
+       pelo fim da tela, e não por uma % de cima: com "top: 91.7%" ela só fechava certinho numa tela de ~385px de
+       altura; assim fica certa em qualquer altura.
+       Os botões só pintam o hover na parte que aparece (ver BotaoBarraDeTarefas.css) */
+    --sobra-barra-de-tarefas: 4px;
+    position: absolute;
+    bottom: calc(-1 * var(--sobra-barra-de-tarefas));
+    left: 0;
+    width: 100%;
+    height: var(--altura-barra-de-tarefas);
+    display: flex;
+    background-color: rgba(0, 0, 0, 0.01);
+}
+
+/* tema noturno: o "aero" transparente ganha um véu azul-noite leve (mais escuro embaixo), e o wallpaper
+   continua aparecendo por trás. Sem backdrop-filter: dentro do modal escalado ele dava problema (ver MenuIniciar.css) */
+.tablet-tela[data-tema='noturno'] .barra-de-tarefas {
+    --cor-hover-sistema: rgba(138, 120, 255, 0.22);
+    --cor-texto-sistema: #e6e3ff;
+    /* pop-ups da bandeja (calendário, wi-fi, notificações...) no mesmo céu lilás do menu iniciar */
+    --cor-destaque-sistema: #b9a8ff;
+    --cor-destaque-secundaria-sistema: #c9bfff;
+    --cor-borda-neon-sistema: rgba(138, 120, 255, 0.45);
+    --cor-fundo-menu-iniciar: rgba(14, 11, 38, 0.97);
+    background: linear-gradient(to top, rgba(7, 6, 26, 0.55), rgba(18, 15, 51, 0.32));
+}
+
+/* PixelOS (provisório, até o visual dele): o wallpaper é claro, então a barra ganha um véu verde-mata para os
+   ícones brancos aparecerem, e o hover vira um claro translúcido (o cinza escuro do padrão virava um bloco) */
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas {
+    --cor-hover-sistema: rgba(255, 255, 255, 0.2);
+    /* pop-ups da bandeja nas cores do menu iniciar: mata escura, borda creme, destaque no amarelo do sol */
+    --cor-destaque-sistema: #ffd166;
+    --cor-destaque-secundaria-sistema: #fff3b0;
+    --cor-borda-neon-sistema: #f6e7a1;
+    --cor-fundo-menu-iniciar: #1f4d26;
+    background: linear-gradient(to top, rgba(10, 32, 16, 0.6), rgba(10, 32, 16, 0.35));
+}
+
+/* PixelOS: pop-ups da bandeja (bateria, wi-fi, som, idioma, calendário, notificações) com a mesma moldura do menu
+   iniciar: mata em faixas e borda creme com os cantos de cima em degraus. O fundo e a borda vão num ::before
+   recortado (e não no pop-up), porque o recorte no próprio pop-up cortaria a dica do idioma, que fica acima dele */
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .painel-bandeja,
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .calendario,
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .balao-notificacao {
+    background: none;
+    border-color: transparent;
+    border-width: 2px;
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .painel-bandeja::before,
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .calendario::before,
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .balao-notificacao::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -2px -2px 0;
+    background: linear-gradient(to bottom, #24572a 0 34%, #1f4d26 34% 67%, #1a4321 67% 100%);
+    border: 2px solid var(--cor-borda-neon-sistema);
+    border-bottom: none;
+    clip-path: polygon(
+        0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0,
+        calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px,
+        100% 100%, 0 100%
+    );
+    pointer-events: none;
+}
+
+/* o balão flutua acima da barra: tem borda embaixo também */
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .balao-notificacao::before {
+    inset: -2px;
+    border-bottom: 2px solid var(--cor-borda-neon-sistema);
+}
+
+/* os degraus da borda: 4 quadradinhos de 2px, dois em cada canto de cima */
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .painel-bandeja::after,
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .calendario::after,
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas .balao-notificacao::after {
+    --degrau: linear-gradient(var(--cor-borda-neon-sistema), var(--cor-borda-neon-sistema));
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    left: -2px;
+    height: 6px;
+    background:
+        var(--degrau) 4px 2px / 2px 2px no-repeat,
+        var(--degrau) 2px 4px / 2px 2px no-repeat,
+        var(--degrau) right 4px top 2px / 2px 2px no-repeat,
+        var(--degrau) right 2px top 4px / 2px 2px no-repeat;
+    pointer-events: none;
+}
+
+/* a barra passa 4px do fim da tela, mas esses 4px aparecem (por cima da borda do tablet), então o hover vai até lá
+   embaixo em todos os temas, senão ele parece "voando" (os ícones ficam no mesmo lugar: a altura cresce 4px e o
+   padding de cima sai) */
+.tablet-tela .barra-de-tarefas .botao-barra-de-tarefas,
+.tablet-tela .barra-de-tarefas .botao-mostrar-area-de-trabalho {
+    height: var(--altura-barra-de-tarefas);
+    padding-top: 0;
+}
+
+/* ícones brancos da barra (voltar e bandeja) pintados de lilás, com um brilho leve.
+   Os ícones dos apps abertos ficam com as cores deles */
+.tablet-tela[data-tema='noturno'] .barra-de-tarefas > .botao-barra-de-tarefas img,
+.tablet-tela[data-tema='noturno'] .barra-de-tarefas-bandeja .botao-barra-de-tarefas img {
+    filter: brightness(0) invert(78%) sepia(38%) saturate(1400%) hue-rotate(203deg) brightness(104%)
+        drop-shadow(0 0 3px rgba(185, 140, 255, 0.55));
+}
+
+.tablet-tela[data-tema='noturno'] .barra-de-tarefas-bandeja .botao-barra-de-tarefas {
+    text-shadow: 0 0 6px rgba(185, 140, 255, 0.45);
+}
+
+/* luz que segue o mouse (posição em --luz-x/--luz-y, ver BarraDeTarefas.js): ilumina só a volta do cursor, na cor de
+   cada tema. Fica por cima dos botões (é o primeiro filho posicionado, os pop-ups vêm depois e ficam por cima dela),
+   mas não pega clique. Acende e apaga devagar ao entrar e sair da barra */
+.tablet-tela .barra-de-tarefas-luz {
+    --luz-cor: 110, 240, 255;
+    position: absolute;
+    inset: 0;
+    /* o círculo de blocos do PixelOS não passa para fora da barra */
+    overflow: hidden;
+    background: radial-gradient(circle 40px at var(--luz-x, -100px) var(--luz-y, -100px),
+        rgba(var(--luz-cor), 0.36), rgba(var(--luz-cor), 0.12) 45%, transparent 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease-out;
+}
+
+.tablet-tela .barra-de-tarefas.com-luz .barra-de-tarefas-luz {
+    opacity: 1;
+}
+
+/* CyberOS: o ciano do neon com a borda puxando para o violeta, e um fio aceso no alto da barra, só em cima do cursor */
+.tablet-tela[data-tema='padrao'] .barra-de-tarefas-luz {
+    background:
+        radial-gradient(circle 70px at var(--luz-x, -100px) 0, rgb(150, 248, 255), transparent 100%) top / 100% 1.5px no-repeat,
+        radial-gradient(circle 40px at var(--luz-x, -100px) var(--luz-y, -100px),
+            rgba(110, 240, 255, 0.36), rgba(185, 140, 255, 0.14) 45%, transparent 100%);
+}
+
+/* NightOS: luar lilás, um pouco mais largo e com o miolo quase branco */
+.tablet-tela[data-tema='noturno'] .barra-de-tarefas-luz {
+    --luz-cor: 185, 140, 255;
+    background: radial-gradient(circle 46px at var(--luz-x, -100px) var(--luz-y, -100px),
+        rgba(230, 220, 255, 0.36), rgba(var(--luz-cor), 0.18) 40%, transparent 100%);
+}
+
+/* PixelOS: um círculo de luz feito de blocos de 4px (pixel art), em 3 tons do miolo para fora, andando de 4 em 4px.
+   É um bloco só (o do meio) e os outros são sombras dele; acende/apaga sem fade */
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas-luz {
+    background: none;
+    transition: none;
+}
+
+.tablet-tela[data-tema='pixel'] .barra-de-tarefas-luz::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--luz-x, -100px) - 2px);
+    top: calc(var(--luz-y, -100px) - 2px);
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 243, 176, 0.3);
+    box-shadow:
+        -8px -20px rgba(255, 209, 102, 0.08), -4px -20px rgba(255, 209, 102, 0.08), 0px -20px rgba(255, 209, 102, 0.08), 4px -20px rgba(255, 209, 102, 0.08),
+        8px -20px rgba(255, 209, 102, 0.08), -12px -16px rgba(255, 209, 102, 0.08), -8px -16px rgba(255, 209, 102, 0.08), -4px -16px rgba(255, 209, 102, 0.08),
+        0px -16px rgba(255, 209, 102, 0.08), 4px -16px rgba(255, 209, 102, 0.08), 8px -16px rgba(255, 209, 102, 0.08), 12px -16px rgba(255, 209, 102, 0.08),
+        -16px -12px rgba(255, 209, 102, 0.08), -12px -12px rgba(255, 209, 102, 0.08), -8px -12px rgba(255, 209, 102, 0.08), -4px -12px rgba(255, 209, 102, 0.18),
+        0px -12px rgba(255, 209, 102, 0.18), 4px -12px rgba(255, 209, 102, 0.18), 8px -12px rgba(255, 209, 102, 0.08), 12px -12px rgba(255, 209, 102, 0.08),
+        16px -12px rgba(255, 209, 102, 0.08), -20px -8px rgba(255, 209, 102, 0.08), -16px -8px rgba(255, 209, 102, 0.08), -12px -8px rgba(255, 209, 102, 0.08),
+        -8px -8px rgba(255, 209, 102, 0.18), -4px -8px rgba(255, 209, 102, 0.18), 0px -8px rgba(255, 209, 102, 0.18), 4px -8px rgba(255, 209, 102, 0.18),
+        8px -8px rgba(255, 209, 102, 0.18), 12px -8px rgba(255, 209, 102, 0.08), 16px -8px rgba(255, 209, 102, 0.08), 20px -8px rgba(255, 209, 102, 0.08),
+        -20px -4px rgba(255, 209, 102, 0.08), -16px -4px rgba(255, 209, 102, 0.08), -12px -4px rgba(255, 209, 102, 0.18), -8px -4px rgba(255, 209, 102, 0.18),
+        -4px -4px rgba(255, 243, 176, 0.3), 0px -4px rgba(255, 243, 176, 0.3), 4px -4px rgba(255, 243, 176, 0.3), 8px -4px rgba(255, 209, 102, 0.18),
+        12px -4px rgba(255, 209, 102, 0.18), 16px -4px rgba(255, 209, 102, 0.08), 20px -4px rgba(255, 209, 102, 0.08), -20px 0px rgba(255, 209, 102, 0.08),
+        -16px 0px rgba(255, 209, 102, 0.08), -12px 0px rgba(255, 209, 102, 0.18), -8px 0px rgba(255, 209, 102, 0.18), -4px 0px rgba(255, 243, 176, 0.3),
+        4px 0px rgba(255, 243, 176, 0.3), 8px 0px rgba(255, 209, 102, 0.18), 12px 0px rgba(255, 209, 102, 0.18), 16px 0px rgba(255, 209, 102, 0.08),
+        20px 0px rgba(255, 209, 102, 0.08), -20px 4px rgba(255, 209, 102, 0.08), -16px 4px rgba(255, 209, 102, 0.08), -12px 4px rgba(255, 209, 102, 0.18),
+        -8px 4px rgba(255, 209, 102, 0.18), -4px 4px rgba(255, 243, 176, 0.3), 0px 4px rgba(255, 243, 176, 0.3), 4px 4px rgba(255, 243, 176, 0.3),
+        8px 4px rgba(255, 209, 102, 0.18), 12px 4px rgba(255, 209, 102, 0.18), 16px 4px rgba(255, 209, 102, 0.08), 20px 4px rgba(255, 209, 102, 0.08),
+        -20px 8px rgba(255, 209, 102, 0.08), -16px 8px rgba(255, 209, 102, 0.08), -12px 8px rgba(255, 209, 102, 0.08), -8px 8px rgba(255, 209, 102, 0.18),
+        -4px 8px rgba(255, 209, 102, 0.18), 0px 8px rgba(255, 209, 102, 0.18), 4px 8px rgba(255, 209, 102, 0.18), 8px 8px rgba(255, 209, 102, 0.18),
+        12px 8px rgba(255, 209, 102, 0.08), 16px 8px rgba(255, 209, 102, 0.08), 20px 8px rgba(255, 209, 102, 0.08), -16px 12px rgba(255, 209, 102, 0.08),
+        -12px 12px rgba(255, 209, 102, 0.08), -8px 12px rgba(255, 209, 102, 0.08), -4px 12px rgba(255, 209, 102, 0.18), 0px 12px rgba(255, 209, 102, 0.18),
+        4px 12px rgba(255, 209, 102, 0.18), 8px 12px rgba(255, 209, 102, 0.08), 12px 12px rgba(255, 209, 102, 0.08), 16px 12px rgba(255, 209, 102, 0.08),
+        -12px 16px rgba(255, 209, 102, 0.08), -8px 16px rgba(255, 209, 102, 0.08), -4px 16px rgba(255, 209, 102, 0.08), 0px 16px rgba(255, 209, 102, 0.08),
+        4px 16px rgba(255, 209, 102, 0.08), 8px 16px rgba(255, 209, 102, 0.08), 12px 16px rgba(255, 209, 102, 0.08), -8px 20px rgba(255, 209, 102, 0.08),
+        -4px 20px rgba(255, 209, 102, 0.08), 0px 20px rgba(255, 209, 102, 0.08), 4px 20px rgba(255, 209, 102, 0.08), 8px 20px rgba(255, 209, 102, 0.08);
+}
+
+/* não é posicionada: o menu iniciar (absolute) se posiciona pela barra inteira */
+.barra-de-tarefas-area-menu-iniciar {
+    display: flex;
+}
+
+/* idem para os pop-ups da bandeja (calendário, wi-fi...), que se posicionam pela barra (colados à direita) */
+.barra-de-tarefas-area-painel {
+    display: flex;
+}
+
+.barra-de-tarefas-apps-abertos {
+    display: flex;
+    /* mais um vão de 3px entre os apps, além do respiro de cada um */
+    gap: 3px;
+    margin-left: 10px;
+}
+
+/* apps abertos: hover 34px de largura (3px menor de cada lado que o padrão de 40px) e 2px de respiro de cada
+   lado (4px entre um ícone e outro, 7px com o vão) */
+.barra-de-tarefas-apps-abertos .botao-barra-de-tarefas {
+    width: calc(var(--largura-padrao-botao-barra-de-tarefas) - 6px);
+    margin: 0 2px;
+}
+
+/* o app da janela da frente: um claro leve subindo da parte de baixo do botão, com um filete embaixo
+   (como o risquinho do Windows) */
+.barra-de-tarefas-apps-abertos .botao-barra-de-tarefas.na-frente {
+    background-image: linear-gradient(to top, rgba(255, 255, 255, 0.16), transparent 55%);
+    box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.5);
+}
+
+.barra-de-tarefas-bandeja {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* "mostrar área de trabalho": a faixinha de 9px no canto direito (o mesmo espaço que já sobrava ali),
+   colada no botão de notificações; um fio na esquerda e o hover do sistema, como no Windows */
+.barra-de-tarefas-bandeja .botao-mostrar-area-de-trabalho {
+    all: unset;
+    box-sizing: border-box;
+    width: 9px;
+    /* só a parte da barra que aparece na tela */
+    height: calc(var(--altura-barra-de-tarefas) - var(--sobra-barra-de-tarefas, 0px));
+    margin-left: -8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.18);
+    transition: background-color 0.15s;
+}
+
+.barra-de-tarefas-bandeja .botao-mostrar-area-de-trabalho:hover {
+    background-color: var(--cor-hover-sistema);
+}
+
+.barra-de-tarefas-bandeja .botao-mostrar-area-de-trabalho:active {
+    background-color: var(--cor-hover-sistema);
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.08);
+}
+
+/* no Windows o botão de notificações fica um pouco separado do relógio */
+.barra-de-tarefas-bandeja .botao-notificacoes {
+    margin-left: 12px;
+}

@@ -1,0 +1,75 @@
+/* menu do botão direito: caixinha no estilo do menu iniciar de cada tema, por cima de tudo (até da barra) */
+.menu-de-contexto {
+    position: absolute;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    min-width: 168px;
+    padding: 4px;
+    border: 1px solid var(--cor-borda-neon-sistema);
+    background: var(--cor-fundo-menu-iniciar);
+    color: var(--cor-texto-sistema);
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    user-select: none;
+    animation: menu-de-contexto-abrindo 0.12s ease-out;
+}
+
+.menu-de-contexto button {
+    all: unset;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    cursor: default;
+}
+
+.menu-de-contexto button:hover,
+.menu-de-contexto button:focus-visible {
+    background-color: var(--cor-hover-sistema);
+    box-shadow: inset 2px 0 0 var(--cor-destaque-sistema);
+}
+
+.menu-de-contexto img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+/* item sem ícone fica alinhado com os que têm */
+.menu-de-contexto button:not(:has(img)) span {
+    margin-left: 24px;
+}
+
+.menu-de-contexto hr {
+    width: 100%;
+    height: 1px;
+    margin: 3px 0;
+    border: 0;
+    background: var(--cor-borda-neon-sistema);
+    opacity: 0.6;
+}
+
+@keyframes menu-de-contexto-abrindo {
+    from { opacity: 0; translate: 0 -3px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+
+.tablet-tela[data-tema='noturno'] .menu-de-contexto {
+    --cor-destaque-sistema: #b9a8ff;
+    --cor-borda-neon-sistema: rgba(138, 120, 255, 0.45);
+    --cor-hover-sistema: rgba(138, 120, 255, 0.18);
+    background: linear-gradient(160deg, #0b0924 0%, #120f33 100%);
+}
+
+.tablet-tela[data-tema='pixel'] .menu-de-contexto {
+    --cor-destaque-sistema: #ffd166;
+    --cor-borda-neon-sistema: #f6e7a1;
+    --cor-hover-sistema: rgba(255, 243, 176, 0.16);
+    border-width: 2px;
+    background: #1f4d26;
+    color: #fdf6d8;
+    box-shadow: 4px 4px 0 rgba(4, 18, 10, 0.6);
+    animation-timing-function: steps(2);
+}

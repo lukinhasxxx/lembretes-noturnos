@@ -1,0 +1,246 @@
+/* TESTE (22/12): app genérico dos pacotes de tema. Mesmo tamanho do Varanda (665x319 abaixo da barra da janela).
+   Usa as cores do Config (--config-*), então já muda junto com o tema do sistema e com o pacote em uso */
+.pacotes-titulo-janela {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    margin-left: 10px;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+}
+
+.tablet-tela .janela-pacotes .window-bar .pacotes-titulo-janela img {
+    width: 16px;
+    height: 16px;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+    cursor: inherit;
+}
+
+.pacotes-titulo-janela p {
+    margin: 0;
+}
+
+.pacotes-corpo {
+    --config-destaque: #6a4cff;
+    --config-texto-suave: #5d5778;
+    --config-cartao: rgba(255, 255, 255, 0.55);
+    --config-borda: rgba(75, 47, 214, 0.25);
+
+    display: grid;
+    grid-template-columns: 210px 1fr;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 665px;
+    height: 319px;
+    padding: 14px;
+    background: linear-gradient(160deg, #d9d3f8 0%, #c9c3f0 45%, #b9eef0 100%);
+    color: #2a1d80;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+    user-select: none;
+}
+
+.tablet-tela[data-tema='noturno'] .pacotes-corpo {
+    --config-destaque: #b98cff;
+    --config-texto-suave: #9d97cf;
+    --config-cartao: rgba(138, 120, 255, 0.1);
+    --config-borda: rgba(185, 140, 255, 0.35);
+    background: linear-gradient(160deg, #0d0b24 0%, #15123a 100%);
+    color: #e6dcff;
+}
+
+.tablet-tela[data-tema='pixel'] .pacotes-corpo {
+    --config-destaque: #ffd166;
+    --config-texto-suave: #c8d8a8;
+    --config-cartao: rgba(255, 243, 176, 0.08);
+    --config-borda: rgba(246, 231, 161, 0.45);
+    background: #1f4d26;
+    color: #fff7d6;
+}
+
+.pacotes-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+}
+
+.pacotes-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--config-borda);
+    border-radius: 8px;
+    background: var(--config-cartao);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pacotes-item.escolhido {
+    border-color: var(--config-destaque);
+    box-shadow: 0 0 0 1px var(--config-destaque);
+}
+
+.pacotes-item-nome {
+    font-weight: 600;
+}
+
+.pacotes-item-estado {
+    color: var(--config-texto-suave);
+    font-size: 11px;
+}
+
+.pacotes-item-cores {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 3px;
+}
+
+.pacotes-item-cores i,
+.pacotes-amostra i {
+    display: block;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.pacotes-item-cores i {
+    width: 14px;
+    height: 8px;
+}
+
+.pacotes-detalhe {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--config-borda);
+    border-radius: 10px;
+    background: var(--config-cartao);
+}
+
+.pacotes-detalhe h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.pacotes-detalhe p {
+    margin: 0;
+}
+
+.pacotes-autor,
+.pacotes-origem,
+.pacotes-dica {
+    color: var(--config-texto-suave);
+}
+
+.pacotes-origem {
+    overflow: hidden;
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.pacotes-amostra {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.pacotes-amostra i {
+    height: 22px;
+}
+
+.pacotes-progresso p {
+    margin-top: 3px;
+    color: var(--config-texto-suave);
+    font-size: 11px;
+}
+
+.pacotes-barra {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--config-destaque) 18%, transparent);
+}
+
+.pacotes-barra span {
+    display: block;
+    height: 100%;
+    background: var(--config-destaque);
+    transition: width 0.15s linear;
+}
+
+.pacotes-erro {
+    color: #e5484d;
+}
+
+.pacotes-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.pacotes-botao {
+    padding: 6px 12px;
+    border: 1px solid var(--config-destaque);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pacotes-botao.principal {
+    background: var(--config-destaque);
+    color: #fff;
+    font-weight: 600;
+}
+
+.pacotes-botao:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.tablet-tela[data-tema='pixel'] :is(.pacotes-item, .pacotes-detalhe, .pacotes-botao, .pacotes-amostra i, .pacotes-item-cores i) {
+    border-radius: 0;
+}
+
+/* aberto fora do CustomOS: avisa e oferece trocar */
+.pacotes-aviso {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px dashed var(--config-destaque, currentColor);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--config-destaque, #888) 10%, transparent);
+}
+
+.pacotes-aviso p {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.pacotes-ocupado {
+    animation: pacotes-piscar 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes pacotes-piscar {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+}

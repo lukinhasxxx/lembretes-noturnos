@@ -1,0 +1,647 @@
+/* Arquivos: janela flutuante (no meio da tela, arrastável pela barra; a tela de antes fica atrás). Endereço em
+   cima, pastas na esquerda, conteúdo no meio e a barrinha de status embaixo. As cores de cada tema ficam nas
+   variáveis --arquivos-* (lá embaixo) */
+.janela-arquivos {
+    position: absolute;
+    z-index: 6;
+    isolation: isolate;
+    width: 540px;
+    overflow: hidden;
+    border: 1px solid var(--arquivos-borda-janela, rgba(42, 29, 128, 0.35));
+    box-shadow: 0 12px 30px rgba(10, 6, 40, 0.45);
+}
+
+.arquivos-alca {
+    cursor: grab;
+    touch-action: none;
+}
+
+/* maximizada: a tela toda acima da barra de tarefas (32px que aparecem dela), sem borda; o corpo estica */
+.janela-arquivos.maximizada {
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100% - 32px);
+    border: none;
+    box-shadow: none;
+}
+
+.janela-arquivos.maximizada .arquivos-alca {
+    cursor: default;
+}
+
+.janela-arquivos.maximizada .arquivos-corpo {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+}
+
+.arquivos-alca:active {
+    cursor: grabbing;
+}
+
+.arquivos-titulo-janela {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    margin-left: 10px;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+}
+
+/* o ícone do título não é botão (os do PixelOS pegam toda imagem da barra) */
+.tablet-tela .janela-arquivos .window-bar .arquivos-titulo-janela img {
+    width: 16px;
+    height: 16px;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+    cursor: inherit;
+}
+
+.arquivos-titulo-janela p {
+    margin: 0;
+}
+
+.arquivos-corpo {
+    --arquivos-fundo: rgb(215, 218, 243);
+    --arquivos-lateral: rgba(255, 255, 255, 0.35);
+    --arquivos-texto: #2a1d80;
+    --arquivos-suave: #5d5778;
+    --arquivos-borda: rgba(75, 47, 214, 0.22);
+    --arquivos-destaque: #6a4cff;
+    --arquivos-pasta: #8fd8ff;
+    --arquivos-pasta-aba: #6a9cff;
+
+    display: flex;
+    flex-direction: column;
+    height: 290px;
+    background: var(--arquivos-fundo);
+    color: var(--arquivos-texto);
+    font-family: var(--fonte-sistema);
+    font-size: 11.5px;
+    user-select: none;
+}
+
+/* ---------- endereço ---------- */
+.arquivos-navegacao {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--arquivos-borda);
+}
+
+.arquivos-botao-nav {
+    all: unset;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.arquivos-botao-nav:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--arquivos-destaque) 14%, transparent);
+}
+
+.arquivos-botao-nav:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.arquivos-endereco {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    height: 22px;
+    margin-left: 4px;
+    padding: 0 6px;
+    overflow: hidden;
+    border: 1px solid var(--arquivos-borda);
+    border-radius: 4px;
+    background: var(--arquivos-lateral);
+    white-space: nowrap;
+}
+
+.arquivos-endereco button {
+    all: unset;
+    padding: 1px 3px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.arquivos-endereco button:hover {
+    background: color-mix(in srgb, var(--arquivos-destaque) 14%, transparent);
+}
+
+.arquivos-separador {
+    margin: 0 2px;
+    font-style: normal;
+    color: var(--arquivos-suave);
+}
+
+/* ---------- pastas na esquerda + conteúdo ---------- */
+.arquivos-meio {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.arquivos-lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 128px;
+    padding: 6px 4px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--arquivos-borda);
+    background: var(--arquivos-lateral);
+}
+
+.arquivos-lateral button {
+    all: unset;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.arquivos-lateral button:hover {
+    background: color-mix(in srgb, var(--arquivos-destaque) 12%, transparent);
+}
+
+.arquivos-lateral button.ativa {
+    background: color-mix(in srgb, var(--arquivos-destaque) 22%, transparent);
+    font-weight: 600;
+}
+
+.arquivos-lateral .arquivos-icone-pasta {
+    width: 16px;
+    height: 13px;
+}
+
+.arquivos-conteudo {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 4px;
+    padding: 8px;
+    overflow-y: auto;
+    outline: none;
+    scrollbar-width: thin;
+}
+
+.arquivos-item {
+    all: unset;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    width: 86px;
+    padding: 6px 4px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: default;
+}
+
+.arquivos-item:hover {
+    background: color-mix(in srgb, var(--arquivos-destaque) 10%, transparent);
+}
+
+.arquivos-item.selecionado {
+    border-color: color-mix(in srgb, var(--arquivos-destaque) 55%, transparent);
+    background: color-mix(in srgb, var(--arquivos-destaque) 20%, transparent);
+}
+
+.arquivos-item-icone {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 40px;
+}
+
+.arquivos-item-nome {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.25;
+    text-align: center;
+    word-break: break-word;
+}
+
+/* "em uso" / "tocando": etiqueta pequena no canto */
+.arquivos-em-uso {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: var(--arquivos-destaque);
+    color: var(--arquivos-fundo);
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 13px;
+}
+
+/* ---------- ícones ---------- */
+.arquivos-icone-pasta {
+    width: 40px;
+    height: 32px;
+}
+
+.arquivos-icone-pasta .aba {
+    fill: var(--arquivos-pasta-aba);
+}
+
+.arquivos-icone-pasta .frente {
+    fill: var(--arquivos-pasta);
+}
+
+.arquivos-icone-app {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+/* atalho: a setinha no canto, como no Windows */
+.arquivos-item.atalho .arquivos-item-icone::after {
+    content: '↗';
+    position: absolute;
+    top: 30px;
+    left: 26px;
+    display: grid;
+    place-items: center;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background: #fff;
+    color: #2a1d80;
+    font-size: 9px;
+    line-height: 1;
+    box-shadow: 0 0 0 1px rgba(42, 29, 128, 0.35);
+}
+
+.arquivos-miniatura {
+    width: 48px;
+    height: 30px;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px var(--arquivos-borda), 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.arquivos-icone-musica {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 36px;
+    border-radius: 3px 10px 3px 3px;
+    background: color-mix(in srgb, var(--arquivos-destaque) 16%, var(--arquivos-fundo));
+    box-shadow: inset 0 0 0 1px var(--arquivos-borda);
+}
+
+.arquivos-icone-musica svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--arquivos-destaque);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.arquivos-icone-musica svg circle {
+    fill: var(--arquivos-destaque);
+}
+
+/* tocando agora: 3 barrinhas subindo e descendo */
+.arquivos-equalizador {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+}
+
+.arquivos-equalizador i {
+    width: 4px;
+    height: 100%;
+    background: var(--arquivos-destaque);
+    transform-origin: bottom;
+    animation: arquivos-equalizador 0.9s ease-in-out infinite;
+}
+
+.arquivos-equalizador i:nth-child(2) { animation-delay: -0.3s; }
+.arquivos-equalizador i:nth-child(3) { animation-delay: -0.6s; }
+
+@keyframes arquivos-equalizador {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+}
+
+/* o logo de cada tema no tamanho do ícone */
+.arquivos-icone-tema {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #0b1a33;
+}
+
+.arquivos-icone-tema.noturno {
+    background: #0b0924;
+}
+
+.arquivos-icone-tema.pixel {
+    border-radius: 0;
+    background: #1f4d26;
+}
+
+.arquivos-icone-tema.terminal {
+    background: #0d1114;
+    box-shadow: inset 0 0 0 1px rgba(143, 214, 148, 0.45);
+}
+
+.arquivos-icone-prompt {
+    color: #8fd694;
+    font-family: 'Share Tech Mono', Consolas, monospace;
+    font-size: 15px;
+}
+
+.arquivos-icone-tema svg,
+.arquivos-icone-tema .lua-iniciar {
+    width: 24px;
+    height: 24px;
+}
+
+/* ---------- Músicas: em lista (nome comprido, como "Detalhes" do Windows) ---------- */
+.arquivos-conteudo.em-lista {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 1px;
+}
+
+.arquivos-conteudo.em-lista .arquivos-item {
+    flex-direction: row;
+    gap: 8px;
+    width: 100%;
+    padding: 2px 6px;
+}
+
+.arquivos-conteudo.em-lista .arquivos-item-icone {
+    width: 22px;
+    height: 24px;
+}
+
+.arquivos-conteudo.em-lista .arquivos-icone-musica {
+    width: 18px;
+    height: 22px;
+    border-radius: 2px 6px 2px 2px;
+}
+
+.arquivos-conteudo.em-lista .arquivos-icone-musica svg {
+    width: 12px;
+    height: 12px;
+}
+
+.arquivos-conteudo.em-lista .arquivos-equalizador {
+    height: 10px;
+    gap: 1px;
+}
+
+.arquivos-conteudo.em-lista .arquivos-equalizador i {
+    width: 3px;
+}
+
+.arquivos-conteudo.em-lista .arquivos-item-nome {
+    -webkit-line-clamp: 1;
+    text-align: left;
+}
+
+.arquivos-conteudo.em-lista .arquivos-em-uso {
+    position: static;
+    margin-left: auto;
+}
+
+/* ---------- rodapé ---------- */
+.arquivos-rodape {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 10px;
+    border-top: 1px solid var(--arquivos-borda);
+    color: var(--arquivos-suave);
+    font-size: 10.5px;
+}
+
+/* ---------- CyberOS: holograma — pastas em ciano/violeta, escolhido com brilho neon ---------- */
+.tablet-tela[data-tema='padrao'] .arquivos-item.selecionado {
+    border-color: #3dd6ff;
+    box-shadow: 0 0 8px rgba(61, 214, 255, 0.45);
+}
+
+.tablet-tela[data-tema='padrao'] .arquivos-icone-pasta {
+    filter: drop-shadow(0 1px 2px rgba(106, 76, 255, 0.35));
+}
+
+/* ---------- NightOS: céu escuro, pastas lilás com brilho de lua ---------- */
+.tablet-tela[data-tema='noturno'] .janela-arquivos {
+    --arquivos-borda-janela: rgba(185, 140, 255, 0.45);
+    background: #07061a;
+}
+
+.tablet-tela[data-tema='noturno'] .arquivos-titulo-janela {
+    color: #e6e3ff;
+}
+
+.tablet-tela[data-tema='noturno'] .arquivos-corpo {
+    --arquivos-fundo: #0f0c2b;
+    --arquivos-lateral: rgba(138, 120, 255, 0.08);
+    --arquivos-texto: #e6e3ff;
+    --arquivos-suave: #9d97cf;
+    --arquivos-borda: rgba(185, 140, 255, 0.3);
+    --arquivos-destaque: #b98cff;
+    --arquivos-pasta: #b9a8ff;
+    --arquivos-pasta-aba: #7d63d9;
+
+    background:
+        radial-gradient(1px 1px at 18% 30%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 88% 70%, rgba(230, 220, 255, 0.6), transparent),
+        radial-gradient(1px 1px at 46% 86%, rgba(255, 255, 255, 0.35), transparent),
+        linear-gradient(160deg, #0b0924 0%, #120f33 60%, #1a1448 100%);
+}
+
+.tablet-tela[data-tema='noturno'] .arquivos-icone-pasta {
+    filter: drop-shadow(0 0 4px rgba(185, 140, 255, 0.5));
+}
+
+.tablet-tela[data-tema='noturno'] .arquivos-item.selecionado {
+    box-shadow: 0 0 10px rgba(185, 140, 255, 0.35);
+}
+
+/* ---------- PixelOS: mata escura, pastas amarelas de pixel, tudo quadrado ---------- */
+/* (maximizada fica sem a moldura e a sombra: ver .janela-arquivos.maximizada, que vem antes; aqui o :not) */
+.tablet-tela[data-tema='pixel'] .janela-arquivos:not(.maximizada) {
+    border: 2px solid #2b2340;
+    box-shadow: 6px 6px 0 rgba(4, 18, 10, 0.55);
+    background: #1a4321;
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-corpo {
+    --arquivos-fundo: #1f4d26;
+    --arquivos-lateral: rgba(10, 32, 16, 0.35);
+    --arquivos-texto: #fdf6d8;
+    --arquivos-suave: #c8d8a8;
+    --arquivos-borda: rgba(246, 231, 161, 0.4);
+    --arquivos-destaque: #ffd166;
+    --arquivos-pasta: #ffd166;
+    --arquivos-pasta-aba: #e0952e;
+}
+
+/* a pasta sem curvas, em degraus */
+.tablet-tela[data-tema='pixel'] .arquivos-icone-pasta {
+    shape-rendering: crispEdges;
+    filter: drop-shadow(2px 2px 0 #0f2a14);
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-item,
+.tablet-tela[data-tema='pixel'] .arquivos-lateral button,
+.tablet-tela[data-tema='pixel'] .arquivos-endereco,
+.tablet-tela[data-tema='pixel'] .arquivos-endereco button,
+.tablet-tela[data-tema='pixel'] .arquivos-botao-nav,
+.tablet-tela[data-tema='pixel'] .arquivos-em-uso,
+.tablet-tela[data-tema='pixel'] .arquivos-icone-musica,
+.tablet-tela[data-tema='pixel'] .arquivos-miniatura {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-item.selecionado {
+    border: 2px solid #ffd166;
+    padding: 5px 3px;
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-conteudo.em-lista .arquivos-item.selecionado {
+    padding: 1px 5px;
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-em-uso {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    font-weight: normal;
+    line-height: 12px;
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-equalizador i {
+    animation-timing-function: steps(3);
+}
+
+/* ---------- músicas da pessoa: dica, área de soltar e "Tirar da pasta" ---------- */
+.arquivos-meio {
+    position: relative;
+}
+
+/* a dica fica no fim da lista, ocupando a largura toda */
+.arquivos-dica {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 4px;
+    padding: 7px 10px;
+    box-sizing: border-box;
+    border: 1px dashed color-mix(in srgb, var(--arquivos-destaque) 55%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--arquivos-destaque) 8%, transparent);
+    color: var(--arquivos-suave);
+    font-size: 10.5px;
+    line-height: 1.35;
+}
+
+.arquivos-dica b {
+    color: var(--arquivos-destaque);
+}
+
+.arquivos-dica button,
+.arquivos-tirar {
+    all: unset;
+    flex-shrink: 0;
+    padding: 3px 8px;
+    border: 1px solid var(--arquivos-borda);
+    border-radius: 4px;
+    background: var(--arquivos-lateral);
+    color: var(--arquivos-texto);
+    font-size: 10.5px;
+    cursor: pointer;
+}
+
+.arquivos-dica button:hover,
+.arquivos-tirar:hover {
+    border-color: var(--arquivos-destaque);
+}
+
+.arquivos-tirar {
+    margin-left: 8px;
+    padding: 0 6px;
+}
+
+/* arrastando um arquivo por cima: a parte do conteúdo vira um alvo tracejado com o recado no meio */
+.arquivos-soltar-aqui {
+    position: absolute;
+    inset: 6px 6px 6px 134px;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--arquivos-destaque);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--arquivos-fundo) 82%, var(--arquivos-destaque));
+    color: var(--arquivos-destaque);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-dica,
+.tablet-tela[data-tema='pixel'] .arquivos-dica button,
+.tablet-tela[data-tema='pixel'] .arquivos-tirar,
+.tablet-tela[data-tema='pixel'] .arquivos-soltar-aqui {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .arquivos-soltar-aqui {
+    border-style: dashed;
+    border-width: 3px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    font-weight: normal;
+}
+
+/* TTY (o tema sem interface): abre sempre em tela cheia por cima do terminal (sem arrastar), como a maximizada */
+.tablet-tela[data-tema='terminal'] .janela-arquivos {
+    top: 0 !important;
+    left: 0 !important;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100% - 32px);
+    border: none;
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='terminal'] .janela-arquivos .arquivos-corpo {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+}

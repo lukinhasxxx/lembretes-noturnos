@@ -1,0 +1,754 @@
+/* Gerenciador de Tarefas: janela flutuante (menor, no meio da tela, arrastável pela barra; a tela de antes fica
+   atrás), tabela de processos com as colunas do Windows (Nome, Status, CPU, Memória) e o "Finalizar tarefa" no pé.
+   Cores pelas variáveis do Config (--config-*), como os jogos */
+.janela-gerenciador {
+    position: absolute;
+    z-index: 6;
+    isolation: isolate;
+    width: 460px;
+    overflow: hidden;
+    border: 1px solid rgba(42, 29, 128, 0.35);
+    box-shadow: 0 12px 30px rgba(10, 6, 40, 0.45);
+}
+
+/* a barra é a alça de arrastar */
+.gerenciador-alca {
+    cursor: grab;
+    touch-action: none;
+}
+
+.gerenciador-alca:active {
+    cursor: grabbing;
+}
+
+.gerenciador-titulo-janela {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    margin-left: 10px;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+}
+
+/* o ícone do título não é botão: nada da sombra, do zoom e do afundar dos botões da barra (os do PixelOS pegam
+   toda imagem da barra) */
+.tablet-tela .janela-gerenciador .window-bar .gerenciador-titulo-janela img {
+    width: 16px;
+    height: 16px;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+    cursor: inherit;
+}
+
+.gerenciador-titulo-janela p {
+    margin: 0;
+}
+
+.gerenciador-corpo {
+    --config-cartao: rgba(255, 255, 255, 0.55);
+    --config-borda: rgba(75, 47, 214, 0.25);
+    --config-destaque: #6a4cff;
+    --config-brilho: #6a4cff;
+    --config-texto-suave: #5d5778;
+    /* barrinha atrás dos números (mais forte quanto mais usa), como os tons de amarelo do Windows */
+    --gerenciador-uso: 110, 240, 255;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 268px;
+    padding: 6px 10px 8px;
+    box-sizing: border-box;
+    background-color: rgb(215, 218, 243);
+    color: #2a1d80;
+    font-family: var(--fonte-sistema);
+    font-size: 11.5px;
+    user-select: none;
+}
+
+.gerenciador-abas {
+    display: flex;
+    gap: 2px;
+    border-bottom: 1px solid var(--config-borda);
+}
+
+/* os números medidos de verdade (FPS e núcleos), no canto direito da linha das abas */
+.gerenciador-medido {
+    align-self: center;
+    margin-left: auto;
+    padding-right: 6px;
+    font-size: 0.68rem;
+    opacity: 0.7;
+}
+
+.gerenciador-abas button {
+    all: unset;
+    padding: 4px 12px;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+}
+
+.gerenciador-abas button.ativa {
+    border-bottom-color: var(--config-destaque);
+    font-weight: 600;
+}
+
+.gerenciador-tabela {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* as 4 colunas: o nome estica, as outras têm largura fixa (os números alinhados à direita) */
+.gerenciador-linha {
+    display: grid;
+    grid-template-columns: 1fr 112px 58px 72px;
+    align-items: center;
+    min-height: 22px;
+}
+
+.gerenciador-cabecalho {
+    padding: 4px 0 3px;
+    border-bottom: 1px solid var(--config-borda);
+    color: var(--config-texto-suave);
+    font-size: 11px;
+}
+
+.gerenciador-cabecalho span {
+    padding: 0 8px;
+}
+
+/* total em cima do nome da coluna, como no Windows ("12%" / "CPU") */
+.gerenciador-cabecalho .numero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.25;
+}
+
+.gerenciador-cabecalho .numero b {
+    color: #2a1d80;
+    font-size: 13px;
+}
+
+.gerenciador-lista {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.gerenciador-grupo {
+    margin: 6px 0 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--config-destaque);
+}
+
+button.gerenciador-linha {
+    all: unset;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1fr 112px 58px 72px;
+    align-items: center;
+    width: 100%;
+    min-height: 22px;
+    border-radius: 3px;
+    cursor: default;
+}
+
+button.gerenciador-linha:hover {
+    background: color-mix(in srgb, var(--config-destaque) 10%, transparent);
+}
+
+button.gerenciador-linha.selecionada {
+    background: color-mix(in srgb, var(--config-destaque) 22%, transparent);
+}
+
+button.gerenciador-linha span {
+    overflow: hidden;
+    padding: 0 8px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.gerenciador-nome {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.gerenciador-nome img {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+/* processos do sistema (sem ícone de app): um quadradinho com a cara de cada um */
+.gerenciador-icone-sistema {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #6a4cff, #3dd6c4);
+}
+
+.gerenciador-icone-sistema.radio {
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 2px, #e0506a 3px);
+}
+
+.gerenciador-status {
+    color: var(--config-texto-suave);
+}
+
+.gerenciador-linha .numero {
+    text-align: right;
+}
+
+/* fundo de cada número conforme o uso (0 a 1, no --uso de cada célula). Cada tema pode pôr por cima uma barrinha
+   que enche da esquerda para a direita (--gerenciador-barra: a imagem dela; --gerenciador-barra-altura) */
+button.gerenciador-linha .numero {
+    background-color: rgba(var(--gerenciador-uso), calc(0.12 + var(--uso, 0) * 0.45));
+    background-image: var(--gerenciador-barra, none);
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: calc(4% + var(--uso, 0) * 96%) var(--gerenciador-barra-altura, 2px);
+    transition: background-size 0.6s ease-out;
+}
+
+/* ---------- CyberOS: holograma. Linhas de varredura bem fracas no fundo, números em barras de neon
+   (ciano → violeta), a linha escolhida com um filete aceso na esquerda e os totais em gradiente ---------- */
+.tablet-tela[data-tema='padrao'] .gerenciador-corpo {
+    --gerenciador-barra: linear-gradient(90deg, #3dd6ff, #8a5cff);
+    --gerenciador-barra-altura: 2px;
+
+    background-image: repeating-linear-gradient(to bottom, rgba(106, 76, 255, 0.045) 0 1px, transparent 1px 3px);
+}
+
+.tablet-tela[data-tema='padrao'] button.gerenciador-linha .numero {
+    background-color: rgba(var(--gerenciador-uso), calc(0.06 + var(--uso, 0) * 0.3));
+    font-variant-numeric: tabular-nums;
+}
+
+.tablet-tela[data-tema='padrao'] .gerenciador-abas button.ativa {
+    border-image: linear-gradient(90deg, #3dd6ff, #8a5cff) 1;
+}
+
+.tablet-tela[data-tema='padrao'] .gerenciador-cabecalho .numero b {
+    background: linear-gradient(90deg, #2a1d80, #6a4cff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.tablet-tela[data-tema='padrao'] .gerenciador-grupo {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 9.5px;
+}
+
+.tablet-tela[data-tema='padrao'] button.gerenciador-linha.selecionada {
+    background: linear-gradient(90deg, rgba(61, 214, 255, 0.28), rgba(106, 76, 255, 0.16));
+    box-shadow: inset 2px 0 0 #3dd6ff;
+}
+
+/* ---------- NightOS: céu de estrelinhas no fundo (no bloco do NightOS lá embaixo), tudo com brilho de lua
+   (lilás) e o Sistema vira uma lua crescente ---------- */
+.tablet-tela[data-tema='noturno'] .gerenciador-corpo {
+    --gerenciador-barra: linear-gradient(90deg, rgba(185, 140, 255, 0.5), #e6dcff);
+    --gerenciador-barra-altura: 2px;
+}
+
+.tablet-tela[data-tema='noturno'] button.gerenciador-linha .numero {
+    background-color: rgba(var(--gerenciador-uso), calc(0.05 + var(--uso, 0) * 0.28));
+}
+
+/* o título da janela ficava escuro em cima do céu da barra */
+.tablet-tela[data-tema='noturno'] .gerenciador-titulo-janela {
+    color: #e6e3ff;
+}
+
+.tablet-tela[data-tema='noturno'] .gerenciador-cabecalho .numero b,
+.tablet-tela[data-tema='noturno'] .gerenciador-grupo {
+    text-shadow: 0 0 8px rgba(185, 140, 255, 0.6);
+}
+
+.tablet-tela[data-tema='noturno'] button.gerenciador-linha.selecionada {
+    background: rgba(185, 140, 255, 0.2);
+    box-shadow: 0 0 10px rgba(185, 140, 255, 0.35), inset 0 0 0 1px rgba(185, 140, 255, 0.45);
+}
+
+.tablet-tela[data-tema='noturno'] .gerenciador-icone-sistema[data-processo='sistema'] {
+    border-radius: 50%;
+    background: radial-gradient(circle at 70% 35%, transparent 0 4.5px, #e6dcff 5px);
+    filter: drop-shadow(0 0 3px rgba(185, 140, 255, 0.8));
+}
+
+/* ---------- PixelOS: barra de vida em blocos, totais em letra de 8 bits e o cursor ▶ de menu de jogo na
+   linha escolhida ---------- */
+.tablet-tela[data-tema='pixel'] .gerenciador-corpo {
+    --gerenciador-barra: repeating-linear-gradient(90deg, #ffd166 0 4px, transparent 4px 6px);
+    --gerenciador-barra-altura: 4px;
+}
+
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha .numero {
+    background-color: rgba(var(--gerenciador-uso), calc(0.05 + var(--uso, 0) * 0.2));
+    transition: none;
+}
+
+.tablet-tela[data-tema='pixel'] .gerenciador-cabecalho .numero b {
+    margin-bottom: 3px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    font-weight: normal;
+    color: #ffd166;
+    text-shadow: 2px 2px 0 #0f2a14;
+}
+
+.tablet-tela[data-tema='pixel'] .gerenciador-abas button.ativa {
+    border-bottom-width: 3px;
+}
+
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha.selecionada {
+    background: rgba(255, 209, 102, 0.22);
+}
+
+/* o ▶ pisca como em menu de jogo, no espaço que já sobra antes do ícone */
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha {
+    position: relative;
+}
+
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha.selecionada::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    width: 0;
+    height: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 5px solid #ffd166;
+    transform: translateY(-50%);
+    animation: gerenciador-cursor-pixel 0.9s steps(1) infinite;
+}
+
+@keyframes gerenciador-cursor-pixel {
+    50% { opacity: 0; }
+}
+
+.gerenciador-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--config-borda);
+}
+
+.gerenciador-dica {
+    color: var(--config-texto-suave);
+    font-size: 11px;
+}
+
+.gerenciador-rodape .config-botao:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+}
+
+/* "Finalizar o sistema?": por cima de tudo, no meio da janela */
+.gerenciador-aviso-fundo {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    background: rgba(20, 10, 70, 0.35);
+}
+
+.gerenciador-aviso {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 300px;
+    padding: 16px 18px;
+    border: 1px solid var(--config-borda);
+    border-radius: 8px;
+    background: rgb(229, 231, 250);
+    box-shadow: 0 8px 22px rgba(20, 10, 70, 0.25);
+}
+
+.gerenciador-aviso p {
+    margin: 0;
+}
+
+.gerenciador-aviso-botoes {
+    display: flex;
+    gap: 8px;
+}
+
+/* ---------- NightOS: roxo profundo com letras lilás ---------- */
+.tablet-tela[data-tema='noturno'] .janela-gerenciador {
+    border-color: rgba(185, 140, 255, 0.45);
+}
+
+.tablet-tela[data-tema='noturno'] .janela-gerenciador {
+    background: #07061a;
+    box-shadow: 0 0 0 1px #07061a;
+}
+
+.tablet-tela[data-tema='noturno'] .gerenciador-corpo {
+    --config-cartao: rgba(138, 120, 255, 0.1);
+    --config-borda: rgba(185, 140, 255, 0.35);
+    --config-destaque: #b98cff;
+    --config-brilho: #b98cff;
+    --config-texto-suave: #9d97cf;
+    --gerenciador-uso: 185, 140, 255;
+
+    background:
+        radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1px 1px at 38% 78%, rgba(255, 255, 255, 0.4), transparent),
+        radial-gradient(1px 1px at 63% 14%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1px 1px at 82% 61%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 92% 9%, rgba(230, 220, 255, 0.7), transparent),
+        radial-gradient(1px 1px at 24% 93%, rgba(255, 255, 255, 0.3), transparent),
+        linear-gradient(160deg, #0b0924 0%, #120f33 60%, #1a1448 100%);
+    color: #e6e3ff;
+}
+
+.tablet-tela[data-tema='noturno'] .gerenciador-cabecalho .numero b {
+    color: #e6e3ff;
+}
+
+.tablet-tela[data-tema='noturno'] .gerenciador-aviso {
+    background: #120f33;
+}
+
+/* ---------- PixelOS: mata escura, letras creme, tudo quadrado ---------- */
+.tablet-tela[data-tema='pixel'] .janela-gerenciador {
+    border: 2px solid #2b2340;
+    box-shadow: 6px 6px 0 rgba(4, 18, 10, 0.55);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-gerenciador {
+    background: #1a4321;
+}
+
+.tablet-tela[data-tema='pixel'] .gerenciador-corpo {
+    --config-cartao: rgba(255, 243, 176, 0.08);
+    --config-borda: rgba(246, 231, 161, 0.45);
+    --config-destaque: #ffd166;
+    --config-brilho: #ffd166;
+    --config-texto-suave: #c8d8a8;
+    --gerenciador-uso: 255, 209, 102;
+
+    background: #1f4d26;
+    color: #fdf6d8;
+}
+
+.tablet-tela[data-tema='pixel'] .gerenciador-cabecalho .numero b {
+    color: #fdf6d8;
+}
+
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha,
+.tablet-tela[data-tema='pixel'] .gerenciador-icone-sistema,
+.tablet-tela[data-tema='pixel'] .gerenciador-corpo .config-botao,
+.tablet-tela[data-tema='pixel'] .gerenciador-aviso {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .gerenciador-aviso {
+    background: #1f4d26;
+    border: 2px solid #f6e7a1;
+    box-shadow: 4px 4px 0 rgba(4, 18, 10, 0.6);
+}
+
+.tablet-tela[data-tema='pixel'] .gerenciador-corpo .config-botao {
+    border-width: 2px;
+    box-shadow: 2px 2px 0 #0f2a14;
+}
+
+/* TTY (o tema sem interface): abre em tela cheia por cima do terminal (sem arrastar) */
+.tablet-tela[data-tema='terminal'] .janela-gerenciador {
+    top: 0 !important;
+    left: 0 !important;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100% - 32px);
+    border: none;
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='terminal'] .gerenciador-corpo {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+}
+
+/* Finalizar tarefa: a linha sai em 0,3s (TEMPO_DE_SAIR no JS) e só depois o processo fecha */
+button.gerenciador-linha.finalizando {
+    pointer-events: none;
+    animation: gerenciador-sair 0.3s ease-in forwards;
+}
+
+@keyframes gerenciador-sair {
+    to { opacity: 0; transform: translateX(10px); }
+}
+
+/* CyberOS: um clarão ciano e a linha corre para a direita, apagando */
+.tablet-tela[data-tema='padrao'] button.gerenciador-linha.finalizando {
+    animation-name: gerenciador-sair-cyber;
+}
+
+@keyframes gerenciador-sair-cyber {
+    0% { background: color-mix(in srgb, var(--config-destaque) 22%, transparent); }
+    25% { background: rgba(0, 240, 255, 0.35); box-shadow: inset 2px 0 0 #00f0ff; }
+    100% { opacity: 0; transform: translateX(14px); background: transparent; box-shadow: inset 2px 0 0 transparent; }
+}
+
+/* NightOS: a linha some como fumaça (desfoca e esmaece, subindo um pouco) */
+.tablet-tela[data-tema='noturno'] button.gerenciador-linha.finalizando {
+    animation-name: gerenciador-sair-noite;
+    animation-timing-function: ease-out;
+}
+
+@keyframes gerenciador-sair-noite {
+    to { opacity: 0; filter: blur(3px); transform: translateY(-3px); }
+}
+
+/* PixelOS: a linha fecha em degraus, como sprite sumindo */
+.tablet-tela[data-tema='pixel'] button.gerenciador-linha.finalizando {
+    animation-name: gerenciador-sair-pixel;
+    animation-timing-function: steps(4, end);
+}
+
+@keyframes gerenciador-sair-pixel {
+    to { opacity: 0; transform: scaleY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tablet-tela button.gerenciador-linha.finalizando {
+        animation: none;
+        opacity: 0.4;
+    }
+}
+
+/* ---------- Aba Desempenho: lista (CPU, Memória, Vídeo) com mini gráfico na esquerda e o gráfico grande do
+   escolhido na direita, como no Windows. As cores da linha vêm de --desempenho-linha / --desempenho-area ---------- */
+.gerenciador-corpo {
+    --desempenho-linha: #6a4cff;
+    --desempenho-area: rgba(106, 76, 255, 0.18);
+    --desempenho-grade: rgba(75, 47, 214, 0.14);
+}
+
+.desempenho {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 128px 1fr;
+    gap: 10px;
+    min-height: 0;
+    padding-top: 8px;
+}
+
+.desempenho-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.desempenho-item {
+    all: unset;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 7px;
+    align-items: center;
+    padding: 5px 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10.5px;
+    line-height: 1.3;
+}
+
+.desempenho-item:hover {
+    background: var(--config-cartao);
+}
+
+.desempenho-item.escolhido {
+    border-color: var(--config-borda);
+    background: var(--config-cartao);
+}
+
+.desempenho-item:focus-visible {
+    outline: 2px solid var(--config-destaque);
+}
+
+.desempenho-item-texto {
+    display: flex;
+    flex-direction: column;
+    color: var(--config-texto-suave);
+    font-variant-numeric: tabular-nums;
+}
+
+.desempenho-item-texto b {
+    color: inherit;
+    filter: brightness(0.6);
+    font-size: 11.5px;
+}
+
+.desempenho-grafico {
+    display: block;
+    width: 44px;
+    height: 26px;
+    border: 1px solid var(--config-borda);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.desempenho-grafico.grande {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+}
+
+.desempenho-linha {
+    fill: none;
+    stroke: var(--desempenho-linha);
+    stroke-width: 1.5px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.desempenho-area {
+    fill: var(--desempenho-area);
+}
+
+.desempenho-grade {
+    stroke: var(--desempenho-grade);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+}
+
+.desempenho-detalhe {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    min-height: 0;
+}
+
+.desempenho-cabeca {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.desempenho-cabeca strong {
+    font-size: 15px;
+}
+
+.desempenho-cabeca span {
+    color: var(--config-texto-suave);
+    font-size: 10px;
+}
+
+.desempenho-aviso {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px dashed var(--config-borda);
+    color: var(--config-texto-suave);
+    text-align: center;
+}
+
+.desempenho-numeros {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+}
+
+.desempenho-numeros dt {
+    color: var(--config-texto-suave);
+    font-size: 9.5px;
+}
+
+.desempenho-numeros dd {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* CyberOS: linha neon ciano → violeta (o gradiente vai pela cor da linha e um brilho) */
+.tablet-tela[data-tema='padrao'] .gerenciador-corpo {
+    --desempenho-linha: #3dd6ff;
+    --desempenho-area: rgba(106, 76, 255, 0.2);
+}
+
+.tablet-tela[data-tema='padrao'] .desempenho-grafico.grande .desempenho-linha {
+    filter: drop-shadow(0 0 2px #3dd6ff);
+}
+
+.tablet-tela[data-tema='padrao'] .desempenho-item.escolhido {
+    box-shadow: inset 2px 0 0 #3dd6ff;
+}
+
+/* NightOS: linha suave de luar, com brilho */
+.tablet-tela[data-tema='noturno'] .gerenciador-corpo {
+    --desempenho-linha: #e6dcff;
+    --desempenho-area: rgba(185, 140, 255, 0.18);
+    --desempenho-grade: rgba(185, 140, 255, 0.12);
+}
+
+.tablet-tela[data-tema='noturno'] .desempenho-linha {
+    filter: drop-shadow(0 0 3px rgba(185, 140, 255, 0.9));
+}
+
+.tablet-tela[data-tema='noturno'] .desempenho-item-texto b {
+    filter: none;
+    color: #e6e3ff;
+}
+
+/* PixelOS: linha em degraus (montada no JS), dura, sem brilho nem cantos redondos */
+.tablet-tela[data-tema='pixel'] .gerenciador-corpo {
+    --desempenho-linha: #ffd166;
+    --desempenho-area: rgba(255, 209, 102, 0.16);
+    --desempenho-grade: rgba(246, 231, 161, 0.14);
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-linha {
+    stroke-width: 2px;
+    stroke-linejoin: miter;
+    shape-rendering: crispEdges;
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-item,
+.tablet-tela[data-tema='pixel'] .desempenho-grafico {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-item.escolhido {
+    border-width: 2px;
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-item-texto b {
+    filter: none;
+    color: #fdf6d8;
+}
+
+.tablet-tela[data-tema='pixel'] .desempenho-cabeca strong {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    font-weight: normal;
+    color: #ffd166;
+}

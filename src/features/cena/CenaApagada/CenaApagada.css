@@ -1,0 +1,181 @@
+/* O desenho da cena (WebGL): cobre o vídeo; só aparece depois do primeiro desenho (antes fica o vídeo/pôster) */
+.cena-apagada-gl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.cena-apagada-gl.pronta {
+    visibility: visible;
+}
+
+/* O rádio e o tablet ficam por cima da foto apagada, então escurecem junto (no mesmo ritmo da foto).
+   No tablet só o corpo escurece (--brilho-tablet, usado no filtro da imagem em TabletMesa.js); a tela é luz,
+   então no escuro ela fica MAIS forte */
+body {
+    --brilho-tablet: 1;
+}
+
+body.com-cena-apagada {
+    --brilho-tablet: var(--tablet-corpo-no-escuro, 0.38);
+}
+
+.ancora[data-ponto='tablet'] .tablet-img {
+    transition: filter calc(1.8s * var(--lentidao-das-luzes, 1)) ease-in-out;
+}
+
+/* Brilho da tela (teste; vai virar configuração): vale para a tela do modal e para a cópia dela na mesa.
+   A da mesa ainda ganha um "a mais" por cima. Só com o teste montado (classe no body), porque um filter faz a tela
+   virar referência de position: fixed lá dentro (hoje só o instalador do PixelOS usa, e ele já tem a dele).
+   Fora do PixelOS: lá os ícones dos temas são pixelados por um filtro SVG, e com um filtro na tela em volta o
+   navegador desenha o pixelado errado (virava um quadriculado de pontinhos) */
+.com-brilho-da-tela .tablet-tela:not([data-tema='pixel']) {
+    filter: brightness(var(--brilho-da-tela, 1));
+}
+
+.com-brilho-da-tela .ancora[data-ponto='tablet'] .espelho-tablet:not(:has(.tablet-tela[data-tema='pixel'])) {
+    filter: brightness(var(--tela-da-mesa-a-mais, 1.1));
+}
+
+/* o rádio: aceso, a luz dele fica 15% mais fraca; apagado, o corpo escurece 15% e a luz volta inteira
+   (no escuro ela é a luz que mais aparece) */
+body {
+    --brilho-radio: 1;
+    --forca-luz-radio: 85%;
+}
+
+body.com-cena-apagada {
+    --brilho-radio: 0.85;
+    --forca-luz-radio: 100%;
+}
+
+/* luz nova do rádio ligada: a sombra colorida antiga some */
+body.com-luz-do-radio-nova,
+body.com-luz-do-radio-nova.com-cena-apagada {
+    --forca-luz-radio: 0%;
+}
+
+/* o corpo do rádio escurece no mesmo ritmo da cena */
+.ancora[data-ponto='radio'] .imagem-radio {
+    transition: filter calc(1.8s * var(--lentidao-das-luzes, 1)) ease-in-out;
+}
+
+/* Os furinhos do rádio: uma camadinha pequena por cima da imagem dele (as âncoras não têm z-index), com a cor do rádio
+   recortada pelo mapa e somada (screen). Como a luz de baixo (no WebGL): 25% mais fraca com a cena acesa, 20% mais
+   forte apagada; liga/desliga com um fade curto e respira bem pouco depois de ligada */
+.luz-dos-furos-do-radio {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    /* a "respiração" escurece a cor um pouco (com screen, cor mais escura = luz mais fraca) */
+    background-color: color-mix(in srgb, var(--cor-do-led), black var(--respiro-do-led));
+    -webkit-mask-image: var(--mapa-da-luz);
+    mask-image: var(--mapa-da-luz);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    mix-blend-mode: screen;
+    opacity: 0;
+    filter: brightness(0.75);
+    transition: opacity 0.6s ease-out, background-color 0.8s ease-in-out, filter calc(1.8s * var(--lentidao-das-luzes, 1)) ease-in-out;
+}
+
+.com-cena-apagada .luz-dos-furos-do-radio {
+    filter: brightness(1.2);
+}
+
+.luz-dos-furos-do-radio.ligada {
+    opacity: 1;
+    animation: luz-respirando 7s ease-in-out 0.6s infinite;
+}
+
+/* A respiração mexe nesta variável e não na opacidade: animação na opacidade fazia o apagar ser súbito (a
+   animação sumia junto e o navegador pulava a transição). Registrada para poder ser animada. */
+@property --respiro-do-led {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+@keyframes luz-respirando {
+    0%, 100% { --respiro-do-led: 0%; }
+    50%      { --respiro-do-led: 12%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .luz-dos-furos-do-radio.ligada {
+        animation: none;
+    }
+}
+
+/* controles provisórios do teste: uma fileira discreta em cima, no meio */
+.cena-apagada-controles {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 10px;
+    background: rgba(10, 14, 30, 0.78);
+    border: 1px solid rgba(110, 240, 255, 0.25);
+    font: 12px/1 monospace;
+}
+
+.cena-apagada-controles .cena-apagada-faixa {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px;
+    color: #cfe9f5;
+}
+.cena-apagada-controles .cena-apagada-faixa input {
+    width: 90px;
+    accent-color: #6ef0ff;
+}
+.cena-apagada-controles button {
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(110, 240, 255, 0.35);
+    background: transparent;
+    color: #cfe9f5;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.cena-apagada-controles button:hover {
+    background: rgba(110, 240, 255, 0.12);
+}
+
+/* ligado: aceso em ciano, para ver o estado de cada botão */
+.cena-apagada-controles button.ligado {
+    background: #6ef0ff;
+    color: #0a0e1e;
+    box-shadow: 0 0 10px rgba(110, 240, 255, 0.6);
+}
+
+/* o clique "afunda" um pouco */
+.cena-apagada-controles button:active {
+    transform: scale(0.95);
+}
+
+/* as bolinhas de cor dos LEDs */
+.cena-apagada-controles .cena-apagada-cor {
+    width: 26px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--cor);
+    border: 2px solid transparent;
+}
+
+.cena-apagada-controles .cena-apagada-cor.escolhida {
+    border-color: #fff;
+    box-shadow: 0 0 8px var(--cor);
+}

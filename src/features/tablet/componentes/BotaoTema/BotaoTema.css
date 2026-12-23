@@ -1,0 +1,388 @@
+/* ---------- os botões dos temas: o logo do CyberOS e a lua ---------- */
+.botao-tema-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.botao-tema {
+    all: unset;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 53px;
+    height: 53px;
+    cursor: pointer;
+}
+
+/* PixelOS: os ícones ficavam pixelados por um filtro ao vivo (blocos de 3 px), mas em algumas placas de vídeo
+   ele deixava tudo pontilhado e forte demais (Lucas 22/12): tirado, os ícones ficam nítidos */
+
+/* Config aberto pelo "Experimentar" da notificação: a lua pulsa um halo lilás algumas vezes */
+.espaco-botao-tema.destacada .lua-eclipse {
+    animation: lua-destacada 0.8s ease-in-out 3;
+}
+
+@keyframes lua-destacada {
+    0%, 100% { box-shadow: 0 0 3px rgba(220, 230, 255, 0.1); }
+    50%      { box-shadow: 0 0 16px 3px rgba(185, 140, 255, 0.85), 0 0 4px rgba(255, 255, 255, 0.6); }
+}
+
+/* CyberOS: o logo do boot, apagadinho; aceso (tema ativo) ou no hover ganha o neon. No hover ainda dá uma
+   tremida rápida, o glitch do logo no boot */
+.botao-tema-logo {
+    width: 40px;
+    height: 40px;
+    opacity: 0.6;
+    filter: drop-shadow(0 0 2px rgba(110, 240, 255, 0.25));
+    transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.botao-tema-cyber:hover .botao-tema-logo,
+.botao-tema-cyber.ligado .botao-tema-logo {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px #6ef0ff) drop-shadow(0 0 12px rgba(185, 140, 255, 0.6));
+}
+
+.botao-tema-cyber:hover .botao-tema-logo {
+    animation: botao-tema-glitch 0.45s steps(2, end) 2;
+}
+
+@keyframes botao-tema-glitch {
+    0%   { transform: translate(0, 0); }
+    25%  { transform: translate(-1.5px, 1px); filter: drop-shadow(-2px 0 0 #ff4fd8) drop-shadow(2px 0 0 #6ef0ff); }
+    50%  { transform: translate(1.5px, -1px); }
+    75%  { transform: translate(-1px, 0); filter: drop-shadow(2px 0 0 #ff4fd8) drop-shadow(-2px 0 0 #6ef0ff); }
+    100% { transform: translate(0, 0); }
+}
+
+/* TTY (sem interface): uma telinha preta com o prompt ">_". Apagada fica meio transparente, como os outros; acesa
+   (hover ou tema ativo) o prompt acende em verde e o "_" pisca */
+.botao-tema-prompt {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 36px;
+    border: 1px solid rgba(143, 214, 148, 0.4);
+    border-radius: 5px;
+    background: #0d1114;
+    color: #8fd694;
+    font-family: 'Share Tech Mono', Consolas, monospace;
+    font-size: 17px;
+    line-height: 1;
+    opacity: 0.6;
+    transition: opacity 0.3s ease, box-shadow 0.3s ease;
+}
+
+.botao-tema-prompt i {
+    font-style: normal;
+}
+
+.botao-tema-terminal:hover .botao-tema-prompt,
+.botao-tema-terminal.ligado .botao-tema-prompt {
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(143, 214, 148, 0.55);
+}
+
+.botao-tema-terminal:hover .botao-tema-prompt i {
+    animation: botao-tema-cursor 0.8s steps(1) infinite;
+}
+
+@keyframes botao-tema-cursor {
+    50% { opacity: 0; }
+}
+
+/* PixelOS: a janela do boot em miniatura (canvas de 52 px desenhado pixel a pixel, ver IconePixel.js). Apagada fica
+   um pouco transparente, como o logo; acesa (hover ou tema ativo) ganha um brilho de sol */
+.icone-pixel {
+    width: 52px;
+    height: 52px;
+    image-rendering: pixelated;
+    opacity: 0.75;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.botao-tema-pixel:hover .icone-pixel,
+.botao-tema-pixel.ligado .icone-pixel {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px rgba(255, 209, 102, 0.55));
+}
+
+/* ---------- Choquezinho na lua: raios que pulam de lugar durante os 2 s do hover ---------- */
+
+.choque-lua {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.choque-lua-arco {
+    fill: none;
+    stroke: #c99dff;
+    stroke-width: 1.9;
+    stroke-linejoin: bevel;
+    /* roxo forte, puxado da cor secundária do CyberOS */
+    filter: drop-shadow(0 0 1.5px #9b5cff) drop-shadow(0 0 3px rgba(140, 70, 255, 0.95));
+}
+/* o liga/desliga e as posições sorteadas ficam no ChoqueLua.js */
+
+/* ---------- Ideia 1: eclipse ao contrário ---------- */
+
+/* a lua: a foto real (a imagem vem pelo style, no LuaEclipse.js) */
+.lua-eclipse {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-position: center;
+    background-size: cover;
+    box-shadow: 0 0 3px rgba(220, 230, 255, 0.1);
+    transition: box-shadow 2s ease-in-out;
+}
+
+/* sombra do eclipse: preta, com a borda esfumada (como a divisa entre dia e noite na lua) e um pouco
+   transparente, para a lua aparecer bem fraca na parte escura (o "brilho da Terra" de uma lua nova real).
+   É maior que a lua para a borda esfumada caber; parada, deixa só um fio do lado direito */
+.lua-eclipse-sombra {
+    position: absolute;
+    top: -20%;
+    left: -32%;
+    width: 140%;
+    height: 140%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(2, 3, 8, 0.93) 0 52%, rgba(2, 3, 8, 0) 66%);
+    transform: translateX(0);
+    transition: transform 2s ease-in-out;
+}
+
+.botao-tema:hover .lua-eclipse,
+.botao-tema.ligado .lua-eclipse {
+    box-shadow: 0 0 14px rgba(220, 230, 255, 0.55), 0 0 4px rgba(255, 255, 255, 0.6);
+}
+
+/* hover (ou ligado pelo clique): a sombra sai pela esquerda e a lua "enche" */
+.botao-tema:hover .lua-eclipse-sombra,
+.botao-tema.ligado .lua-eclipse-sombra {
+    transform: translateX(-75%);
+}
+
+/* glitch: uma fatia da lua deslocada que aparece em 3 momentos rápidos durante os 2 s */
+.lua-eclipse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: inherit;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.botao-tema:hover .lua-eclipse::after {
+    animation: lua-eclipse-glitch 2s steps(1) 1;
+}
+
+@keyframes lua-eclipse-glitch {
+    0%   { opacity: 0; }
+    18%  { opacity: 1; clip-path: inset(30% 0 55% 0); transform: translateX(4px); filter: hue-rotate(160deg); }
+    22%  { opacity: 0; }
+    48%  { opacity: 1; clip-path: inset(60% 0 22% 0); transform: translateX(-5px); }
+    52%  { opacity: 0; }
+    78%  { opacity: 1; clip-path: inset(12% 0 75% 0); transform: translateX(3px); filter: hue-rotate(160deg); }
+    81%  { opacity: 0; }
+    100% { opacity: 0; }
+}
+
+/* ---------- Passagem para o noturno na tela toda (ver TransicaoTema.js) ---------- */
+
+/* cobre a tela do tablet inteira (como as telas de boot/boas-vindas, passa ~4px junto com a barra de tarefas),
+   por cima das janelas e abaixo do boot/bloqueio; nunca pega clique */
+.transicao-tema {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 101%;
+    z-index: 9;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* penumbra: a noite chegando pelas bordas, o meio continua quase limpo. Não é o tema ainda */
+.transicao-tema-penumbra {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(18, 15, 51, 0) 30%, rgba(18, 15, 51, 0.38) 70%, rgba(7, 6, 26, 0.72) 100%);
+    opacity: 0;
+    /* sem mouse: volta mais rápido do que veio */
+    transition: opacity 0.8s ease-out;
+}
+
+/* mouse em cima: chega junto com a lua (~2 s) */
+.transicao-tema.fase-penumbra .transicao-tema-penumbra {
+    opacity: 1;
+    transition: opacity 2s ease-in-out;
+}
+
+/* clicou: a penumbra segura os 0.4 s (se o clique veio antes dos 2 s, termina de chegar nesse tempo) */
+.transicao-tema.fase-carregando .transicao-tema-penumbra {
+    opacity: 1;
+    transition: opacity 0.4s ease-in;
+}
+
+/* raio: o tema já trocou por baixo, a penumbra se desfaz */
+.transicao-tema.fase-raio .transicao-tema-penumbra {
+    opacity: 0;
+    transition: opacity 0.7s ease-out;
+}
+
+/* clarão leve, lilás, só um instante */
+.transicao-tema-clarao {
+    position: absolute;
+    inset: 0;
+    background: rgba(185, 140, 255, 0.22);
+    animation: transicao-tema-clarao 0.45s ease-out forwards;
+}
+
+@keyframes transicao-tema-clarao {
+    0%   { opacity: 0; }
+    12%  { opacity: 1; }
+    30%  { opacity: 0.35; }
+    42%  { opacity: 0.8; }
+    100% { opacity: 0; }
+}
+
+/* o raio: mesmo roxo do choquezinho da lua, um pouco mais grosso; pisca duas vezes e apaga */
+.transicao-tema-raio {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: transicao-tema-raio 0.55s ease-out forwards;
+}
+
+.transicao-tema-raio polyline {
+    fill: none;
+    stroke: #e2ccff;
+    stroke-width: 2.2;
+    stroke-linejoin: bevel;
+    filter: drop-shadow(0 0 2px #9b5cff) drop-shadow(0 0 6px rgba(140, 70, 255, 0.95));
+}
+
+.transicao-tema-raio .transicao-tema-raio-galho {
+    stroke-width: 1.4;
+}
+
+@keyframes transicao-tema-raio {
+    0%   { opacity: 0; }
+    8%   { opacity: 1; }
+    22%  { opacity: 0.25; }
+    34%  { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* ---------- volta para o CyberOS (TransicaoCyber.js): interferência, glitch e varredura ---------- */
+.transicao-cyber {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 101%;
+    z-index: 9;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* linhas de varredura (como um monitor de tubo) com um véu ciano leve */
+.transicao-cyber-linhas {
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(to bottom, rgba(110, 240, 255, 0.16) 0 1px, transparent 1px 3px),
+        linear-gradient(to bottom, rgba(40, 200, 255, 0.10), rgba(160, 110, 255, 0.10));
+    opacity: 0;
+    transition: opacity 0.6s ease-out;
+}
+
+/* mouse no logo: a interferência chega devagar e as linhas rolam */
+.transicao-cyber.fase-interferencia .transicao-cyber-linhas {
+    opacity: 1;
+    transition: opacity 1.4s ease-in-out;
+    animation: transicao-cyber-rolando 1.2s linear infinite;
+}
+
+.transicao-cyber.fase-glitch .transicao-cyber-linhas {
+    opacity: 1;
+    transition: opacity 0.12s ease-in;
+    animation: transicao-cyber-rolando 0.3s linear infinite;
+}
+
+/* varredura: o tema já trocou, as linhas se desfazem atrás da linha que desce */
+.transicao-cyber.fase-varredura .transicao-cyber-linhas {
+    opacity: 0;
+    transition: opacity 0.65s ease-out;
+}
+
+@keyframes transicao-cyber-rolando {
+    to { background-position: 0 3px, 0 0; }
+}
+
+/* faixa do glitch: um pedaço deslocado para o lado, com a cor separada, que pisca rápido */
+.transicao-cyber-faixa {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: var(--cor-faixa);
+    mix-blend-mode: screen;
+    opacity: 0;
+    animation: transicao-cyber-faixa 0.16s steps(2, end) var(--atraso) 2;
+}
+
+@keyframes transicao-cyber-faixa {
+    0%   { opacity: 1; translate: var(--deslocamento) 0; }
+    50%  { opacity: 0.6; translate: calc(var(--deslocamento) * -0.6) 0; }
+    100% { opacity: 0; translate: 0 0; }
+}
+
+/* a linha que desce: fina, ciano, com brilho, e um rastro claro em cima */
+.transicao-cyber-varredura {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: #bff8ff;
+    box-shadow: 0 0 6px 2px rgba(80, 240, 255, 0.9), 0 -40px 50px rgba(110, 240, 255, 0.18);
+    animation: transicao-cyber-descendo 0.65s cubic-bezier(0.3, 0.1, 0.3, 1) forwards;
+}
+
+@keyframes transicao-cyber-descendo {
+    0%   { top: 0; opacity: 1; }
+    85%  { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+}
+
+/* Personalizado (vem da Loja): a paleta, apagada até o hover ou até estar em uso */
+.botao-tema-paleta {
+    width: 40px;
+    height: 40px;
+    fill: #e9e4ff;
+    stroke: #6a4cff;
+    stroke-width: 1.2;
+    opacity: 0.6;
+    transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+}
+
+.botao-tema-personalizado:hover .botao-tema-paleta,
+.botao-tema-personalizado.ligado .botao-tema-paleta {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(139, 233, 253, 0.6));
+}
+
+.botao-tema-personalizado:hover .botao-tema-paleta {
+    transform: rotate(-12deg);
+}

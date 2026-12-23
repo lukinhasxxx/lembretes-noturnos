@@ -1,0 +1,744 @@
+
+@keyframes inicializacao-falha {
+
+  0%, 20% {
+    opacity: 0;
+    transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg);
+    filter: brightness(1);
+  }
+
+  20.01%, 22.99% { opacity: 1; }
+  20.3% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+  20.6% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(2 * var(--px-arte)));  }
+  20.9% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-1 * var(--px-arte))); }
+  21.2% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(1 * var(--px-arte)));  }
+  21.5% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+  21.8% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(2 * var(--px-arte)));  }
+  22.1% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+  22.4% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(1 * var(--px-arte)));  }
+  22.7% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-1 * var(--px-arte))); }
+
+  23%, 25% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); }
+
+  30.01%, 32.99% { opacity: 1; }
+  30.3% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-3 * var(--px-arte))); }
+  30.6% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(3 * var(--px-arte)));  }
+  30.9% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-1 * var(--px-arte))); }
+  31.2% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(1 * var(--px-arte)));  }
+  31.5% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+  31.8% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(2 * var(--px-arte)));  }
+  32.1% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+  32.4% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(2 * var(--px-arte)));  }
+  32.7% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+
+  33%, 40% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); }
+
+  40.01%, 42.99% { opacity: 1; }
+  40.3% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+  40.6% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(2 * var(--px-arte)));  }
+  40.9% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+  41.2% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(2 * var(--px-arte)));  }
+  41.5% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+  41.8% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(2 * var(--px-arte)));  }
+  42.1% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+  42.4% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(2 * var(--px-arte)));  }
+  42.7% { transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-2 * var(--px-arte))); }
+
+  43%, 55% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); }
+
+  55.1% {
+    opacity: 1;
+    transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(1 * var(--px-arte))) skewX(-27deg);
+    filter: brightness(2.5);
+  }
+  57% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); filter: brightness(1); }
+  59% {
+    opacity: 1;
+    transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(1 * var(--px-arte))) skewX(-57deg);
+    filter: brightness(2.5);
+  }
+  59.7% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); filter: brightness(1); }
+  60% {
+    opacity: 1;
+    transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(1 * var(--px-arte))) skewX(-57deg);
+    filter: brightness(2.5);
+  }
+
+  60.1% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); filter: brightness(1); }
+  60.8% {
+    opacity: 1;
+    transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(1 * var(--px-arte))) skewX(27deg);
+    filter: brightness(2.5);
+  }
+
+    60.9% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); filter: brightness(1); }
+  61.4% {
+    opacity: 1;
+    transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(1 * var(--px-arte))) skewX(-57deg);
+    filter: brightness(2.5);
+  }
+
+  63% {
+    opacity: 1;
+    transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg) translateX(calc(-57 * var(--px-arte))) skewX(-1deg);
+    filter: brightness(2.5);
+  }
+  65% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); filter: brightness(1); }
+  65.1% { opacity: 1; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); }
+  70.01%, 89% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); filter: brightness(1); }
+
+  90%, 92% { opacity: 1; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); filter: brightness(1); }
+  92.1%, 93% { opacity: 0; transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg); filter: brightness(1); }
+  93.1%, 100% {
+    opacity: 1;
+    transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) rotateX(0deg);
+    filter: brightness(1);
+    
+  }
+}
+
+
+@keyframes neon-border-flicker {
+
+  41%, 41.1% {
+    box-shadow:
+      0 0 calc(4 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 34.2%, transparent),
+      0 calc(2 * var(--px-arte)) calc(10 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 43.8%, transparent),
+      0 calc(3 * var(--px-arte)) calc(15 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 41.1%, transparent);
+  }
+
+  59%, 60% {
+    box-shadow:
+      0 0 calc(4 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 55.5%, transparent),
+      0 calc(2 * var(--px-arte)) calc(10 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 71.9%, transparent),
+      0 calc(3 * var(--px-arte)) calc(15 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 60%, transparent);
+  }
+
+  61%, 100% {
+    box-shadow:
+      0 0 calc(4 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 50%, transparent),
+      0 calc(2 * var(--px-arte)) calc(10 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 55%, transparent),
+      0 calc(3 * var(--px-arte)) calc(15 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 60%, transparent);
+  }
+
+  /* 
+  entre o 40 e o 43 fica bom
+  40.01%, 42.99% (eh o range real)
+
+  */
+  0%, 40.99%, 42.01%, 58.72%, 85.72%, 100% {
+    box-shadow: none;
+  }
+}
+
+
+@keyframes neonGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 calc(2 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 35%, transparent),
+      0 calc(1 * var(--px-arte)) calc(7 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 52.1%, transparent),
+      0 calc(2 * var(--px-arte)) calc(10 * var(--px-arte)) var(--cor-neon-mural);
+  }
+
+  50% {
+    box-shadow:
+      0 0 calc(3 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 38%, transparent),
+      0 calc(1 * var(--px-arte)) calc(7 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 58.9%, transparent),
+      0 calc(2 * var(--px-arte)) calc(14 * var(--px-arte)) color-mix(in srgb, var(--cor-neon-mural) 69.9%, transparent);
+  }
+}
+.painel.painel-surgindo {
+  animation:
+
+    inicializacao-falha    6s linear none,
+    neon-border-flicker    6s linear none,
+    ventoComOscilacao      14s ease-in-out infinite 6s,
+    neonGlow               2.7s linear infinite 6s;
+}
+
+/* posição e tamanho vêm da <Ancora ponto="mural"> (cena.config.js); aqui só ocupa 100% dela.
+   unidades em cqw = % da largura do palco, para o conteúdo escalar junto com a arte */
+.painel{
+    /* distância da "câmera" do 3D; em cqw para a inclinação ficar igual em qualquer tela (1000px de 1920) */
+    --mural-perspectiva: 52.08cqw;
+    /* força do vento no ciclo atual (1 = balanço original); o MuralDeNotas.js sorteia novos valores a cada ciclo */
+    --forca-rajada-vento: 1;
+    --forca-brisa-vento: 1;
+    /* cor do brilho neon da borda (usada nas animações de ligar e no brilho contínuo); o tema noturno troca */
+    --cor-neon-mural: #00ffff;
+
+    text-align: center;
+    padding: 1.6cqw;
+    position: relative;
+    box-sizing: border-box;
+    background-blend-mode: multiply;
+    background-color: rgba(70, 107, 185, 0.0);
+    width: 100%;
+    height: 100%;
+    border-radius: calc(20 * var(--px-arte));
+    
+    transform-origin: 90% 25%; /* profundidade / inclnacao */
+}
+/* VENTO: o painel fica preso no topo por duas barras, então ele NÃO gira de lado (rotateY fixo em -35deg).
+   O único movimento natural é o de pêndulo: a parte de baixo balança para frente/trás, pivotando na borda de cima.
+   translateY(-25%) ... translateY(25%) leva o eixo do rotateX do transform-origin (25% da altura) até o topo;
+   com rotateX(0deg) as duas translações se anulam e o painel fica idêntico à posição base.
+   rotateX positivo = parte de baixo vai para a frente do painel (na direção do sofá).
+   A força de cada ciclo vem de --forca-rajada-vento e --forca-brisa-vento, sorteadas a cada volta
+   da animação no MuralDeNotas.js (valores padrão no .painel). */
+@keyframes ventoComOscilacao {
+    /* Parado */
+    0% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(0deg) translateY(25%);
+    }
+    /* Brisa leve (sinal da força decide: para frente ou para trás) */
+    15% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(calc(var(--forca-brisa-vento) * 0.8deg)) translateY(25%);
+    }
+    /* Volta e passa um pouco */
+    30% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(calc(var(--forca-brisa-vento) * -0.4deg)) translateY(25%);
+    }
+    /* Rajada */
+    45% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(calc(var(--forca-rajada-vento) * 3deg)) translateY(25%);
+    }
+    /* Oscilação durante a rajada */
+    50% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(calc(var(--forca-rajada-vento) * 2.2deg)) translateY(25%);
+    }
+    /* Pico da rajada */
+    55% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(calc(var(--forca-rajada-vento) * 3.6deg)) translateY(25%);
+    }
+    /* Ainda empurrando */
+    60% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(calc(var(--forca-rajada-vento) * 2.6deg)) translateY(25%);
+    }
+    /* Começa a voltar */
+    75% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(calc(var(--forca-rajada-vento) * 0.6deg)) translateY(25%);
+    }
+    /* Passa um pouco para trás, como pêndulo */
+    85% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(calc(var(--forca-rajada-vento) * -0.8deg)) translateY(25%);
+    }
+    /* Retorna à base */
+    100% {
+        transform: perspective(var(--mural-perspectiva)) rotateY(-35deg) translateY(-25%) rotateX(0deg) translateY(25%);
+    }
+}
+
+
+
+.painel p{
+    margin-top: 0px;
+    color: violet;
+    text-shadow: calc(4 * var(--px-arte)) calc(1 * var(--px-arte)) 0px #00806f;
+    font-size: max(12px, 1.35cqw);
+    user-select: none;
+}
+
+/* era um <text> (tag que não existe no HTML): virou <p>, então zera o que o ".painel p" do título aplicaria */
+.painel .lembrete-vazio {
+    margin: 0;
+    user-select: text;
+    font-size: max(12px, 1.25cqw);
+    color: #fff509;
+    text-shadow: calc(5 * var(--px-arte)) calc(2 * var(--px-arte)) 0px #800000;
+}
+
+.painel h3 {
+    font-size:max(18px, 1.67cqw);
+    border-bottom: calc(4 * var(--px-arte)) solid;
+    display: inline-block;
+    padding-bottom: calc(8 * var(--px-arte));
+}
+
+.painel .zona-dos-cards {
+    display: flex;
+    flex-direction: column;
+    background-color:rgb(36, 56, 156, 0);
+    box-shadow: 0px 0px calc(7 * var(--px-arte)) rgb(253, 255, 8 ,0.5);
+    padding-right:0.26cqw;
+    width: 100%;
+    /* via variável porque o minificador do CRA ainda não reconhece cqw dentro de calc */
+    --altura-titulo-mural: 2.7cqw;
+    height: calc(100% - var(--altura-titulo-mural));
+    border-radius: calc(10 * var(--px-arte));
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-wrap: nowrap;
+}
+
+.painel .zona-dos-cards .card {
+    background-color: rgb(0 255 175 / 12%);
+     height: 6.25cqw;
+    margin-left: 0.52cqw;
+    margin-top: 0.52cqw;
+    border: none; 
+    box-shadow: calc(1 * var(--px-arte)) calc(1 * var(--px-arte)) calc(8 * var(--px-arte)) rgb(0 255 170);
+    position: relative;
+    backdrop-filter: blur(calc(5 * var(--px-arte)));
+    -webkit-backdrop-filter: blur(calc(4 * var(--px-arte)));
+    overflow-y: auto;
+    overflow-x: hidden; 
+}
+
+.painel .zona-dos-cards .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(50 * var(--px-arte));
+    height: calc(40 * var(--px-arte));
+    border-top: calc(2 * var(--px-arte)) solid rgba(95, 255, 247, 1);
+    border-left: calc(2 * var(--px-arte)) solid rgba(95, 255, 247, 1);
+    border-top-left-radius: calc(10 * var(--px-arte));
+}
+
+.painel .zona-dos-cards .card::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: calc(50 * var(--px-arte));
+    height: calc(40 * var(--px-arte));
+    border-bottom: calc(2 * var(--px-arte)) solid rgba(95, 255, 247, 1);
+    border-right:calc(2 * var(--px-arte)) solid rgba(95, 255, 247, 1);
+    border-bottom-right-radius: calc(10 * var(--px-arte));
+}
+
+/* ---------------------------------------------------------------- */
+/* LIMPAR TUDO: aba holográfica na lateral + notas sumindo          */
+/* ---------------------------------------------------------------- */
+
+/* notas "dando glitch" e sumindo antes de serem apagadas (duração = DURACAO_APAGANDO_NOTAS_MS no App.js) */
+.painel.apagando-notas .zona-dos-cards {
+    animation: notas-apagando 0.45s steps(6) forwards;
+}
+
+@keyframes notas-apagando {
+    0%   { opacity: 1;   transform: translateX(0);                              filter: brightness(1); }
+    30%  { opacity: 0.8; transform: translateX(calc(-6 * var(--px-arte))) skewX(-8deg); filter: brightness(1.8) hue-rotate(60deg); }
+    55%  { opacity: 0.5; transform: translateX(calc(5 * var(--px-arte)))  skewX(10deg); filter: brightness(2.2); }
+    80%  { opacity: 0.2; transform: translateX(calc(-3 * var(--px-arte))) scaleY(0.6);  filter: brightness(2.5) hue-rotate(-40deg); }
+    100% { opacity: 0;   transform: translateX(0) scaleY(0.2);              filter: brightness(1); }
+}
+
+/* faixa na borda esquerda: uma mancha escura suave, no tom do painel, que só indica "tem algo aqui".
+   Passar o mouse nela projeta o botão "Deletar tudo" para fora do painel. */
+.painel .zona-hover-limpar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2.8cqw;
+    z-index: 3;
+    border-radius: calc(20 * var(--px-arte)) 0 0 calc(20 * var(--px-arte));
+    background: linear-gradient(to right, rgba(0, 28, 44, 0.55), rgba(0, 28, 44, 0.22) 55%, transparent);
+    cursor: pointer;
+    transition: background 0.4s ease;
+}
+
+.painel .zona-hover-limpar:hover,
+.painel .zona-hover-limpar.ativa {
+    background: linear-gradient(to right, rgba(0, 46, 66, 0.7), rgba(0, 120, 140, 0.18) 55%, transparent);
+}
+
+/* raio sutil: um brilho borrado que dá um "estalo" rápido de tempos em tempos, dentro da mancha */
+.painel .zona-hover-limpar::after {
+    content: "";
+    position: absolute;
+    top: 30%;
+    bottom: 30%;
+    left: 35%;
+    width: calc(3 * var(--px-arte));
+    border-radius: calc(3 * var(--px-arte));
+    background: linear-gradient(to bottom, transparent, #c9fbff 30%, #6ff 50%, #c9fbff 70%, transparent);
+    filter: blur(calc(1.5 * var(--px-arte)));
+    opacity: 0;
+    animation: raio-sutil-faixa 5.5s steps(1) infinite;
+    pointer-events: none;
+}
+
+/* aba que se projeta para FORA do painel, pela esquerda, no plano do holograma (acompanha a inclinação e o vento).
+   Escondida: recolhida atrás da borda. O atraso ao esconder dá tempo do mouse ir da faixa até a aba. */
+.painel .aba-limpar {
+    position: absolute;
+    top: 40%;
+    right: 100%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.5cqw;
+    padding-right: 0.8cqw; /* encosta na borda do painel sem deixar "buraco" para o hover */
+    transform-origin: right center;
+    transform: translateX(40%) scaleX(0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease 0.3s, transform 0.3s ease 0.3s, visibility 0s linear 0.6s;
+}
+
+.painel .zona-hover-limpar:hover ~ .aba-limpar,
+.painel .aba-limpar:hover,
+.painel .aba-limpar.fixada,
+.painel .aba-limpar.confirmando {
+    transform: translateX(0) scaleX(1);
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+    animation: aba-limpar-projetar 0.4s steps(5);
+}
+
+/* botões da aba: simples e estáticos (o efeito fica na borda do painel) */
+.painel .botao-aba-limpar {
+    min-width: 6cqw;
+    height: 2.4cqw;
+    padding: 0 0.9cqw;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: max(10px, 0.9cqw);
+    letter-spacing: 0.08em;
+    color: #cfefff;
+    background: rgba(4, 14, 26, 0.88);
+    border: calc(1 * var(--px-arte)) solid rgba(0, 230, 246, 0.5);
+    border-radius: calc(10 * var(--px-arte));
+    cursor: pointer;
+}
+
+.painel .botao-aba-limpar:active {
+    transform: scale(0.95);
+}
+
+/* hover leve nos botões: sobe um pouquinho e ganha um brilho fraco */
+.painel .botao-aba-limpar {
+    transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.painel .botao-aba-limpar:hover {
+    transform: translateY(calc(-2 * var(--px-arte)));
+}
+
+.painel .botao-aba-limpar:hover:active {
+    transform: scale(0.95);
+}
+
+/* Sim: brilho azul neon claro */
+.painel .botao-aba-limpar-sim:hover {
+    border-color: #7ff6ff;
+    box-shadow: 0 0 calc(10 * var(--px-arte)) rgba(110, 240, 255, 0.55);
+}
+
+/* Não: brilho roxo claro */
+.painel .botao-aba-limpar-nao:hover {
+    border-color: #c9a8ff;
+    box-shadow: 0 0 calc(10 * var(--px-arte)) rgba(190, 150, 255, 0.55);
+}
+
+/* borda parada na mesma cor do brilho do hover: Sim azul, Não roxo */
+.painel .botao-aba-limpar-sim {
+    min-width: 3.6cqw;
+    border-color: rgba(110, 240, 255, 0.6);
+}
+
+.painel .botao-aba-limpar-nao {
+    min-width: 3.6cqw;
+    border-color: rgba(190, 150, 255, 0.6);
+}
+
+.painel .pergunta-aba-limpar {
+    white-space: nowrap;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: max(11px, 1cqw);
+    color: #5ffff7;
+    text-shadow: 0 0 calc(8 * var(--px-arte)) rgba(0, 255, 255, 0.8);
+}
+
+/* entra "ligando" como holograma */
+@keyframes aba-limpar-projetar {
+    0%   { opacity: 0;   filter: brightness(2.5); }
+    40%  { opacity: 0.4; filter: brightness(1.8); }
+    60%  { opacity: 0.1; }
+    80%  { opacity: 0.9; filter: brightness(1.4); }
+    100% { opacity: 1;   filter: brightness(1); }
+}
+
+/* BORDA EM GLITCH: mouse em "Deletar tudo"/"Sim" → o contorno do painel pisca com o MESMO glitch do botão
+   "Wallpapers" do tablet (fatias horizontais --fatia-1..5 + tremido, ciano com sombra amarela, steps(2)).
+   ::before = contorno ciano; ::after = contorno amarelo fazendo o glitch ao contrário */
+.painel.borda-em-glitch::before,
+.painel.borda-em-glitch::after {
+    --fatia-1: inset(80% -6% 0 0);
+    --fatia-2: inset(50% -6% 30% 0);
+    --fatia-3: inset(10% -6% 85% 0);
+    --fatia-4: inset(40% -6% 43% 0);
+    --fatia-5: inset(80% -6% 5% 0);
+
+    /* contorna só a área das notas (.zona-dos-cards): começa abaixo do título
+       (padding do painel 1.6cqw + altura reservada do título 2.7cqw) e respeita o padding nas laterais/embaixo */
+    --glitch-topo-notas: 4.3cqw;
+    --glitch-lado-notas: 1.6cqw;
+
+    content: "";
+    position: absolute;
+    top: calc(var(--glitch-topo-notas) - 6 * var(--px-arte));
+    left: calc(var(--glitch-lado-notas) - 6 * var(--px-arte));
+    right: calc(var(--glitch-lado-notas) - 6 * var(--px-arte));
+    bottom: calc(var(--glitch-lado-notas) - 6 * var(--px-arte));
+    border-radius: calc(14 * var(--px-arte));
+    pointer-events: none;
+    z-index: 4;
+    clip-path: var(--fatia-1);
+}
+
+.painel.borda-em-glitch::before {
+    border: calc(3 * var(--px-arte)) solid #00E6F6;
+    box-shadow: calc(-3 * var(--px-arte)) calc(-3 * var(--px-arte)) 0 #F8F005, 0 0 calc(10 * var(--px-arte)) #00E6F6;
+    animation: glitch-borda-painel 0.9s steps(2, end) infinite;
+}
+
+.painel.borda-em-glitch::after {
+    border: calc(2 * var(--px-arte)) solid #F8F005;
+    opacity: 0.8;
+    animation: glitch-borda-painel 0.9s steps(2, end) infinite reverse;
+}
+
+@keyframes glitch-borda-painel {
+    0%   { clip-path: var(--fatia-1); transform: translate(calc(-20 * var(--px-arte)), calc(-10 * var(--px-arte))); }
+    10%  { clip-path: var(--fatia-3); transform: translate(calc(10 * var(--px-arte)), calc(10 * var(--px-arte))); }
+    20%  { clip-path: var(--fatia-1); transform: translate(calc(-10 * var(--px-arte)), calc(10 * var(--px-arte))); }
+    30%  { clip-path: var(--fatia-3); transform: translate(0, calc(5 * var(--px-arte))); }
+    40%  { clip-path: var(--fatia-2); transform: translate(calc(-5 * var(--px-arte)), 0); }
+    50%  { clip-path: var(--fatia-3); transform: translate(calc(5 * var(--px-arte)), 0); }
+    60%  { clip-path: var(--fatia-4); transform: translate(calc(5 * var(--px-arte)), calc(10 * var(--px-arte))); }
+    70%  { clip-path: var(--fatia-2); transform: translate(calc(-10 * var(--px-arte)), calc(10 * var(--px-arte))); }
+    80%  { clip-path: var(--fatia-5); transform: translate(calc(20 * var(--px-arte)), calc(-10 * var(--px-arte))); }
+    90%  { clip-path: var(--fatia-1); transform: translate(calc(-10 * var(--px-arte)), 0); }
+    100% { clip-path: var(--fatia-1); transform: translate(0, 0); }
+}
+
+/* "estalo" do raio sutil dentro da faixa da esquerda */
+@keyframes raio-sutil-faixa {
+    0%, 68%, 70%, 72%, 100% { opacity: 0; transform: translateY(0); }
+    69%                     { opacity: 0.9; transform: translateY(calc(-6 * var(--px-arte))); }
+    71%                     { opacity: 0.5; transform: translateY(calc(4 * var(--px-arte))); }
+}
+
+/* ---------------------------------------------------------------- */
+/* TEMA NOTURNO (escolhido no tablet): bordas em preto puro, efeito de vidro escuro */
+/* ---------------------------------------------------------------- */
+.painel[data-tema='noturno'] {
+    --cor-neon-mural: #000000;
+}
+
+.painel[data-tema='noturno'] p {
+    color: #e6e3ff;
+    text-shadow: calc(4 * var(--px-arte)) calc(1 * var(--px-arte)) 0px #413385;
+}
+
+.painel[data-tema='noturno'] .lembrete-vazio {
+    color: #c9bfff;
+    text-shadow: calc(3 * var(--px-arte)) calc(2 * var(--px-arte)) 0px #2a1f6b;
+}
+
+/* quadro em volta das notas */
+.painel[data-tema='noturno'] .zona-dos-cards {
+    box-shadow: 0px 0px calc(7 * var(--px-arte)) #000000;
+}
+
+.painel[data-tema='noturno'] .zona-dos-cards .card {
+    background-color: rgba(138, 120, 255, 0.14);
+    box-shadow: calc(1 * var(--px-arte)) calc(1 * var(--px-arte)) calc(8 * var(--px-arte)) #000000;
+}
+
+/* cantos das notas */
+.painel[data-tema='noturno'] .zona-dos-cards .card::before,
+.painel[data-tema='noturno'] .zona-dos-cards .card::after {
+    border-color: #000000;
+}
+
+.painel[data-tema='noturno'] .cards .card h4 {
+    color: #e6e3ff;
+    text-shadow: calc(1 * var(--px-arte)) 0px calc(4 * var(--px-arte)) #8a00ff;
+}
+
+/* faixa do "Deletar tudo" (esquerda): no noturno fica um brilho lilás claro, em vez da mancha escura */
+.painel[data-tema='noturno'] .zona-hover-limpar {
+    background: linear-gradient(to right, rgba(201, 191, 255, 0.35), rgba(201, 191, 255, 0.12) 55%, transparent);
+}
+
+.painel[data-tema='noturno'] .zona-hover-limpar:hover,
+.painel[data-tema='noturno'] .zona-hover-limpar.ativa {
+    background: linear-gradient(to right, rgba(220, 212, 255, 0.5), rgba(185, 140, 255, 0.18) 55%, transparent);
+}
+
+/* "Deletar tudo" no noturno: o glitch da borda (hover em "Deletar tudo"/"Sim") sai do ciano + amarelo e vira
+   lilás + roxo profundo com sombra preta; o raio da faixa, os botões e a pergunta acompanham */
+.painel[data-tema='noturno'].borda-em-glitch::before {
+    border-color: #c9bfff;
+    box-shadow: calc(-3 * var(--px-arte)) calc(-3 * var(--px-arte)) 0 #000000, 0 0 calc(10 * var(--px-arte)) #8a78ff;
+}
+
+.painel[data-tema='noturno'].borda-em-glitch::after {
+    border-color: #5b3fd9;
+}
+
+.painel[data-tema='noturno'] .zona-hover-limpar::after {
+    background: linear-gradient(to bottom, transparent, #ece8ff 30%, #b9a8ff 50%, #ece8ff 70%, transparent);
+}
+
+.painel[data-tema='noturno'] .botao-aba-limpar {
+    color: #e6e3ff;
+    background: rgba(8, 6, 26, 0.9);
+    border-color: rgba(138, 120, 255, 0.55);
+}
+
+.painel[data-tema='noturno'] .botao-aba-limpar-sim:hover {
+    border-color: #c9bfff;
+    box-shadow: 0 0 calc(10 * var(--px-arte)) rgba(185, 160, 255, 0.6);
+}
+
+.painel[data-tema='noturno'] .pergunta-aba-limpar {
+    color: #c9bfff;
+    text-shadow: 0 0 calc(8 * var(--px-arte)) rgba(138, 120, 255, 0.8);
+}
+
+/* barras de rolagem do painel (lista de notas e cada nota) no noturno: sai o ciano global, entra o lilás */
+.painel[data-tema='noturno'] .zona-dos-cards::-webkit-scrollbar-track,
+.painel[data-tema='noturno'] .card::-webkit-scrollbar-track {
+    box-shadow: none;
+}
+
+.painel[data-tema='noturno'] .zona-dos-cards::-webkit-scrollbar-thumb,
+.painel[data-tema='noturno'] .card::-webkit-scrollbar-thumb {
+    background: #8a78ff;
+    background-clip: content-box;
+    border: solid 4px rgba(0, 0, 0, 0.55);
+}
+
+.painel[data-tema='noturno'] .zona-dos-cards::-webkit-scrollbar-thumb:hover,
+.painel[data-tema='noturno'] .card::-webkit-scrollbar-thumb:hover {
+    background: #a99bff;
+    background-clip: content-box;
+    border: solid 4px rgba(0, 0, 0, 0.7);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .painel[data-tema='noturno'] .zona-dos-cards,
+    .painel[data-tema='noturno'] .card {
+        scrollbar-color: #8a78ff transparent;
+    }
+}
+/* ---------------------------------------------------------------- */
+/* TEMA PIXELOS (escolhido no tablet): leve, como o noturno — creme e verde-mata, sombras de pixel (sem desfoque) */
+/* ---------------------------------------------------------------- */
+.painel[data-tema='pixel'] {
+    --cor-neon-mural: #f6e7a1;
+}
+
+.painel[data-tema='pixel'] p {
+    color: #fffaf0;
+    text-shadow: calc(4 * var(--px-arte)) calc(4 * var(--px-arte)) 0px #1f4d26;
+}
+
+.painel[data-tema='pixel'] .lembrete-vazio {
+    color: #fff3b0;
+    text-shadow: calc(3 * var(--px-arte)) calc(3 * var(--px-arte)) 0px #1f4d26;
+}
+
+/* quadro em volta das notas */
+.painel[data-tema='pixel'] .zona-dos-cards {
+    box-shadow: calc(4 * var(--px-arte)) calc(4 * var(--px-arte)) 0px rgba(15, 42, 20, 0.6);
+}
+
+.painel[data-tema='pixel'] .zona-dos-cards .card {
+    background-color: rgba(63, 154, 69, 0.16);
+    box-shadow: calc(3 * var(--px-arte)) calc(3 * var(--px-arte)) 0px rgba(15, 42, 20, 0.7);
+}
+
+/* cantos das notas */
+.painel[data-tema='pixel'] .zona-dos-cards .card::before,
+.painel[data-tema='pixel'] .zona-dos-cards .card::after {
+    border-color: #f6e7a1;
+}
+
+.painel[data-tema='pixel'] .cards .card h4 {
+    color: #fff3b0;
+    text-shadow: calc(2 * var(--px-arte)) calc(2 * var(--px-arte)) 0px #1f4d26;
+}
+
+/* faixa do "Deletar tudo" (esquerda): brilho creme */
+.painel[data-tema='pixel'] .zona-hover-limpar {
+    background: linear-gradient(to right, rgba(246, 231, 161, 0.35), rgba(246, 231, 161, 0.12) 55%, transparent);
+}
+
+.painel[data-tema='pixel'] .zona-hover-limpar:hover,
+.painel[data-tema='pixel'] .zona-hover-limpar.ativa {
+    background: linear-gradient(to right, rgba(255, 243, 176, 0.5), rgba(255, 209, 102, 0.18) 55%, transparent);
+}
+
+/* glitch da borda ("Deletar tudo"/"Sim"): creme + amarelo do sol, com sombra verde-escura */
+.painel[data-tema='pixel'].borda-em-glitch::before {
+    border-color: #fff3b0;
+    box-shadow: calc(-3 * var(--px-arte)) calc(-3 * var(--px-arte)) 0 #0f2a14;
+}
+
+.painel[data-tema='pixel'].borda-em-glitch::after {
+    border-color: #ffd166;
+}
+
+.painel[data-tema='pixel'] .zona-hover-limpar::after {
+    background: linear-gradient(to bottom, transparent, #fffaf0 30%, #ffd166 50%, #fffaf0 70%, transparent);
+}
+
+.painel[data-tema='pixel'] .botao-aba-limpar {
+    color: #fffaf0;
+    background: rgba(26, 67, 33, 0.92);
+    border-color: #f6e7a1;
+    border-radius: 0;
+}
+
+.painel[data-tema='pixel'] .botao-aba-limpar-sim:hover {
+    border-color: #ffd166;
+    box-shadow: calc(3 * var(--px-arte)) calc(3 * var(--px-arte)) 0 #0f2a14;
+}
+
+.painel[data-tema='pixel'] .pergunta-aba-limpar {
+    color: #fff3b0;
+    text-shadow: calc(2 * var(--px-arte)) calc(2 * var(--px-arte)) 0 #1f4d26;
+}
+
+/* barras de rolagem do painel: quadradas, creme */
+.painel[data-tema='pixel'] .zona-dos-cards::-webkit-scrollbar-track,
+.painel[data-tema='pixel'] .card::-webkit-scrollbar-track {
+    box-shadow: none;
+}
+
+.painel[data-tema='pixel'] .zona-dos-cards::-webkit-scrollbar-thumb,
+.painel[data-tema='pixel'] .card::-webkit-scrollbar-thumb {
+    background: #f6e7a1;
+    background-clip: content-box;
+    border: solid 4px rgba(0, 0, 0, 0);
+    border-radius: 0;
+}
+
+.painel[data-tema='pixel'] .zona-dos-cards::-webkit-scrollbar-thumb:hover,
+.painel[data-tema='pixel'] .card::-webkit-scrollbar-thumb:hover {
+    background: #fff3b0;
+    background-clip: content-box;
+    border: solid 4px rgba(0, 0, 0, 0);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .painel[data-tema='pixel'] .zona-dos-cards,
+    .painel[data-tema='pixel'] .card {
+        scrollbar-color: #f6e7a1 transparent;
+    }
+}
+
+/* o título ("Lembretes Noturnos") na fonte pixel, como os títulos do tablet: menor, porque ela é larga */
+.painel[data-tema='pixel'] > p {
+    font-family: 'Press Start 2P', monospace;
+    font-size: max(10px, 1.05cqw);
+    line-height: 1.6;
+}

@@ -1,0 +1,147 @@
+/* --palco-largura e --palco-altura vêm do cena.config.js (via Palco.js) */
+.palco {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    /* cresce até cobrir a tela sem distorcer:
+       se a tela for mais larga que 16:9, a largura manda; se for mais alta, a altura manda */
+    width: max(100vw, calc(100vh * var(--palco-largura) / var(--palco-altura)));
+    height: max(100vh, calc(100vw * var(--palco-altura) / var(--palco-largura)));
+    width: max(100vw, calc(100dvh * var(--palco-largura) / var(--palco-altura)));
+    height: max(100dvh, calc(100vw * var(--palco-altura) / var(--palco-largura)));
+
+    overflow: hidden;
+    z-index: 0;
+
+    /* habilita cqw/cqh nos filhos: 1cqw = 1% da largura do palco (= da arte na tela) */
+    container-type: size;
+
+    /* 1 pixel da arte (1/1920 do palco) na tela. Uso nos filhos: calc(15 * var(--px-arte))
+       em 1920 de largura vale 1px; em telas menores encolhe junto com a arte */
+    --px-arte: 0.0520833cqw;
+
+    /* a cena é um cenário, não um documento: nada nela é selecionável */
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* celular em pé: o arraste é tratado no JS (useArrastoCena); o navegador não faz gesto próprio na cena */
+.palco.palco-arrastavel {
+    touch-action: none;
+}
+
+/* luzinha nas bordas que ainda têm cena (celular em pé): uma luz quente bem leve vazando pela lateral,
+   respirando devagar. É um botão: tocar leva para a próxima parada daquele lado */
+.palco-borda {
+    all: unset;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    width: 34px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease-out;
+}
+
+.palco-borda::before {
+    content: '';
+    position: absolute;
+    inset: 12% 0;
+    animation: palco-borda-respirando 3.2s ease-in-out infinite;
+}
+
+.palco-borda-esquerda {
+    left: 0;
+}
+
+.palco-borda-esquerda::before {
+    background: radial-gradient(ellipse 100% 50% at 0% 50%, rgba(255, 210, 150, 0.32), rgba(255, 210, 150, 0) 70%);
+}
+
+.palco-borda-direita {
+    right: 0;
+}
+
+.palco-borda-direita::before {
+    background: radial-gradient(ellipse 100% 50% at 100% 50%, rgba(255, 210, 150, 0.32), rgba(255, 210, 150, 0) 70%);
+}
+
+.palco-borda.visivel {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@keyframes palco-borda-respirando {
+    0%, 100% { opacity: 0.45; }
+    50%      { opacity: 1; }
+}
+
+/* dica da primeira visita (celular em pé): a cada cutucada da cena, um "dedo" (bolinha de toque) aparece
+   embaixo, desliza para o lado junto com a cena e some; o texto fica junto */
+.palco-dica-arrastar {
+    position: fixed;
+    left: 50%;
+    /* no meio da tela (céu/cidade): embaixo ficaria em cima da mesa e do toque fantasma do tablet */
+    top: 42%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    translate: -50% 0;
+    pointer-events: none;
+    animation: palco-dica-aparecendo 1.6s ease-out both;
+}
+
+/* com o tablet aberto (no meio da tela), a dica sobe para a parte de cima, para não ficar em cima dele */
+body:has(.secao-tablet-modal-aberta) .palco-dica-arrastar {
+    top: 20%;
+}
+
+.palco-dica-dedo {
+    width: 30px;
+    height: 30px;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 0 12px rgba(255, 210, 150, 0.6);
+    animation: palco-dica-dedo-deslizando 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.palco-dica-texto {
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes palco-dica-aparecendo {
+    0%   { opacity: 0; }
+    12%  { opacity: 1; }
+    75%  { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* encosta (aperta), arrasta para a esquerda junto com a cena (ela desliza em 0,5 s) e volta quando ela volta
+   (VOLTA_DA_CUTUCADA_MS = 550 no useArrastoCena) */
+@keyframes palco-dica-dedo-deslizando {
+    0%   { transform: translateX(28px) scale(1.2); }
+    5%   { transform: translateX(28px) scale(1); }
+    30%  { transform: translateX(-28px) scale(1); }
+    35%  { transform: translateX(-28px) scale(1); }
+    65%  { transform: translateX(28px) scale(1); }
+    100% { transform: translateX(28px) scale(1.2); }
+}
+
+.palco-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* o palco já tem a proporção do vídeo; o cover aqui só absorve arredondamento de subpixel */
+    object-fit: cover;
+    pointer-events: none;
+}
