@@ -7,7 +7,7 @@ const WALLPAPER_PADRAO_POR_TEMA = {
     padrao: `${process.env.PUBLIC_URL}/imagens/windows/windowsWallpaper.jpg`,
     noturno: `${process.env.PUBLIC_URL}/imagens/windows/temas/wallpaperNoturno.jpg`,
     // a paisagem do boot do PixelOS de dia (desenhada pixel a pixel e ampliada sem suavizar)
-    pixel: `${process.env.PUBLIC_URL}/imagens/windows/temas/wallpaperPixel.png`,
+    pixel: `${process.env.PUBLIC_URL}/imagens/windows/temas/wallpaperPixel.webp`,
 }
 
 // onde cada tema guarda a sua escolha: no localStorage (preset ou a marca de upload) e no IndexedDB (o arquivo do upload).
@@ -18,11 +18,16 @@ const CHAVES_POR_TEMA = {
     pixel: { navegador: 'wallpaper-preset-pixel', upload: 'upload-pixel' },
 }
 
+// as imagens já decodificadas (guardadas aqui para o navegador não jogar fora antes da troca de tema)
+const IMAGENS_PRONTAS = new Map()
+
 // marca, no lugar do caminho do preset, que o wallpaper salvo é a imagem enviada (guardada no IndexedDB)
 const MARCA_UPLOAD = 'upload'
 
 // caminho salvo de um preset → endereço da imagem (upload volta como null: o arquivo vem depois, do IndexedDB)
-const enderecoDoPreset = (salvo) => (salvo && salvo !== MARCA_UPLOAD ? process.env.PUBLIC_URL + salvo : null)
+// os exemplos 1, 2 e 4 eram .png e viraram .webp (mais leves): quem tinha escolhido um deles continua com ele
+const atualizarCaminhoAntigo = (salvo) => salvo.replace(/(previasWallpaper\/previa[124])\.png$/, '$1.webp')
+const enderecoDoPreset = (salvo) => (salvo && salvo !== MARCA_UPLOAD ? process.env.PUBLIC_URL + atualizarCaminhoAntigo(salvo) : null)
 
 // Wallpaper do sistema do tablet (área de trabalho, telas de boas-vindas/login/bloqueio e o espelho na mesa).
 // Cada tema vem com o seu wallpaper, e a escolha da pessoa (exemplo ou upload) vale só no tema em que foi feita:
@@ -54,6 +59,27 @@ export const useWallpaperSistema = (tema) => {
     // prévia do Config (só a escolha do tema atual) e wallpaper que está na área de trabalho agora
     const previa = escolhaPorTema[temaComChaves] ?? null
     const wallpaperAtual = previa ?? WALLPAPER_PADRAO_POR_TEMA[temaComChaves]
+
+    // deixa o wallpaper de cada tema já baixado e decodificado (com o navegador folgado, depois de abrir), para a troca
+    // de tema não parar para abrir a imagem bem no meio da animação (no celular era o que engasgava)
+    const enderecosDosTemas = Object.keys(CHAVES_POR_TEMA)
+        .map((temaDoWallpaper) => escolhaPorTema[temaDoWallpaper] ?? WALLPAPER_PADRAO_POR_TEMA[temaDoWallpaper])
+        .join('|')
+    useEffect(() => {
+        const preparar = () => enderecosDosTemas.split('|').forEach((endereco) => {
+            if (IMAGENS_PRONTAS.has(endereco)) return
+            const imagem = new Image()
+            imagem.src = endereco
+            imagem.decode?.().catch(() => {})
+            IMAGENS_PRONTAS.set(endereco, imagem)
+        })
+        if (window.requestIdleCallback) {
+            const pedido = window.requestIdleCallback(preparar, { timeout: 4000 })
+            return () => window.cancelIdleCallback(pedido)
+        }
+        const pedido = setTimeout(preparar, 1500)
+        return () => clearTimeout(pedido)
+    }, [enderecosDosTemas])
 
     // F5 com upload salvo: busca as imagens no IndexedDB (leva alguns ms; o boot cobre a troca)
     useEffect(() => {

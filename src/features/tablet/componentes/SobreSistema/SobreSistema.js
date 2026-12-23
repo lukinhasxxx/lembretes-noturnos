@@ -32,6 +32,15 @@ const OUTRAS_TECNOLOGIAS = [
     { id: 'dwasm', nome: 'Dwasm', papel: 'DOOM: o motor PrBoom+ em WebAssembly', versao: '2.2.0' },
 ]
 
+// do próprio navegador (nada instalado): o que o projeto usa por baixo e quase ninguém vê
+const APIS_DO_NAVEGADOR = [
+    { id: 'web-audio', nome: 'Web Audio', papel: 'Sons do xadrez gerados na hora, sem nenhum arquivo de áudio' },
+    { id: 'web-workers', nome: 'Web Workers', papel: 'Stockfish e o teste de desempenho sem travar a tela' },
+    { id: 'indexeddb', nome: 'IndexedDB', papel: 'Guarda o wallpaper enviado, mesmo depois do F5' },
+    { id: 'filtros-svg', nome: 'Filtros SVG', papel: 'A tela pixelando do PixelOS' },
+    { id: 'api-lichess', nome: 'API do Lichess', papel: 'Exporta a partida de xadrez para analisar lá' },
+]
+
 // choquezinho do eclipse do NightOS: dura pouco e volta de tempos em tempos (sorteado entre os dois valores)
 const DURACAO_CHOQUE_MS = 500
 const INTERVALO_CHOQUE_MS = [2800, 5600]
@@ -39,7 +48,7 @@ const INTERVALO_CHOQUE_MS = [2800, 5600]
 // PixelOS: o Sobre fica à noite (a mata do Config), então o emblema mostra a janela ainda escura, com estrelas
 const DIA_DO_EMBLEMA_PIXEL = 0.12
 
-const NOME_DO_TEMA = { [TEMAS.padrao]: 'CyberOS', [TEMAS.noturno]: 'NightOS', [TEMAS.pixel]: 'PixelOS' }
+const NOME_DO_TEMA = { [TEMAS.padrao]: 'CyberOS', [TEMAS.noturno]: 'NightOS', [TEMAS.pixel]: 'PixelOS', [TEMAS.terminal]: 'TerminalOS', [TEMAS.personalizado]: 'CustomOS' }
 
 const doisDigitos = (numero) => String(numero).padStart(2, '0')
 
@@ -284,11 +293,12 @@ const AbaDesempenho = () => {
 const AbaFeitoCom = () => {
     const [tecnico, setTecnico] = useState(false)
     const tecnologias = [...feitoCom.tecnologias, ...OUTRAS_TECNOLOGIAS]
+    const total = tecnologias.length + APIS_DO_NAVEGADOR.length
 
     return (
         <>
             <div className='sobre-feito-topo'>
-                <span>{tecnologias.length} principais tecnologias</span>
+                <span>{total} principais tecnologias</span>
                 <button type='button' className={`config-botao${tecnico ? ' ativo' : ''}`} aria-pressed={tecnico} onClick={() => setTecnico((ligado) => !ligado)}>
                     {'</>'} Técnico
                 </button>
@@ -305,20 +315,33 @@ const AbaFeitoCom = () => {
                     ))}
                     <span className='sobre-feito-comentario'>{'\n// public/ (fora do package.json)\n'}</span>
                     {OUTRAS_TECNOLOGIAS.map(({ id, versao }) => `"${id}": "${versao}"\n`)}
+                    <span className='sobre-feito-comentario'>{'\n// do próprio navegador (nada instalado)\n'}</span>
+                    {APIS_DO_NAVEGADOR.map(({ nome }) => `${nome}\n`)}
                     <span className='sobre-feito-comentario'>
                         {'\n// lido do package.json do projeto na hora do build; de propósito, só o que está numa lista\n// permitida aparece aqui (scripts/gerarFeitoCom.js)'}
                     </span>
                 </pre>
             ) : (
-                <ul className='sobre-feito-lista'>
-                    {tecnologias.map(({ id, nome, papel, versao }) => (
-                        <li key={id}>
-                            <b>{nome}</b>
-                            <span>{papel}</span>
-                            <small>{versao}</small>
-                        </li>
-                    ))}
-                </ul>
+                <>
+                    <ul className='sobre-feito-lista'>
+                        {tecnologias.map(({ id, nome, papel, versao }) => (
+                            <li key={id}>
+                                <b>{nome}</b>
+                                <span>{papel}</span>
+                                <small>{versao}</small>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className='sobre-feito-subtitulo'>Do próprio navegador</p>
+                    <ul className='sobre-feito-lista'>
+                        {APIS_DO_NAVEGADOR.map(({ id, nome, papel }) => (
+                            <li key={id}>
+                                <b>{nome}</b>
+                                <span>{papel}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </>
             )}
         </>
     )
@@ -330,8 +353,9 @@ const PAINEIS = { sistema: AbaSistema, aparelho: AbaAparelho, desempenho: AbaDes
 // Sistema = o tablet, no jeito do "Sobre o telefone" do Android (emblema grande + cartões);
 // Seu aparelho = o hardware de verdade de quem está visitando (useEspecificacoesAparelho), no estilo CPU-Z;
 // Desempenho = teste na hora, com a nota e o que ela quer dizer; Tecnologias = as principais do projeto.
-const SobreSistema = () => {
-    const [aba, setAba] = useState(ABAS[0].id)
+// abaInicial: id da aba em que abre (pesquisa do menu iniciar); sem ela, a primeira
+const SobreSistema = ({ abaInicial }) => {
+    const [aba, setAba] = useState(() => (ABAS.some(({ id }) => id === abaInicial) ? abaInicial : ABAS[0].id))
     const Painel = PAINEIS[aba]
 
     return (

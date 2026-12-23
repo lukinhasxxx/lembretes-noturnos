@@ -1,0 +1,585 @@
+/* Varanda: app de tela cheia (665x319 abaixo da barra da janela), com cara de painel de casa inteligente: cada coisa
+   acesa brilha na cor dela (quente nas velas, a cor escolhida nos LEDs). Cores por tema logo abaixo (CyberOS claro,
+   NightOS escuro, PixelOS em pixel). Esquerda: a varanda em miniatura (mapa) e as cenas prontas embaixo. Direita:
+   luz da casa, velas e LEDs, em cartões com chave */
+.varanda-titulo-janela {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    margin-left: 10px;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+}
+
+/* o ícone do título não é botão (os do PixelOS pegam toda imagem da barra) */
+.tablet-tela .janela-varanda .window-bar .varanda-titulo-janela img {
+    width: 16px;
+    height: 16px;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+    cursor: inherit;
+}
+
+.varanda-titulo-janela p {
+    margin: 0;
+}
+
+/* as cores de cada tema ficam nestas variáveis (o resto do arquivo só usa elas). CyberOS (padrão): o vidro claro
+   lilás e ciano do Config, com o roxo de destaque */
+.varanda-corpo {
+    --varanda-fundo: linear-gradient(160deg, #d9d3f8 0%, #c9c3f0 45%, #b9eef0 100%);
+    --varanda-cartao: rgba(255, 255, 255, 0.55);
+    --varanda-cartao-hover: rgba(255, 255, 255, 0.78);
+    --varanda-borda: rgba(75, 47, 214, 0.25);
+    --varanda-texto: #2a1d80;
+    --varanda-texto-suave: #5d5778;
+    --varanda-quente: #ffb46b;
+    --varanda-quente-texto: #c25a10;
+    --varanda-destaque: #6a4cff;
+    --varanda-trilho: repeating-linear-gradient(90deg, #9a94c4 0 7px, #b6b1d9 7px 10px);
+    --varanda-raio: 14px;
+    --varanda-sombra: 0 4px 14px rgba(75, 47, 214, 0.12);
+    --varanda-fonte: var(--fonte-sistema);
+
+    display: grid;
+    grid-template-columns: 384px 1fr;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 665px;
+    height: 319px;
+    padding: 14px;
+    background: var(--varanda-fundo);
+    color: var(--varanda-texto);
+    font-family: var(--varanda-fonte);
+    user-select: none;
+}
+
+/* NightOS: o painel escuro, no roxo da noite */
+.tablet-tela[data-tema='noturno'] .varanda-corpo {
+    --varanda-fundo: radial-gradient(90% 120% at 15% 0%, #241a5c, #0d0b26 70%);
+    --varanda-cartao: rgba(138, 120, 255, 0.08);
+    --varanda-cartao-hover: rgba(138, 120, 255, 0.16);
+    --varanda-borda: rgba(185, 140, 255, 0.28);
+    --varanda-texto: #e6e3ff;
+    --varanda-texto-suave: #9d97cf;
+    --varanda-quente-texto: #ffb46b;
+    --varanda-destaque: #b98cff;
+    --varanda-trilho: repeating-linear-gradient(90deg, #3a3466 0 7px, #2a2550 7px 10px);
+    --varanda-sombra: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* PixelOS: a mata de noite, em pixel: cantos retos, bordas de 2 px, sombra dura e a fonte Press Start */
+.tablet-tela[data-tema='pixel'] .varanda-corpo {
+    --varanda-fundo: linear-gradient(to bottom, #0c1f30 0 30%, #11283c 30% 62%, #16324a 62% 100%);
+    --varanda-cartao: rgba(8, 26, 40, 0.88);
+    --varanda-cartao-hover: rgba(20, 48, 64, 0.95);
+    --varanda-borda: #2f7272;
+    --varanda-texto: #dcf3ec;
+    --varanda-texto-suave: #8fbcb0;
+    --varanda-quente-texto: #ffd166;
+    --varanda-destaque: #c8ff6a;
+    --varanda-trilho: repeating-linear-gradient(90deg, #2f4a52 0 8px, #1c3038 8px 12px);
+    --varanda-raio: 0;
+    --varanda-sombra: 3px 3px 0 #04121c;
+    --varanda-fonte: 'Press Start 2P', monospace;
+}
+
+.varanda-corpo button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.varanda-rotulo {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.varanda-estado {
+    font-size: 11px;
+    color: var(--varanda-texto-suave);
+    transition: color 0.4s;
+}
+
+.ligado .varanda-estado {
+    color: var(--varanda-quente-texto);
+}
+
+/* ---------- esquerda: o mapa e as cenas ---------- */
+.varanda-esquerda {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+/* a varanda em miniatura (16:9, como a cena). A foto é a da casa apagada; acesa, ela clareia */
+.varanda-mapa {
+    position: relative;
+    flex: none;
+    width: 384px;
+    height: 216px;
+    overflow: hidden;
+    border-radius: var(--varanda-raio);
+    border: 1px solid var(--varanda-borda);
+    box-shadow: var(--varanda-sombra);
+    background: #05060c;
+}
+
+.varanda-mapa-foto {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: brightness(0.9);
+    transition: filter 1.8s ease-in-out;
+}
+
+.varanda-mapa.casa-acesa .varanda-mapa-foto {
+    filter: brightness(1.75) saturate(1.1);
+}
+
+/* cada luz acesa pintada por cima da foto: o mapa de luz dela (a mesma imagem da cena) como máscara, na cor dela */
+.varanda-mapa-luz {
+    position: absolute;
+    inset: 0;
+    background: var(--cor-led);
+    -webkit-mask: var(--mapa) center / 100% 100% no-repeat;
+    mask: var(--mapa) center / 100% 100% no-repeat;
+    mix-blend-mode: screen;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease-out, background-color 0.8s;
+}
+
+.varanda-mapa-luz.acesa {
+    opacity: var(--forca);
+}
+
+/* com a casa acesa os LEDs aparecem menos (como na cena) */
+.varanda-mapa.casa-acesa .varanda-mapa-luz.acesa {
+    opacity: calc(var(--forca) * 0.45);
+}
+
+/* o pontinho de cada LED: apagado é um aro claro; aceso, se enche da cor e brilha */
+.varanda-ponto {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    background: rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+    transition: background-color 0.3s, box-shadow 0.3s, scale 0.15s;
+}
+
+/* área de toque maior que o pontinho */
+.varanda-ponto::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+}
+
+.varanda-ponto.acesa {
+    background: var(--cor-led);
+    border-color: #fff;
+    box-shadow: 0 0 8px 2px var(--cor-led);
+}
+
+.varanda-ponto:hover,
+.varanda-ponto:focus-visible {
+    scale: 1.3;
+    outline: none;
+}
+
+/* o nome só aparece com o mouse em cima (ou no foco do teclado), em cima do pontinho */
+.varanda-ponto-nome {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    translate: -50% 4px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(5, 6, 12, 0.8);
+    color: #fff;
+    font-size: 10px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s, translate 0.15s;
+}
+
+.varanda-ponto.em-destaque .varanda-ponto-nome {
+    opacity: 1;
+    translate: -50% 0;
+}
+
+/* o LED marcado (o cartão dos LEDs mexe nele): um anel em volta, e o nome fica à mostra */
+.varanda-ponto.marcado {
+    box-shadow: 0 0 0 3px rgba(5, 6, 12, 0.55), 0 0 0 5px #fff;
+}
+
+.varanda-ponto.acesa.marcado {
+    box-shadow: 0 0 8px 2px var(--cor-led), 0 0 0 3px rgba(5, 6, 12, 0.55), 0 0 0 5px #fff;
+}
+
+.varanda-ponto.marcado .varanda-ponto-nome {
+    opacity: 1;
+    translate: -50% 0;
+}
+
+/* cenas prontas: uma fileira embaixo do mapa */
+.varanda-cenas {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.varanda-cena {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 5px 6px;
+    border-radius: var(--varanda-raio);
+    border: 1px solid var(--varanda-borda);
+    background: var(--varanda-cartao);
+    box-shadow: var(--varanda-sombra);
+    font-size: 11px;
+    transition: border-color 0.3s, background-color 0.3s, transform 0.15s;
+}
+
+.varanda-cena:hover {
+    background: var(--varanda-cartao-hover);
+}
+
+.varanda-cena-amostra {
+    width: 100%;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--fundo-cena);
+}
+
+.varanda-cena.ativa {
+    border-color: var(--varanda-destaque);
+    background: var(--varanda-cartao-hover);
+    box-shadow: inset 0 0 0 1px var(--varanda-destaque), var(--varanda-sombra);
+}
+
+/* ---------- direita: luz da casa, velas e LEDs ---------- */
+.varanda-lado {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.varanda-cartao {
+    box-sizing: border-box;
+    border-radius: var(--varanda-raio);
+    border: 1px solid var(--varanda-borda);
+    background: var(--varanda-cartao);
+    box-shadow: var(--varanda-sombra);
+    text-align: left;
+    transition: background-color 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+
+/* a linha de um cartão: ícone, nome + estado, chave na ponta (tocar em qualquer lugar dela liga/desliga) */
+.varanda-bloco {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+}
+
+button.varanda-cartao:hover:not(:disabled) {
+    background: var(--varanda-cartao-hover);
+}
+
+.varanda-textos {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+/* o ícone num círculo: apagado, na cor do texto suave; aceso, preenchido na cor da luz e brilhando */
+.varanda-icone {
+    --cor-icone: var(--varanda-quente);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--varanda-texto-suave) 15%, transparent);
+    color: var(--varanda-texto-suave);
+    transition: background-color 0.4s, color 0.4s, box-shadow 0.4s;
+}
+
+.varanda-icone svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ligado .varanda-icone {
+    background: var(--cor-icone);
+    color: #2a1606;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--cor-icone) 60%, transparent);
+}
+
+.varanda-leds .varanda-icone {
+    --cor-icone: var(--cor-led);
+}
+
+/* a chave liga/desliga */
+.varanda-chave {
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--varanda-texto-suave) 45%, transparent);
+    transition: background-color 0.25s;
+}
+
+.varanda-chave::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: translate 0.2s;
+}
+
+.ligado .varanda-chave {
+    background: var(--varanda-destaque);
+}
+
+.ligado .varanda-chave::after {
+    translate: 16px 0;
+}
+
+/* velas com a casa acesa: acesas e sem como apagar (a chave fica apagadinha) */
+.varanda-velas:disabled {
+    cursor: default;
+}
+
+.varanda-velas:disabled .varanda-chave {
+    opacity: 0.4;
+}
+
+.varanda-casa.ligado,
+.varanda-velas.ligado {
+    border-color: color-mix(in srgb, var(--varanda-quente) 55%, transparent);
+}
+
+/* a luz da casa é a principal: destaque acesa ou apagada (borda na cor de destaque, um contorno por dentro,
+   um brilho leve em volta e o fundo puxando para a cor de destaque) */
+.varanda-cartao.varanda-casa {
+    border-color: color-mix(in srgb, var(--varanda-destaque) 80%, transparent);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--varanda-destaque) 20%, var(--varanda-cartao)), var(--varanda-cartao) 75%);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--varanda-destaque) 30%, transparent),
+        0 0 12px color-mix(in srgb, var(--varanda-destaque) 25%, transparent),
+        var(--varanda-sombra);
+}
+
+.varanda-cartao.varanda-casa:hover {
+    background: linear-gradient(120deg, color-mix(in srgb, var(--varanda-destaque) 28%, var(--varanda-cartao-hover)), var(--varanda-cartao-hover) 75%);
+}
+
+/* LEDs: a linha com a chave (todos ou o marcado), as cores e embaixo o "voltar" / a dica */
+.varanda-leds {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 8px;
+}
+
+.varanda-leds.ligado {
+    border-color: color-mix(in srgb, var(--cor-led) 55%, transparent);
+}
+
+.varanda-leds-botao {
+    border: none;
+    background: none;
+}
+
+.varanda-cores {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 14px 0;
+}
+
+.varanda-cor {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--cor);
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.varanda-cor:hover {
+    transform: scale(1.15);
+}
+
+.varanda-cor.escolhida {
+    border-color: var(--varanda-texto);
+    box-shadow: 0 0 8px var(--cor);
+}
+
+.varanda-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: auto 12px 0;
+}
+
+/* (.varanda-corpo na frente: senão o "font: inherit" dos botões ganha e o texto fica grande) */
+.varanda-corpo :is(.varanda-dica, .varanda-voltar, .varanda-acender-todos) {
+    font-size: 10px;
+    white-space: nowrap;
+    color: var(--varanda-texto-suave);
+}
+
+.varanda-corpo :is(.varanda-voltar, .varanda-acender-todos) {
+    padding: 2px 0;
+    border: none;
+    background: none;
+}
+
+.varanda-corpo .varanda-voltar {
+    color: var(--varanda-destaque);
+    font-weight: 600;
+}
+
+/* "Acender todos": um botãozinho em pílula na cor de destaque (pequeno, mas dá para ver que é botão) */
+.varanda-corpo .varanda-acender-todos {
+    margin-left: auto;
+    padding: 3px 10px;
+    border: 1px solid color-mix(in srgb, var(--varanda-destaque) 70%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--varanda-destaque) 16%, transparent);
+    color: var(--varanda-destaque);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.varanda-corpo .varanda-acender-todos:hover:not(:disabled) {
+    background: var(--varanda-destaque);
+    color: #fff;
+}
+
+/* todos já acesos: fica cinza e sem clique */
+.varanda-corpo .varanda-acender-todos:disabled {
+    border-color: color-mix(in srgb, var(--varanda-texto-suave) 40%, transparent);
+    background: none;
+    color: var(--varanda-texto-suave);
+    opacity: 0.55;
+    cursor: default;
+}
+
+.varanda-cena:active,
+.varanda-casa:active,
+.varanda-velas:active:not(:disabled),
+.varanda-leds-botao:active {
+    transform: scale(0.97);
+}
+
+/* ---------- PixelOS: o que só as cores não resolvem (a fonte pixel é larga: letras menores; bordas de 2 px;
+   pontinhos, chave, bolinhas e amostras retos; a chama tremula em degraus) ---------- */
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-rotulo {
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-estado,
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-cena,
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-ponto-nome,
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-dica,
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-voltar,
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-acender-todos {
+    font-size: 7px;
+    line-height: 1.4;
+}
+
+.tablet-tela[data-tema='pixel'] .varanda-corpo :is(.varanda-mapa, .varanda-cartao, .varanda-cena) {
+    border-width: 2px;
+}
+
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-acender-todos {
+    border-width: 2px;
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-acender-todos:hover:not(:disabled) {
+    color: #000;
+}
+
+.tablet-tela[data-tema='pixel'] .varanda-corpo :is(.varanda-ponto, .varanda-ponto-nome, .varanda-icone, .varanda-chave,
+    .varanda-cor, .varanda-cena-amostra),
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-chave::after {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-cena-amostra {
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+
+.tablet-tela[data-tema='pixel'] .varanda-corpo .varanda-cor.escolhida {
+    box-shadow: 2px 2px 0 #04121c;
+}
+
+/* ---------- ao abrir: as partes sobem e aparecem uma depois da outra (só na abertura; minimizar e voltar não
+   repete, porque a janela continua montada) ---------- */
+.varanda-mapa,
+.varanda-cenas,
+.varanda-casa,
+.varanda-velas,
+.varanda-leds {
+    animation: varanda-surgindo 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+.varanda-casa { animation-delay: 0.05s; }
+.varanda-velas { animation-delay: 0.1s; }
+.varanda-leds { animation-delay: 0.15s; }
+.varanda-cenas { animation-delay: 0.2s; }
+
+@keyframes varanda-surgindo {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .varanda-casa,
+    .varanda-mapa,
+    .varanda-cenas,
+    .varanda-velas,
+    .varanda-leds {
+        animation: none;
+    }
+}

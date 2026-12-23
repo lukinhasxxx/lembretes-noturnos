@@ -16,3 +16,25 @@
     /* menu iniciar: vidro escuro azulado (lembra o "acrílico" do Windows 10, sem desfoque) */
     --cor-fundo-menu-iniciar: rgba(10, 14, 30, 0.92);
 }
+
+/* ---------- CustomOS (tema Personalizado, da Loja): a base do CyberOS com uns toques próprios, leves ----------
+   Os pacotes de cores (Personalizar) pintam por cima; estes detalhes ficam com qualquer pacote */
+.tablet-tela[data-tema='personalizado'] .window-bar {
+    background: linear-gradient(to right, #d7d2f0, #cfe6ec);
+    /* um fio claro embaixo da barra da janela */
+    box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* barra de tarefas: um fio da cor de destaque no topo */
+.tablet-tela[data-tema='personalizado'] .barra-de-tarefas {
+    box-shadow: inset 0 1px 0 var(--cor-destaque-sistema, rgba(255, 255, 255, 0.4));
+}
+
+/* cantos mais redondos nos blocos do menu iniciar e nos ícones selecionados */
+.tablet-tela[data-tema='personalizado'] .menu-iniciar .menu-iniciar-bloco {
+    border-radius: 10px;
+}
+
+.tablet-tela[data-tema='personalizado'] .menu-iniciar {
+    border-radius: 12px 12px 0 0;
+}

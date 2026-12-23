@@ -22,6 +22,16 @@
     --resolucao-destaque: #b98cff;
 }
 
+/* PixelOS: nas cores da hora do Config (o Sistema fica no anoitecer, ver Config.css). O fundo é sólido: o papel da
+   hora é translúcido e a lista aberta fica por cima do texto. O formato quadrado está no fim do arquivo */
+.tablet-tela[data-tema='pixel'] .seletor-resolucao {
+    --resolucao-fundo: rgba(40, 32, 64, 0.97);
+    --resolucao-borda: var(--pixel-borda);
+    --resolucao-texto: var(--pixel-texto);
+    --resolucao-hover: color-mix(in srgb, var(--pixel-destaque) 22%, transparent);
+    --resolucao-destaque: var(--pixel-destaque);
+}
+
 .seletor-resolucao-atual {
     display: flex;
     align-items: center;
@@ -101,4 +111,31 @@
 @keyframes seletor-resolucao-abrindo {
     from { opacity: 0; transform: translateY(-4px); }
     to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- PixelOS: quadrada, borda de 2 px e sombra de pixel (sem desfoque) ---------- */
+.tablet-tela[data-tema='pixel'] .seletor-resolucao-atual,
+.tablet-tela[data-tema='pixel'] .seletor-resolucao-lista {
+    border-width: 2px;
+    border-radius: 0;
+    box-shadow: 3px 3px 0 #1c1230;
+}
+
+.tablet-tela[data-tema='pixel'] .seletor-resolucao-atual:hover,
+.tablet-tela[data-tema='pixel'] .seletor-resolucao.aberto .seletor-resolucao-atual {
+    box-shadow: 3px 3px 0 var(--resolucao-destaque);
+}
+
+.tablet-tela[data-tema='pixel'] .seletor-resolucao-lista {
+    animation-timing-function: steps(3);
+}
+
+.tablet-tela[data-tema='pixel'] .seletor-resolucao-lista button {
+    border-radius: 0;
+}
+
+/* a setinha mais grossa, como um pixel */
+.tablet-tela[data-tema='pixel'] .seletor-resolucao-seta {
+    border-right-width: 2px;
+    border-bottom-width: 2px;
 }

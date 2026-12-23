@@ -4,7 +4,7 @@ import { pintarIconePixel } from '../../sistema/TelaBoot/TelaBootPixel'
 // tempo para o sol subir e a paisagem ficar nítida com o mouse em cima (e para voltar ao tirar)
 const DURACAO_ACENDER_MS = 1200
 // tempo para o anel encher (o clique) ou esvaziar
-export const DURACAO_ANEL_MS = 650
+const DURACAO_ANEL_MS = 650
 // o pixelado da paisagem conforme acende: começa em blocos e termina nítida
 const BLOCOS = [5, 4, 3, 2, 1]
 // quanto o sol já subiu com o ícone apagado (amanhecendo) e aceso (dia)

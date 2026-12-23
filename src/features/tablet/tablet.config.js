@@ -11,6 +11,10 @@ export const NOME_SISTEMA_POR_TEMA = {
     padrao: SISTEMA.nome,
     noturno: 'NightOS',
     pixel: 'PixelOS',
+    // o tema sem interface: o tablet inteiro vira só texto (ver Terminal/ModoTerminal.js)
+    terminal: 'TerminalOS',
+    // o que vem da Loja (ver componentes/Loja)
+    personalizado: 'CustomOS',
 }
 
 // por onde o tablet passa: desligado → ligando (boot) → boasVindas → areaDeTrabalho
@@ -48,6 +52,9 @@ export const DURACAO_BOOT_EXTRA_MAXIMA_MS = 1250
 export const DURACAO_BOOT_PIXEL_MS = 5200
 export const DURACAO_BOOT_PIXEL_PARADO_MS = 700
 export const DURACAO_BOAS_VINDAS_MS = 2500
+// TTY (o tema sem interface): o boot é só texto, linha por linha, e as boas-vindas viram o "login:" do terminal
+export const DURACAO_BOOT_TEXTO_MS = 2600
+export const DURACAO_LOGIN_TEXTO_MS = 1300
 // depois do "Entrar" na tela de login: spinner com "Aguarde..." até voltar para a área de trabalho
 export const DURACAO_ENTRANDO_MS = 1500
 // "Desligando..." / "Reiniciando...": spinner na tela (o conteúdo apaga no fim, ver DURACAO_SUMINDO_MS)

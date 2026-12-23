@@ -79,6 +79,9 @@ const notaDaLinha = (linha) => {
 
 // melhor lance do Stockfish jogando como "elo", pensando "tempoMs" milissegundos.
 // Devolve { from, to, promotion } ou null (sem lances: mate ou afogamento)
+// só liga o motor (baixa os ~1,9 MB e espera ele ficar pronto), para a primeira jogada não demorar
+export const prepararMotor = () => naFila(async () => {})
+
 export const lanceDoStockfish = (fen, elo, tempoMs) => naFila(async () => {
     await conversar([
         'setoption name MultiPV value 1',

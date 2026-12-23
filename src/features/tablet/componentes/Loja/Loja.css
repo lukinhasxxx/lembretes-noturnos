@@ -1,0 +1,227 @@
+/* Loja: mesmo tamanho do Varanda (665x319 abaixo da barra da janela). As cores de cada tema ficam nas variáveis
+   do .loja-corpo; o resto do arquivo só usa elas */
+.loja-titulo-janela {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    margin-left: 10px;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+}
+
+.tablet-tela .janela-loja .window-bar .loja-titulo-janela img {
+    width: 16px;
+    height: 16px;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+    cursor: inherit;
+}
+
+.loja-titulo-janela p {
+    margin: 0;
+}
+
+.loja-corpo {
+    --loja-destaque: #6a4cff;
+    --loja-texto-destaque: #fff;
+    --loja-texto-suave: #5d5778;
+    --loja-cartao: rgba(255, 255, 255, 0.55);
+    --loja-borda: rgba(75, 47, 214, 0.22);
+    --loja-trilho: rgba(75, 47, 214, 0.15);
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 665px;
+    height: 319px;
+    padding: 12px 14px 10px;
+    background: linear-gradient(160deg, #d9d3f8 0%, #c9c3f0 45%, #b9eef0 100%);
+    color: #2a1d80;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+    user-select: none;
+}
+
+.tablet-tela[data-tema='noturno'] .loja-corpo {
+    --loja-destaque: #b98cff;
+    --loja-texto-destaque: #120d2c;
+    --loja-texto-suave: #9d97cf;
+    --loja-cartao: rgba(138, 120, 255, 0.1);
+    --loja-borda: rgba(185, 140, 255, 0.3);
+    --loja-trilho: rgba(185, 140, 255, 0.18);
+    background: linear-gradient(160deg, #0d0b24 0%, #15123a 100%);
+    color: #e6dcff;
+}
+
+.tablet-tela[data-tema='pixel'] .loja-corpo {
+    --loja-destaque: #ffd166;
+    --loja-texto-destaque: #1f2a12;
+    --loja-texto-suave: #c8d8a8;
+    --loja-cartao: rgba(255, 243, 176, 0.08);
+    --loja-borda: rgba(246, 231, 161, 0.4);
+    --loja-trilho: rgba(246, 231, 161, 0.2);
+    background: #1f4d26;
+    color: #fff7d6;
+}
+
+/* PixelOS: cantos retos e barra em degraus */
+.tablet-tela[data-tema='pixel'] .loja-cartao,
+.tablet-tela[data-tema='pixel'] .loja-botao,
+.tablet-tela[data-tema='pixel'] .loja-barra,
+.tablet-tela[data-tema='pixel'] .loja-barra span {
+    border-radius: 0;
+}
+
+.loja-grade {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.loja-cartao {
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--loja-borda);
+    border-radius: 10px;
+    background: var(--loja-cartao);
+}
+
+.loja-icone {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.loja-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 0;
+}
+
+.loja-info p {
+    margin: 0;
+}
+
+.loja-nome {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.loja-nome strong {
+    font-size: 14px;
+}
+
+.loja-tipo {
+    padding: 1px 6px;
+    border: 1px solid var(--loja-borda);
+    border-radius: 999px;
+    color: var(--loja-texto-suave);
+    font-size: 10px;
+}
+
+.loja-autor {
+    color: var(--loja-texto-suave);
+    font-size: 10.5px;
+}
+
+.loja-descricao {
+    flex: 1;
+    line-height: 1.35;
+}
+
+.loja-acoes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.loja-botao {
+    padding: 4px 12px;
+    border: 1px solid var(--loja-borda);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.loja-botao:hover {
+    border-color: var(--loja-destaque);
+}
+
+.loja-botao.principal {
+    border-color: var(--loja-destaque);
+    background: var(--loja-destaque);
+    color: var(--loja-texto-destaque);
+    font-weight: 600;
+}
+
+.loja-botao.principal:hover {
+    filter: brightness(1.08);
+}
+
+.loja-tamanho {
+    margin-left: auto;
+    color: var(--loja-texto-suave);
+    font-size: 11px;
+}
+
+.loja-progresso {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.loja-barra {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--loja-trilho);
+}
+
+.loja-barra span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--loja-destaque);
+    transition: width 0.15s linear;
+}
+
+.loja-progresso p {
+    color: var(--loja-texto-suave);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.loja-erro {
+    color: #d8435a;
+    font-size: 11px;
+}
+
+.loja-aviso {
+    margin: 0;
+    color: var(--loja-texto-suave);
+    font-size: 11px;
+    text-align: center;
+}
+
+.loja-removendo {
+    margin: 0;
+    font-size: 12px;
+    opacity: 0.8;
+    animation: pacotes-piscar 0.9s ease-in-out infinite alternate;
+}

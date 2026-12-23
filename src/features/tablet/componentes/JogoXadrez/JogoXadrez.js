@@ -5,7 +5,7 @@ import WindowBar from '../../sistema/WindowBar/WindowBar'
 import { useSistemaTablet } from '../../contexts/SistemaTablet'
 import { TEMAS } from '../../hooks/useTemaSistema'
 import { useEstadoPersistido } from '../../../../shared/hooks/useEstadoPersistido'
-import { NIVEIS_XADREZ, jogarLance, sugerirLanceForte } from './motorXadrez'
+import { NIVEIS_XADREZ, jogarLance, sugerirLanceForte, prepararStockfish, stockfishJaCarregou } from './motorXadrez'
 import { CATEGORIAS } from './analiseXadrez'
 import { baixarPgn, exportarParaLichess, montarPgn } from './exportarXadrez'
 import { somDoLance, tocarSomXadrez } from './somXadrez'
@@ -228,7 +228,8 @@ const CATEGORIA_POR_ID = Object.fromEntries(CATEGORIAS.map((categoria) => [categ
 //   início, abandonar) fica no menu ☰. Lado a lado não tem lateral: o ☰ fica em cima, entre os tabuleiros,
 //   e o menu abre no meio da tela.
 // - Fim: quadro com as estatísticas e o elo (só contra o computador); aí libera rever a partida inteira.
-const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
+// embutido: dentro do Navegador (xadrez.lan), sem a barra da janela nem os controles do modo jogo
+const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao, embutido = false }) => {
     const { tema, telaAtiva } = useSistemaTablet()
     // partidas salvas, uma por modo (assim "Continuar" de 2 jogadores nunca abre uma contra o computador e
     // trocar de modo não perde a outra): { lances: [{ from, to, promotion }], inicio, fimEm, abandonou, e
@@ -268,9 +269,13 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
     const [dica, setDica] = useState(null)
     const [acendendoDica, setAcendendoDica] = useState(false)
     const [pensando, setPensando] = useState(false)
+    // o Stockfish ainda baixando (níveis fortes): a vez do computador mostra "Carregando o Stockfish…"
+    const [carregandoMotor, setCarregandoMotor] = useState(false)
     // modo leitura: índice da posição sendo vista (null = ao vivo)
     const [posicaoVista, setPosicaoVista] = useState(null)
     const [menuAberto, setMenuAberto] = useState(false)
+    // lado a lado (sem lateral): barra dos lances aberta pelo ☰ → "Lances", por cima dos nomes
+    const [lancesAbertos, setLancesAbertos] = useState(false)
     // confirmação: 'abandonar' (menu, no meio da partida) ou 'nova' (tela de início, com partida salva)
     const [confirmar, setConfirmar] = useState(null)
     const [avisoSorteio, setAvisoSorteio] = useState(false)
@@ -352,6 +357,19 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
         setConfirmar(null)
         setListaNiveisAberta(false)
     }
+
+    // nível do Stockfish escolhido: já começa a baixar o motor (antes da primeira jogada dele)
+    useEffect(() => {
+        const nivel = NIVEIS_XADREZ.find((item) => item.id === partida.nivel)
+        if (dois || !nivel?.stockfish || stockfishJaCarregou()) return undefined
+        let ativo = true
+        setCarregandoMotor(true)
+        prepararStockfish().finally(() => { if (ativo) setCarregandoMotor(false) })
+        return () => {
+            ativo = false
+            setCarregandoMotor(false)
+        }
+    }, [dois, partida.nivel])
 
     // vez do computador: pensa um pouco e joga (na tela de início ele espera; com 2 jogadores não tem computador)
     useEffect(() => {
@@ -458,7 +476,7 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
         } else {
             lista.scrollTo({ left: alvo ? centro(alvo.offsetLeft, alvo.offsetWidth, lista.clientWidth) : 0, behavior: 'smooth' })
         }
-    }, [historico.length, lendo, posicaoVista, listaExpandida, naTelaDeInicio])
+    }, [historico.length, lendo, posicaoVista, listaExpandida, naTelaDeInicio, lancesAbertos])
 
     const jogar = (lance) => {
         setPartida((atual) => ({ ...atual, lances: [...atual.lances, lance] }))
@@ -573,6 +591,7 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
         setPromocaoPendente(null)
         setConfirmar(null)
         setMenuAberto(false)
+        setLancesAbertos(false)
         setVerHistorico(false)
         setListaNiveisAberta(false)
         setAnaliseAberta(null)
@@ -858,12 +877,12 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
         : (xadrez.inCheck() ? 'Xeque! Sua vez.' : 'Sua vez.')
     const status = fim?.texto
         ?? (lendo ? `Revendo: lance ${posicaoVista} de ${posicoes.length - 1}`
-            : pensando ? 'Pensando…'
+            : pensando ? (carregandoMotor ? 'Carregando o Stockfish…' : 'Pensando…')
                 : vezDaPessoa ? textoDaVez : '')
 
     // modo jogo: a janela cobre a tela inteira do tablet (sem a barra da janela nem a barra de tarefas)
-    const classeJanela = `janela-xadrez${modoJogo ? ' janela-modo-jogo' : ''} ${classeAnimacao}`
-    const barraDaJanela = !modoJogo && (
+    const classeJanela = `janela-xadrez${modoJogo ? ' janela-modo-jogo' : ''}${embutido ? ' xadrez-embutido' : ''} ${classeAnimacao}`
+    const barraDaJanela = !modoJogo && !embutido && (
         <WindowBar fecharApp={fecharApp} minimizarApp={minimizarApp} idDoAppPraFechar='app_xadrez' escura={tema === TEMAS.noturno} />
     )
 
@@ -1236,11 +1255,17 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
 
     // quadro da análise da partida na tela: a pessoa (ou as brancas, com 2 jogadores) na esquerda. Clicar num
     // lance do painel fecha o quadro e mostra aquela posição (rever lance a lance, com a categoria de cada um);
-    // lado a lado não tem como rever, então lá o painel só lista
+    // lado a lado, abre junto a barra dos lances (é nela que ficam o ◀ ▶)
     const irParaOLance = (indice) => {
         setAnaliseAberta(null)
         setFimFechado(true)
         setPosicaoVista(indice + 1 === posicoes.length - 1 ? null : indice + 1)
+        if (espelhado) setLancesAbertos(true)
+    }
+    // fechar a barra dos lances volta para a partida (sem ela não há ◀ ▶ para sair da posição revista)
+    const fecharLances = () => {
+        setLancesAbertos(false)
+        setPosicaoVista(null)
     }
     const modalDaPartida = analiseAberta === 'partida' && analise && (
         <ModalAnalise
@@ -1248,7 +1273,7 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
             jogadas={historico.map((san, indice) => ({ san: emPortugues(san), categoria: analise.lances[indice]?.categoria }))}
             subtitulo={fim?.texto}
             aoFechar={() => setAnaliseAberta(null)}
-            aoEscolherLance={espelhado ? undefined : irParaOLance}
+            aoEscolherLance={irParaOLance}
         />
     )
 
@@ -1318,7 +1343,17 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
                     {espelhado && blocoAnalise}
                     <div className='xadrez-aviso-botoes'>
                         <button type='button' className='config-botao' onClick={voltarAoInicio}>Nova partida</button>
-                        <button type='button' className='config-botao' onClick={() => setFimFechado(true)}>Ver a partida</button>
+                        {/* lado a lado, "ver a partida" já abre a barra dos lances para rever */}
+                        <button
+                            type='button'
+                            className='config-botao'
+                            onClick={() => {
+                                setFimFechado(true)
+                                if (espelhado) setLancesAbertos(true)
+                            }}
+                        >
+                            Ver a partida
+                        </button>
                         {!espelhado && (partida.analise ? (
                             <button type='button' className='config-botao xadrez-botao-principal' onClick={() => setAnaliseAberta('partida')}>Análise</button>
                         ) : (
@@ -1362,13 +1397,29 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
         </>
     )
 
-    // menu ☰: voltar ao início, (no modo jogo) minimizar e fechar, som, abandonar
+    // menu ☰: voltar ao início, (lado a lado) lances, (no modo jogo) minimizar e fechar, som, abandonar
     const menu = menuAberto && (
         <div className='xadrez-menu' role='menu'>
             <button type='button' role='menuitem' onClick={voltarAoInicio}>
                 {fim ? 'Nova partida' : 'Voltar ao início'}
                 {!fim && <small>a partida fica salva</small>}
             </button>
+            {/* lado a lado não tem lateral: a lista de lances (e o ◀ ▶) abre numa barra em cima */}
+            {espelhado && (
+                <button
+                    type='button'
+                    role='menuitem'
+                    disabled={!historico.length}
+                    onClick={() => {
+                        setMenuAberto(false)
+                        if (lancesAbertos) fecharLances()
+                        else setLancesAbertos(true)
+                    }}
+                >
+                    {lancesAbertos ? 'Esconder os lances' : 'Lances'}
+                    <small>{lancesAbertos ? 'volta para a partida' : fim ? 'rever a partida inteira' : 'rever lance por lance'}</small>
+                </button>
+            )}
             {/* no modo jogo não tem a barra da janela: minimizar e fechar ficam aqui */}
             {modoJogo && (
                 <>
@@ -1415,8 +1466,76 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
         </button>
     )
 
+    // lances: depois do fim, clicar num lance mostra aquela posição (e, analisada, o selo de cada lance). Numa
+    // linha só que acompanha a partida ou, pelo botão do lado, expandida. Fica na lateral ou, lado a lado, na
+    // barra dos lances
+    const listaDeLances = (
+        <div className={`xadrez-lances${listaExpandida ? ' expandida' : ''}`}>
+            <ol className='xadrez-historico' ref={listaRef}>
+                {historico.map((san, indice) => {
+                    const categoria = CATEGORIA_POR_ID[partida.analise?.lances[indice]?.categoria]
+                    const simbolo = categoria?.destaque ? categoria : null
+                    return (
+                        <li key={indice} className={posicaoVista === indice + 1 ? 'visto' : ''}>
+                            {indice % 2 === 0 && <span className='xadrez-numero'>{indice / 2 + 1}.</span>}
+                            {podeReverTudo ? (
+                                <button type='button' onClick={() => setPosicaoVista(indice + 1 === posicoes.length - 1 ? null : indice + 1)}>
+                                    {emPortugues(san)}
+                                    {simbolo && <span className={`xadrez-chip xadrez-chip-lance ${simbolo.id}`} title={simbolo.nome}>{simbolo.simbolo}</span>}
+                                </button>
+                            ) : (
+                                <span className='xadrez-lance'>{emPortugues(san)}</span>
+                            )}
+                        </li>
+                    )
+                })}
+            </ol>
+            <button
+                type='button'
+                className='xadrez-lances-expandir'
+                aria-label={listaExpandida ? 'Mostrar os lances numa linha' : 'Mostrar todos os lances'}
+                title={listaExpandida ? 'Recolher' : 'Expandir'}
+                aria-expanded={listaExpandida}
+                onClick={() => setListaExpandida((expandida) => !expandida)}
+            >
+                {listaExpandida ? '▴' : '▾'}
+            </button>
+        </div>
+    )
+
+    // ⏮ (só depois do fim) ◀ ▶ e "Voltar ao jogo" revendo
+    const botoesDeRever = (
+        <>
+            {podeReverTudo && (
+                <button type='button' className='config-botao' aria-label='Início da partida' onClick={() => setPosicaoVista(0)} disabled={!historico.length}>⏮</button>
+            )}
+            <button
+                type='button'
+                className='config-botao'
+                aria-label='Lance anterior'
+                onClick={() => setPosicaoVista((atual) => Math.max(0, (atual ?? posicoes.length - 1) - 1))}
+                disabled={!historico.length || posicaoVista === 0}
+            >
+                ◀
+            </button>
+            <button
+                type='button'
+                className='config-botao'
+                aria-label='Próximo lance'
+                onClick={() => setPosicaoVista((atual) => (atual === null || atual + 1 >= posicoes.length - 1 ? null : atual + 1))}
+                disabled={!lendo}
+            >
+                ▶
+            </button>
+            {lendo && (
+                <button type='button' className='config-botao' onClick={() => setPosicaoVista(null)}>Voltar ao jogo</button>
+            )}
+        </>
+    )
+
     // 2 jogadores lado a lado: um tabuleiro para cada um (brancas na esquerda, pretas na direita), cada um com
-    // o seu nome em cima; o de quem não tem a vez fica apagado. O ☰ fica no meio
+    // o seu nome em cima; o de quem não tem a vez fica apagado. O ☰ fica no meio. "Lances" (no ☰) abre uma
+    // barra por cima dos nomes com a lista e o ◀ ▶; os dois tabuleiros mostram a posição revista
     if (espelhado) {
         return (
             <div className={classeJanela}>
@@ -1434,6 +1553,17 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
                         <BotaoModoJogo modoJogo={modoJogo} alternar={alternarModoJogo} />
                         {menu}
                     </div>
+                    {lancesAbertos && (
+                        <div className='xadrez-barra-lances' role='region' aria-label='Lances'>
+                            {listaDeLances}
+                            <div className='xadrez-navegacao'>
+                                {botoesDeRever}
+                                <button type='button' className='config-botao xadrez-barra-lances-fechar' aria-label='Esconder os lances' title='Esconder os lances' onClick={fecharLances}>
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                    )}
                     {/* quadros (fim, promoção, abandonar) por cima dos dois tabuleiros */}
                     <div className='xadrez-camada-avisos'>{avisos}</div>
                     {modalDaPartida}
@@ -1464,65 +1594,10 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
 
                     {blocoAnalise}
 
-                    {/* lances: depois do fim, clicar num lance mostra aquela posição (e, analisada, o selo de
-                        cada lance). Numa linha só que acompanha a partida ou, pelo botão do lado, expandida */}
-                    <div className={`xadrez-lances${listaExpandida ? ' expandida' : ''}`}>
-                        <ol className='xadrez-historico' ref={listaRef}>
-                            {historico.map((san, indice) => {
-                                const categoria = CATEGORIA_POR_ID[partida.analise?.lances[indice]?.categoria]
-                                const simbolo = categoria?.destaque ? categoria : null
-                                return (
-                                    <li key={indice} className={posicaoVista === indice + 1 ? 'visto' : ''}>
-                                        {indice % 2 === 0 && <span className='xadrez-numero'>{indice / 2 + 1}.</span>}
-                                        {podeReverTudo ? (
-                                            <button type='button' onClick={() => setPosicaoVista(indice + 1 === posicoes.length - 1 ? null : indice + 1)}>
-                                                {emPortugues(san)}
-                                                {simbolo && <span className={`xadrez-chip xadrez-chip-lance ${simbolo.id}`} title={simbolo.nome}>{simbolo.simbolo}</span>}
-                                            </button>
-                                        ) : (
-                                            <span className='xadrez-lance'>{emPortugues(san)}</span>
-                                        )}
-                                    </li>
-                                )
-                            })}
-                        </ol>
-                        <button
-                            type='button'
-                            className='xadrez-lances-expandir'
-                            aria-label={listaExpandida ? 'Mostrar os lances numa linha' : 'Mostrar todos os lances'}
-                            title={listaExpandida ? 'Recolher' : 'Expandir'}
-                            aria-expanded={listaExpandida}
-                            onClick={() => setListaExpandida((expandida) => !expandida)}
-                        >
-                            {listaExpandida ? '▴' : '▾'}
-                        </button>
-                    </div>
+                    {listaDeLances}
 
                     <div className='xadrez-navegacao'>
-                        {podeReverTudo && (
-                            <button type='button' className='config-botao' aria-label='Início da partida' onClick={() => setPosicaoVista(0)} disabled={!historico.length}>⏮</button>
-                        )}
-                        <button
-                            type='button'
-                            className='config-botao'
-                            aria-label='Lance anterior'
-                            onClick={() => setPosicaoVista((atual) => Math.max(0, (atual ?? posicoes.length - 1) - 1))}
-                            disabled={!historico.length || posicaoVista === 0}
-                        >
-                            ◀
-                        </button>
-                        <button
-                            type='button'
-                            className='config-botao'
-                            aria-label='Próximo lance'
-                            onClick={() => setPosicaoVista((atual) => (atual === null || atual + 1 >= posicoes.length - 1 ? null : atual + 1))}
-                            disabled={!lendo}
-                        >
-                            ▶
-                        </button>
-                        {lendo && (
-                            <button type='button' className='config-botao' onClick={() => setPosicaoVista(null)}>Voltar ao jogo</button>
-                        )}
+                        {botoesDeRever}
                         {/* dica: só contra o computador (com 2 jogadores seria ajudar um dos dois) */}
                         {!fim && !dois && (
                             <button

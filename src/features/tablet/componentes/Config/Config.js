@@ -16,6 +16,9 @@ import { useIdioma } from '../../../../shared/i18n/Idioma'
 import { aleatorioEntre } from '../../../../shared/utils/aleatorio'
 import SecaoFormatar from '../SecaoFormatar/SecaoFormatar'
 import CenaMata from '../../sistema/CenaMata/CenaMata'
+import { WALLPAPERS_PRONTOS } from '../../wallpapers.config'
+import { useLuzesDaCasa } from '../../../cena/LuzesDaCasa/LuzesDaCasa'
+import { BRILHO_DA_TELA } from '../../../cena/CenaApagada/cenaApagada.config'
 
 // horaNaMata: no PixelOS, o fundo de cada categoria é a mata numa hora do dia (0 manhã → 1 noite): o Config
 // vai anoitecendo de uma categoria para a outra. luz: o nome dessa hora, que o CSS usa para as cores da página
@@ -25,15 +28,6 @@ const CATEGORIAS = [
     { id: 'cena', nome: 'Cena', frase: 'Ajuste o que está à sua volta na varanda.', Icone: IconeCena, horaNaMata: 0.35, luz: 'tarde' },
     { id: 'sistema', nome: 'Sistema', frase: 'Tela, data e hora, idioma e formatar.', Icone: IconeSistema, horaNaMata: 0.65, luz: 'anoitecer' },
     { id: 'sobre', nome: 'Sobre', frase: 'O que roda neste tablet.', Icone: IconeSobre, horaNaMata: 1, luz: 'noite' },
-]
-
-// miniatura: versão pequena (400×250) só para o quadradinho da galeria; ao clicar, aplica a imagem cheia (src).
-// O GIF não tem miniatura: continua animado na galeria
-const WALLPAPERS_PRONTOS = [
-    { id: 1, src: '/imagens/windows/previasWallpaper/previa1.png', miniatura: '/imagens/windows/previasWallpaper/miniaturas/previa1.webp', alt: 'Previa 1' },
-    { id: 2, src: '/imagens/windows/previasWallpaper/previa2.png', miniatura: '/imagens/windows/previasWallpaper/miniaturas/previa2.webp', alt: 'Previa 2' },
-    { id: 3, src: '/imagens/windows/previasWallpaper/previa3.gif', alt: 'Previa 3' },
-    { id: 4, src: '/imagens/windows/previasWallpaper/previa4.png', miniatura: '/imagens/windows/previasWallpaper/miniaturas/previa4.webp', alt: 'Previa 4' },
 ]
 
 // cabeçalho de cada categoria: nome e uma frase (a página nunca começa "vazia")
@@ -57,9 +51,19 @@ const PreviaTablet = ({ wallpaper }) => (
 const Personalizacao = () => {
     const {
         wallpaperAtual, previa, selecionarPreset, lidarComMudancas, voltarParaWallpaperPadrao,
-        tema, temasDisponiveis, destacarTemas, setDestacarTemas, destacarWallpaper, setDestacarWallpaper,
+        tema, temasDisponiveis, destacarTemas, setDestacarTemas, destacarWallpaper, setDestacarWallpaper, abrirApp,
     } = useSistemaTablet()
     const [galeriaAberta, setGaleriaAberta] = useState(false)
+    // wallpaper escolhido: a miniatura pulsa ~0,35 s e só então troca (nada no sistema é instantâneo)
+    const [aplicando, setAplicando] = useState(null)
+    const escolherWallpaper = (src) => {
+        if (aplicando) return
+        setAplicando(src)
+        setTimeout(() => {
+            selecionarPreset(src)
+            setAplicando(null)
+        }, 350)
+    }
     const tituloGaleriaRef = useRef(null)
 
     // veio da notificação de wallpaper: abre a galeria e rola até ela
@@ -95,20 +99,28 @@ const Personalizacao = () => {
                             <img
                                 onDragStart={(e) => e.preventDefault()}
                                 key={wallpaper.id}
-                                className='miniatura-preset'
+                                className={`miniatura-preset ${aplicando === wallpaper.src ? 'aplicando' : ''}`}
                                 src={process.env.PUBLIC_URL + (wallpaper.miniatura ?? wallpaper.src)}
                                 alt={wallpaper.alt}
-                                onClick={() => selecionarPreset(wallpaper.src)}
+                                onClick={() => escolherWallpaper(wallpaper.src)}
                             />
                         ))}
                     </div>
-                    {tema === TEMAS.noturno && <WallpaperEspecial aoEscolher={selecionarPreset} />}
+                    {tema === TEMAS.noturno && <WallpaperEspecial aoEscolher={escolherWallpaper} />}
                 </div>
             )}
 
             {/* só aparece depois da "instalação" dos temas (notificação na barra de tarefas) */}
             {temasDisponiveis && (
                 <SecaoTemas destacada={destacarTemas} aoTerminarDestaque={() => setDestacarTemas(false)} />
+            )}
+
+            {/* tema Personalizado (vem da Loja) em uso: o atalho grande para os pacotes de cores */}
+            {tema === TEMAS.personalizado && (
+                <button type='button' className='config-botao-personalizar' onClick={() => abrirApp('app_pacotes_de_tema', 'pacotes.exe')}>
+                    <strong>Personalizar</strong>
+                    <span>Escolha as cores: Dracula, Nord, Tokyo Night e outros pacotes reais</span>
+                </button>
             )}
         </>
     )
@@ -163,6 +175,29 @@ const Cena = ({ radioLigado, musicaTocando, corNeon, volume, aoMudarVolume, aoDe
     </>
 )
 
+// "Brilho da tela": o brilho do tablet (o modal e a tela da mesa), guardado nas luzes da casa (LuzesDaCasa)
+const SecaoBrilho = () => {
+    const { brilhoDaTela, setBrilhoDaTela } = useLuzesDaCasa()
+    return (
+        <>
+            <h3>Brilho da tela</h3>
+            <div className='config-linha'>
+                <input
+                    className='config-volume'
+                    type='range'
+                    min={BRILHO_DA_TELA.minimo}
+                    max={BRILHO_DA_TELA.maximo}
+                    step='5'
+                    value={brilhoDaTela}
+                    onChange={(evento) => setBrilhoDaTela(Number(evento.target.value))}
+                    aria-label='Brilho da tela'
+                />
+                <b className='config-valor'>{brilhoDaTela}%</b>
+            </div>
+        </>
+    )
+}
+
 // "Sincronizar com Brasília": o tempo que fica girando antes de acertar a hora (sorteado a cada clique)
 const SINCRONIZAR_MIN_MS = 500
 const SINCRONIZAR_MAX_MS = 1500
@@ -205,6 +240,7 @@ const Sistema = () => {
     return (
         <>
             <SecaoResolucao />
+            <SecaoBrilho />
 
             <h3>Data e hora</h3>
             <div className='config-linha'>
@@ -243,11 +279,40 @@ const Sistema = () => {
 
 // Config.exe: menu de ícones na esquerda (o nome aparece no hover) e a categoria escolhida na direita,
 // sempre com um cabeçalho. Vindo do "Experimentar" da notificação de temas, abre direto em Personalização.
+// Vindo da pesquisa do menu iniciar ou de uma notificação (destinoConfig), abre na categoria (e aba do Sobre) pedida
+// e, se tiver secao (o título da seção, ex.: 'Formatar'), já rola até ela, como se a pessoa tivesse descido até lá.
 const Config = ({ fecharApp, minimizarApp, classeAnimacao, radioLigado, musicaTocando, corNeon, volume, aoMudarVolume, aoDesligarRadio }) => {
-    const { tema, destacarTemas, destacarIdioma, destacarWallpaper } = useSistemaTablet()
-    const [idCategoria, setIdCategoria] = useState(() => (destacarIdioma ? 'sistema' : 'personalizacao'))
+    const { tema, destacarTemas, destacarIdioma, destacarWallpaper, destinoConfig, setDestinoConfig } = useSistemaTablet()
+    const [idCategoria, setIdCategoria] = useState(() => destinoConfig?.categoria ?? (destacarIdioma ? 'sistema' : 'personalizacao'))
+    // aba em que o Sobre abre (vem do destinoConfig); o pedido muda a cada destino, para o Sobre abrir de novo nela
+    const [abaDoSobre, setAbaDoSobre] = useState(() => ({ aba: destinoConfig?.aba, pedido: 0 }))
+    // seção até onde rolar depois de abrir a categoria (título do <h3>); null = fica no topo
+    const [secaoPedida, setSecaoPedida] = useState(() => destinoConfig?.secao ?? null)
     const conteudoRef = useRef(null)
     const categoria = CATEGORIAS.find(item => item.id === idCategoria)
+
+    // o destino vale uma vez: aplica (mesmo com o Config já aberto) e limpa
+    useEffect(() => {
+        if (!destinoConfig) return
+        setIdCategoria(destinoConfig.categoria)
+        setAbaDoSobre(atual => ({ aba: destinoConfig.aba, pedido: atual.pedido + 1 }))
+        setSecaoPedida(destinoConfig.secao ?? null)
+        if (conteudoRef.current) conteudoRef.current.scrollTop = 0
+        setDestinoConfig(null)
+    }, [destinoConfig, setDestinoConfig])
+
+    // com a categoria já na tela: acha o título da seção e desce até ele (do mesmo jeito que o Idioma, vindo da
+    // bandeja), deslizando
+    useEffect(() => {
+        if (!secaoPedida) return
+        const quadro = requestAnimationFrame(() => {
+            const conteudo = conteudoRef.current
+            const titulo = [...(conteudo?.querySelectorAll('h3') ?? [])].find(h3 => h3.textContent.trim() === secaoPedida)
+            if (titulo) conteudo.scrollTo({ top: titulo.offsetTop - 12, behavior: 'smooth' })
+            setSecaoPedida(null)
+        })
+        return () => cancelAnimationFrame(quadro)
+    }, [secaoPedida, idCategoria])
 
     useEffect(() => {
         if (destacarTemas || destacarWallpaper) setIdCategoria('personalizacao')
@@ -260,6 +325,8 @@ const Config = ({ fecharApp, minimizarApp, classeAnimacao, radioLigado, musicaTo
 
     const escolher = (id) => {
         setIdCategoria(id)
+        // escolhendo pelo menu, o Sobre volta a abrir na primeira aba
+        setAbaDoSobre(atual => ({ ...atual, aba: undefined }))
         if (conteudoRef.current) conteudoRef.current.scrollTop = 0
     }
 
@@ -300,7 +367,7 @@ const Config = ({ fecharApp, minimizarApp, classeAnimacao, radioLigado, musicaTo
                             />
                         )}
                         {idCategoria === 'sistema' && <Sistema />}
-                        {idCategoria === 'sobre' && <SobreSistema />}
+                        {idCategoria === 'sobre' && <SobreSistema key={abaDoSobre.pedido} abaInicial={abaDoSobre.aba} />}
                     </div>
                 </div>
             </div>

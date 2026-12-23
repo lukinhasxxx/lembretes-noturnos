@@ -2,7 +2,7 @@ import './ModoJogo.css'
 import { useEffect } from 'react'
 import { useEstadoPersistido } from '../../../../shared/hooks/useEstadoPersistido'
 
-// Modo jogo dos jogos (xadrez, sudoku, 2048): a janela cobre a tela inteira do tablet, sem a barra da janela
+// Modo jogo dos jogos (xadrez, sudoku, DOOM): a janela cobre a tela inteira do tablet, sem a barra da janela
 // nem a barra de tarefas, e o jogo cresce. Cada jogo lembra se estava no modo jogo; Esc sai.
 //
 // Uso: const [modoJogo, alternarModoJogo] = useModoJogo('sudoku')

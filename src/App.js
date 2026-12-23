@@ -1,15 +1,23 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { ModalTablet, TabletMesa, acabouDeFormatar, useSistemaTablet } from './features/tablet';
 import { MuralDeNotas, VisibilidadePainelProvider } from './features/mural';
-import { PlayerRadio, MiniPlayer } from './features/radio';
+import { PlayerRadio, MiniPlayer, PLAYLIST, useMusicasDaPessoa } from './features/radio';
 import { Palco, Ancora } from './features/cena';
 import { JanelaArrastavel, MINI_PLAYER, MODAL_TABLET } from './features/hud';
-import { ModoCelular } from './features/celular';
+import { ModoCelular, GuardarTablet } from './features/celular';
 import { useEstadoPersistido } from './shared/hooks/useEstadoPersistido';
 import { useDispositivo } from './shared/hooks/useDispositivo';
 import { vibrar } from './shared/utils/vibrar';
+import { lazy, Suspense } from 'react';
+import { LuzesDaCasaProvider } from './features/cena/LuzesDaCasa/LuzesDaCasa';
+
+// Luz da cena (experimental): só aparece com ?luz no endereço; sem ele o código nem é baixado
+const LuzDaCena = lazy(() => import('./features/cena/LuzDaCena/LuzDaCena'));
+const comLuzDaCena = new URLSearchParams(window.location.search).has('luz');
+// Cena apagada: a varanda com as luzes da casa, os LEDs e as velas (o app Varanda mexe nelas)
+const CenaApagada = lazy(() => import('./features/cena/CenaApagada/CenaApagada'));
 
 // momento em que a borda neon definitiva do mural acende (neonGlow começa com 6s de atraso em .painel-surgindo,
 // no MuralDeNotas.css). As notas só aparecem aqui, no fim da animação de ligar.
@@ -31,7 +39,7 @@ const [primeiraMensagemPainel,setPrimeiraMensagemPainel] = useState(false)
 const [radioLigado, setRadioLigado] = useState(false)
 const [foiDesligadoComBotao, setfoiDesligadoComBotao] = useState(true)
 const [foiPausadoManualmente, setFoiPausadoManualmente] = useState(false);
-const [luzRadio, setLuzRadio] = useEstadoPersistido('luz-radio', '#00D7FF')
+const [luzRadio, setLuzRadio] = useEstadoPersistido('luz-radio', '#00CCFF')
 const [volume, setVolume] = useEstadoPersistido('volume', 1)
 const [ligarTabletPrimeiraVez, setLigarTabletPrimeiraVez] = useState(false)
 // enquanto o mural faz a animação de ligar, as notas (inclusive as salvas) ficam escondidas;
@@ -52,20 +60,16 @@ useEffect(() => {
 
 
 const audioRef = useRef(null);
-const playlist = [
-  {nome:"Good Night\nFFASounds", src:"/audio/track1.mp3"},
-  {nome:"4ÆM\nGrimes", src:"/audio/track2.mp3"},
-  {nome:"Backyard\nLofium", src:"/audio/track3.mp3"},
-  {nome:"Antagonistic\nChris Cardena", src:"/audio/track4.mp3"},
-  {nome:"Shadow of Winter\nFrosty", src:"/audio/track5.mp3"},
-  {nome:"Rain\nLo-fi Ambience", src:"/audio/track6.mp3"},
-  {nome:"Oblivion\nGrimes", src:"/audio/track7.mp3"},
-  {nome:"Bonham's Goodbye\nSebastian Robertson", src:"/audio/track8.mp3"}
-  ]
+// as faixas ficam em features/radio/playlist.js (a pasta Músicas do tablet lê a mesma lista)
+const playlist = PLAYLIST
 
-const [musicas] = useState(playlist);
+// as do projeto e, depois delas, as que a pessoa pôs na pasta Músicas do tablet (salvas no navegador)
+const musicasDaPessoa = useMusicasDaPessoa()
+const musicas = [...playlist, ...musicasDaPessoa.musicas];
 const [indiceMusicaAtual, setIndiceMusicaAtual] = useState(0);
 const [estaTocando, setEstaTocando] = useState(false);
+// a faixa ainda chegando (ela só baixa no play): o mini player mostra "Carregando…" até tocar de verdade
+const [carregandoMusica, setCarregandoMusica] = useState(false);
 
 const tocarOuPausar = () => {
   if(estaTocando){
@@ -125,6 +129,29 @@ audioRef.current.pause();
   setfoiDesligadoComBotao(false);
 }
 
+// tirando uma música da pessoa da pasta Músicas: se era a que estava no rádio, ele para e volta para a 1ª faixa;
+// se vinha antes dela na lista, a atual anda uma casa para trás (o índice muda, a música não)
+const removerMusicaDaPessoa = (id) => {
+  const indice = musicas.findIndex((musica) => musica.id === id)
+  if (indice === indiceMusicaAtual) {
+    audioRef.current.pause()
+    setEstaTocando(false)
+    setIndiceMusicaAtual(0)
+  } else if (indice >= 0 && indice < indiceMusicaAtual) {
+    setIndiceMusicaAtual((atual) => atual - 1)
+  }
+  musicasDaPessoa.remover(id)
+}
+
+// arquivo de música aberto no tablet (pasta Músicas do app Arquivos): liga o rádio já tocando aquela faixa
+const tocarFaixa = (indice) => {
+  setIndiceMusicaAtual(indice)
+  setRadioLigado(true)
+  setEstaTocando(true)
+  setFoiPausadoManualmente(false)
+  setfoiDesligadoComBotao(true)
+}
+
 // Liga o mural pela primeira vez (com a animação de inicialização) e fecha o tablet para a pessoa ver.
 // Usado ao mandar o primeiro lembrete e pelo botão "Mostrar painel" quando já existem lembretes salvos.
 const ligarMuralComAnimacao = () => {
@@ -176,8 +203,22 @@ if(audioRef.current){
 }},[volume] )
 
 
+// RASCUNHO: site de música aberto no navegador do tablet (Lofi Café, Poolside...). O rádio da varanda "sintoniza"
+// nele: a música daqui pausa e o rádio da cena acende com a cor e o nome da estação. null = nenhum site tocando
+const [estacaoDoSite, setEstacaoDoSite] = useState(null)
+const sintonizarSite = useCallback((estacao) => {
+  if (estacao) {
+    audioRef.current?.pause()
+    setEstaTocando(false)
+  }
+  setEstacaoDoSite(estacao)
+}, [])
+// o que a cena mostra: o rádio de verdade ligado ou um site tocando
+const radioAceso = radioLigado || !!estacaoDoSite
+const corDoRadio = estacaoDoSite ? estacaoDoSite.cor : luzRadio
+
 // painel do rádio aceso enquanto a música toca
-const painelRadio = () => estaTocando
+const painelRadio = () => estaTocando || !!estacaoDoSite
 
 
 
@@ -255,6 +296,8 @@ useEffect(() => {
 }, [])
 
   return (
+    // luzes da casa: a cena apagada (no palco) e o app Varanda (no tablet) mexem no mesmo estado
+    <LuzesDaCasaProvider>
     <VisibilidadePainelProvider>
     
     {/* data-celular / data-orientacao: o CSS ajusta tamanhos só no celular (ver Ancora.css) */}
@@ -268,10 +311,12 @@ useEffect(() => {
       arrastavel={celular && emPe}
       foco={focoCena}
     >
+      {comLuzDaCena && <Suspense fallback={null}><LuzDaCena radioLigado={radioAceso} corRadio={corDoRadio} /></Suspense>}
+      <Suspense fallback={null}><CenaApagada radioLigado={radioAceso} corRadio={corDoRadio} /></Suspense>
       <Ancora ponto='radio'>
         <PlayerRadio
-          corLuzRadio = {luzRadio}
-          radioLigado={radioLigado}
+          corLuzRadio = {corDoRadio}
+          radioLigado={radioAceso}
           setRadioLigado={setRadioLigado}
           aoClicarNoRadio = {gerenciarEstadoRadio}
           painelRadio = {painelRadio}
@@ -303,11 +348,26 @@ useEffect(() => {
     ref={audioRef}
     // não baixa nada de áudio ao abrir o site; a faixa só carrega quando o rádio der play
     preload='none'
-    src= {process.env.PUBLIC_URL +musicas[indiceMusicaAtual].src}
+    // as da pessoa já vêm com o endereço pronto (blob:, do próprio navegador)
+    src= {musicas[indiceMusicaAtual].daPessoa ? musicas[indiceMusicaAtual].src : process.env.PUBLIC_URL +musicas[indiceMusicaAtual].src}
     onEnded={proximaMusica}
+    onPlay={(evento) => setCarregandoMusica(evento.currentTarget.readyState < 3)}
+    onWaiting={() => setCarregandoMusica(true)}
+    onPlaying={() => setCarregandoMusica(false)}
+    onPause={() => setCarregandoMusica(false)}
+    onError={() => setCarregandoMusica(false)}
     />
 
 
+
+{/* RASCUNHO: a etiqueta da estação do site, no lugar do mini player, enquanto o rádio daqui está desligado */}
+{estacaoDoSite && !radioLigado &&
+   <div className='radio-estacao-do-site' style={{ '--cor-estacao': estacaoDoSite.cor }}>
+     <span className='radio-estacao-do-site-ponto' />
+     <span>sintonizado no tablet</span>
+     <strong>{estacaoDoSite.nome}</strong>
+   </div>
+}
 
 {radioLigado === true &&
    <JanelaArrastavel
@@ -325,6 +385,7 @@ useEffect(() => {
           radioLigado={radioLigado}
           musicaAtual={musicas[indiceMusicaAtual]}
           estaTocando= {estaTocando}
+          carregando={carregandoMusica}
           tocarOuPausar={tocarOuPausar}
           proximaMusica={proximaMusica}
           musicaAnterior={musicaAnterior}
@@ -368,9 +429,22 @@ useEffect(() => {
       aoMudarVolume={setVolume}
       musicaTocando={estaTocando}
       aoDesligarRadio={gerenciarDesligamentoRadio}
+      indiceMusicaAtual={indiceMusicaAtual}
+      aoTocarFaixa={tocarFaixa}
+      musicas={musicas}
+      aoAdicionarMusicas={musicasDaPessoa.adicionar}
+      aoRemoverMusica={removerMusicaDaPessoa}
+      // o comando radio do terminal (tocar/pausar, próxima, anterior): os mesmos botões do mini player
+      aoTocarOuPausar={tocarOuPausar}
+      aoProximaMusica={proximaMusica}
+      aoMusicaAnterior={musicaAnterior}
+      aoSintonizarSite={sintonizarSite}
     />
 </JanelaArrastavel>
  }
+
+ {/* celular: o tablet cobre quase a tela (e o tablet da mesa, que fecha ele): botão fixo para guardar */}
+ {celular && <GuardarTablet aberto={modalAberto} aoGuardar={gerenciarTablet} />}
 
 
 
@@ -383,7 +457,7 @@ useEffect(() => {
      
     </div>
   </VisibilidadePainelProvider>
-
+    </LuzesDaCasaProvider>
   );
 }
 

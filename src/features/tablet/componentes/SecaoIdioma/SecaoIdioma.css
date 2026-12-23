@@ -208,3 +208,72 @@
     from { opacity: 0; }
     to   { opacity: 1; }
 }
+
+/* ---------- PixelOS: as linhas dos idiomas quadradas, com borda de 2 px; o brilho do destaque vira sombra de pixel ---------- */
+.tablet-tela[data-tema='pixel'] .lista-idiomas,
+.tablet-tela[data-tema='pixel'] .lista-idiomas li {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .lista-idiomas li {
+    border-width: 2px;
+}
+
+.tablet-tela[data-tema='pixel'] .lista-idiomas.destacada {
+    box-shadow: 0 0 0 2px var(--config-destaque), 4px 4px 0 #1c1230;
+}
+
+/* caixinha de instalação no PixelOS: vidro escuro na cor da hora (como o quadro do Formatar), borda de pixel e
+   cantos em degraus; título na fonte pixel e a barra enchendo em blocos, sem brilho */
+.tablet-tela[data-tema='pixel'] .instalador-fundo {
+    background: rgba(16, 10, 30, 0.55);
+}
+
+.tablet-tela[data-tema='pixel'] .instalador {
+    border: 2px solid var(--pixel-borda);
+    border-radius: 0;
+    color: var(--pixel-texto);
+    background: rgba(40, 32, 64, 0.97);
+    box-shadow: none;
+    clip-path: polygon(
+        0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0,
+        calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px,
+        100% calc(100% - 6px), calc(100% - 2px) calc(100% - 6px), calc(100% - 2px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 2px), calc(100% - 6px) calc(100% - 2px), calc(100% - 6px) 100%,
+        6px 100%, 6px calc(100% - 2px), 4px calc(100% - 2px), 4px calc(100% - 4px), 2px calc(100% - 4px), 2px calc(100% - 6px), 0 calc(100% - 6px)
+    );
+}
+
+.tablet-tela[data-tema='pixel'] .instalador-titulo {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--pixel-titulo);
+    text-shadow: 2px 2px 0 #1c1230;
+}
+
+.tablet-tela[data-tema='pixel'] .instalador-barra,
+.tablet-tela[data-tema='pixel'] .instalador-barra-cheia,
+.tablet-tela[data-tema='pixel'] .instalador-terminal {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .instalador-barra {
+    height: 10px;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.tablet-tela[data-tema='pixel'] .instalador-barra-cheia {
+    background: var(--pixel-destaque);
+    box-shadow: none;
+}
+
+/* o instalador fica parado sobre o Config inteiro, sem rolar junto: no PixelOS o papel da hora (.wrapper-configuracao,
+   com position para desenhar o papel) virava a caixa de referência dele. Com "contain: layout" o corpo do Config passa
+   a ser a referência até de um position: fixed, e ele não rola */
+.tablet-tela[data-tema='pixel'] .config-corpo {
+    contain: layout;
+}
+
+.tablet-tela[data-tema='pixel'] .instalador-fundo {
+    position: fixed;
+}

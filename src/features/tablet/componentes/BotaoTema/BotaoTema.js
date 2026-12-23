@@ -1,88 +1,42 @@
 import './BotaoTema.css'
-import { useEffect, useRef, useState } from 'react'
-import { useSistemaTablet } from '../../contexts/SistemaTablet'
+import { useState } from 'react'
 import { NOME_SISTEMA_POR_TEMA, SISTEMA } from '../../tablet.config'
 import LogoSistema from '../../sistema/LogoSistema/LogoSistema'
 import { TEMAS } from '../../hooks/useTemaSistema'
 import LuaEclipse from './LuaEclipse'
 import ChoqueLua from './ChoqueLua'
-import TransicaoTema from './TransicaoTema'
-import IconePixel, { DURACAO_ANEL_MS } from './IconePixel'
-
-// clique na lua: quanto a penumbra segura antes do raio, e quanto o raio + o sumiço da penumbra duram
-const ATRASO_ANTES_DO_RAIO_MS = 400
-const DURACAO_RAIO_MS = 750
+import IconePixel from './IconePixel'
+import { useTrocaDeTema } from './useTrocaDeTema'
+import { useInstalados } from '../Loja/instalados'
 
 // Botões dos temas, só com o ícone de cada um: o logo do CyberOS (tema padrão), a lua em eclipse do NightOS e a
 // janela com o sol do PixelOS. O do tema ativo fica aceso. Hover na lua anima (~2 s, com o choquezinho em volta e
 // a penumbra na tela) e volta sozinho ao tirar o mouse; clique liga o tema noturno. Hover na janela: o sol sobe e
-// ela despixela; clique: o anel enche e o tema vira o PixelOS (o efeito na tela ainda está por definir; o 1º boot
-// depois de entrar ou sair do PixelOS é que mostra a passagem pixelada, ver PassagemPixel.js).
+// ela despixela; clique: o anel enche, a tela pixela, o tema vira o PixelOS e ela despixela (TransicaoPixel.js).
+// Saindo do PixelOS, o tema novo entra com a animação dele e a tela só despixela, rápido. O 1º boot depois de
+// entrar ou sair do PixelOS ainda
+// mostra a passagem pixelada (ver PassagemPixel.js).
+// O quarto é o TTY (o ">_"): o tablet sem interface. Ele pergunta antes e reinicia (ver useTrocaDeTema).
 const BotaoTema = () => {
-    const { tema, setTema, telaDoModal } = useSistemaTablet()
+    // a troca em si (e as passagens de cada tema) fica no useTrocaDeTema, que os arquivos .tema também usam
+    const {
+        tema, ocupado, indoPara, setFaseTransicao, setFaseCyber,
+        aplicarNoturno, voltarAoCyber, aplicarPixel, aplicarTerminal, aplicarPersonalizado, transicoes,
+    } = useTrocaDeTema()
+    // o 5º (Personalizado) só aparece depois de instalado pela Loja
+    const personalizadoInstalado = Boolean(useInstalados().tema_personalizado)
     const [mouseNaLua, setMouseNaLua] = useState(false)
     const [mouseNaJanela, setMouseNaJanela] = useState(false)
     // muda a cada entrada do mouse: sorteia arcos novos para o choque
     const [sementeChoque, setSementeChoque] = useState(0)
-
-    // passagem para o noturno na tela toda (ver TransicaoTema.js): null | 'penumbra' | 'carregando' | 'raio'
-    const [faseTransicao, setFaseTransicao] = useState(null)
-    // ponto da lua dentro da tela do tablet, de onde o raio sai (array novo a cada clique = raio novo)
-    const [origemRaio, setOrigemRaio] = useState(null)
-    // clique na janela do PixelOS: o anel enchendo antes do tema trocar
-    const [enchendoAnel, setEnchendoAnel] = useState(false)
-    const timersTransicao = useRef([])
-    const aplicandoTema = faseTransicao === 'carregando' || faseTransicao === 'raio'
-    const ocupado = aplicandoTema || enchendoAnel
-    const indoPara = aplicandoTema ? TEMAS.noturno : enchendoAnel ? TEMAS.pixel : null
     // o botão aceso: o do tema que está entrando, ou o do tema atual
     const acesoNo = indoPara ?? tema
 
-    useEffect(() => () => timersTransicao.current.forEach(clearTimeout), [])
-
-    // centro do botão nas coordenadas da tela do tablet (o modal pode estar escalado, daí a divisão)
-    const centroNaTela = (botao) => {
-        const caixaTela = telaDoModal.getBoundingClientRect()
-        const escala = caixaTela.width / telaDoModal.offsetWidth || 1
-        const caixaBotao = botao.getBoundingClientRect()
-        return [
-            (caixaBotao.left + caixaBotao.width / 2 - caixaTela.left) / escala,
-            (caixaBotao.top + caixaBotao.height / 2 - caixaTela.top) / escala,
-        ]
+    // mouse no logo (fora do CyberOS): a interferência chega, como a penumbra da lua
+    const entrarNoLogo = () => {
+        if (tema !== TEMAS.padrao && !ocupado) setFaseCyber('interferencia')
     }
-
-    // clique na lua: segura a penumbra ~0.4 s, aí o raio e o tema de verdade, e a penumbra some
-    const aplicarNoturno = (botao) => {
-        if (tema === TEMAS.noturno || ocupado) return
-        const origem = centroNaTela(botao)
-        setFaseTransicao('carregando')
-        timersTransicao.current = [
-            setTimeout(() => {
-                setOrigemRaio(origem)
-                setFaseTransicao('raio')
-                setTema(TEMAS.noturno)
-            }, ATRASO_ANTES_DO_RAIO_MS),
-            setTimeout(() => setFaseTransicao(null), ATRASO_ANTES_DO_RAIO_MS + DURACAO_RAIO_MS),
-        ]
-    }
-
-    // logo do CyberOS: por enquanto sem efeito, só o mesmo respiro de ~0.4 s antes de voltar
-    const voltarAoCyber = () => {
-        if (ocupado || tema === TEMAS.padrao) return
-        timersTransicao.current = [setTimeout(() => setTema(TEMAS.padrao), ATRASO_ANTES_DO_RAIO_MS)]
-    }
-
-    // janela do PixelOS: o anel enche e aí o tema troca (por enquanto sem efeito na tela)
-    const aplicarPixel = () => {
-        if (ocupado || tema === TEMAS.pixel) return
-        setEnchendoAnel(true)
-        timersTransicao.current = [
-            setTimeout(() => {
-                setTema(TEMAS.pixel)
-                setEnchendoAnel(false)
-            }, DURACAO_ANEL_MS),
-        ]
-    }
+    const sairDoLogo = () => setFaseCyber(fase => (fase === 'interferencia' ? null : fase))
 
     const entrarNaLua = () => {
         setMouseNaLua(true)
@@ -105,6 +59,8 @@ const BotaoTema = () => {
                 aria-label={SISTEMA.nome}
                 title={SISTEMA.nome}
                 onClick={voltarAoCyber}
+                onMouseEnter={entrarNoLogo}
+                onMouseLeave={sairDoLogo}
             >
                 <LogoSistema className='botao-tema-logo' />
             </button>
@@ -134,7 +90,37 @@ const BotaoTema = () => {
                 <IconePixel aceso={mouseNaJanela || acesoNo === TEMAS.pixel} anelCheio={acesoNo === TEMAS.pixel} />
             </button>
 
-            <TransicaoTema tela={telaDoModal} fase={faseTransicao} origemRaio={origemRaio} />
+            {/* TTY (sem interface): o prompt ">_". Clicar pergunta antes (a caixa reinicia o tablet só com texto) */}
+            <button
+                type='button'
+                className={`botao-tema botao-tema-terminal ${acesoNo === TEMAS.terminal ? 'ligado' : ''}`}
+                aria-label={NOME_SISTEMA_POR_TEMA.terminal}
+                title={`${NOME_SISTEMA_POR_TEMA.terminal} (sem interface)`}
+                onClick={aplicarTerminal}
+            >
+                <span className='botao-tema-prompt' aria-hidden='true'>&gt;<i>_</i></span>
+            </button>
+
+            {/* Personalizado (vem da Loja): a paleta. Escolhido, o Config mostra o botão Personalizar */}
+            {personalizadoInstalado && (
+                <button
+                    type='button'
+                    className={`botao-tema botao-tema-personalizado ${acesoNo === TEMAS.personalizado ? 'ligado' : ''}`}
+                    aria-label={NOME_SISTEMA_POR_TEMA.personalizado}
+                    title={`${NOME_SISTEMA_POR_TEMA.personalizado} (Personalizado)`}
+                    onClick={aplicarPersonalizado}
+                >
+                    <svg className='botao-tema-paleta' viewBox='0 0 24 24' aria-hidden='true'>
+                        <path d='M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.7-1.7H16.6A4.4 4.4 0 0 0 21 10.8C21 6.5 17 3 12 3z' />
+                        <circle cx='7.5' cy='11' r='1.4' style={{ fill: '#ff79c6', stroke: 'none' }} />
+                        <circle cx='10' cy='7' r='1.4' style={{ fill: '#8be9fd', stroke: 'none' }} />
+                        <circle cx='14.5' cy='7' r='1.4' style={{ fill: '#50fa7b', stroke: 'none' }} />
+                        <circle cx='17' cy='10.5' r='1.4' style={{ fill: '#f1fa8c', stroke: 'none' }} />
+                    </svg>
+                </button>
+            )}
+
+            {transicoes}
         </div>
     )
 }

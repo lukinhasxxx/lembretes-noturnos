@@ -39,7 +39,7 @@ const medirDesenho = (imagem) => {
 // Ícone da área de trabalho: o desenho de qualquer imagem fica do mesmo tamanho (o lado maior do desenho
 // ocupa 40px) e com o centro de massa no meio da área — imagens com margens ou desenhos tortos ficam iguais.
 // O nome vai centralizado embaixo. A caixa inteira é a área do hover/clique.
-const IconeAreaDeTrabalho = ({ icone, nome, alt, aoAbrir }) => {
+const IconeAreaDeTrabalho = ({ icone, nome, alt, aoAbrir, idDoApp }) => {
     const [posicao, setPosicao] = useState(null)
     const [falhouMedir, setFalhouMedir] = useState(false)
 
@@ -63,7 +63,7 @@ const IconeAreaDeTrabalho = ({ icone, nome, alt, aoAbrir }) => {
     }
 
     return (
-        <div className='icone-area-de-trabalho' onClick={aoAbrir}>
+        <div className='icone-area-de-trabalho' onClick={aoAbrir} data-app={idDoApp}>
             <div className='icone-area-de-trabalho-desenho'>
                 <img
                     src={process.env.PUBLIC_URL + icone}

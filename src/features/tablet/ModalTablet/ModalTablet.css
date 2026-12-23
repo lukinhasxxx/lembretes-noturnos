@@ -362,10 +362,11 @@ margin-top: 0px;
 .tablet-tela[data-tema='pixel'] .about {
     background: #fbf1d0;
     /* moldura por dentro (outline com offset negativo, desenhado por cima do conteúdo): a sombra de 3px que ficava
-       por fora deixava a janela 6px mais larga que nos outros temas e entrava na barra de tarefas */
+       por fora deixava a janela 6px mais larga que nos outros temas e entrava na barra de tarefas. 4px: com 3 ela
+       ficava fina, porque agora cobre a beirada do conteúdo em vez de somar por fora */
     box-shadow: none;
-    outline: 3px solid #2b2340;
-    outline-offset: -3px;
+    outline: 4px solid #2b2340;
+    outline-offset: -4px;
 }
 
 .tablet-tela[data-tema='pixel'] .janela-configuracao-led,
@@ -953,4 +954,57 @@ transform: scale(0.95);
     height: 101%;
     z-index: 10;
     background: #000;
+}
+
+/* ---------- PixelOS: a mata (CenaMata) atrás das janelas do app de lembretes, cada uma numa hora, como as páginas do
+   Config: o About de manhã (papel claro) e os Lembretes de noite (vidro azul-escuro, letras claras) ---------- */
+.tablet-tela[data-tema='pixel'] .janela-lembretes,
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about {
+    isolation: isolate;
+}
+
+/* a janela parada vira a referência da mata. Animando (minimizar/restaurar) não: aí ela já é absolute (passa por
+   cima da outra tela, ver .janela-minimizando), e um relative aqui ganhava dela e as duas telas se empurravam */
+.tablet-tela[data-tema='pixel'] .janela-lembretes:not(.janela-minimizando):not(.janela-restaurando),
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about:not(.janela-minimizando):not(.janela-restaurando) {
+    position: relative;
+}
+
+.tablet-tela[data-tema='pixel'] .cena-janela {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+}
+
+/* About (manhã): o papel fica translúcido para a mata aparecer por trás */
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about .tela-about {
+    background: rgba(253, 249, 232, 0.8);
+    color: #34311f;
+}
+
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .about .tela-about h2 {
+    color: #2b5a8a;
+    text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Lembretes (noite): vidro azul-escuro, letras claras e a caixa de texto no mesmo vidro */
+.tablet-tela[data-tema='pixel'] .janela-lembretes form {
+    background: rgba(6, 18, 32, 0.66);
+    box-shadow: none;
+    color: #dcf3ec;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-lembretes form h2 {
+    color: #b6f4cc;
+    text-shadow: 2px 2px 0 rgba(0, 10, 20, 0.9);
+}
+
+.tablet-tela[data-tema='pixel'] .janela-lembretes .area-texto {
+    background: rgba(8, 26, 40, 0.88);
+    border-color: #2f7272;
+    color: #dcf3ec;
+}
+
+.tablet-tela[data-tema='pixel'] .janela-lembretes .area-texto::placeholder {
+    color: #8fbcb0;
 }

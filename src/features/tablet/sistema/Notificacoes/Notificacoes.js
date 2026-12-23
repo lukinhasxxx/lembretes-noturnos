@@ -5,7 +5,7 @@ import { NOME_SISTEMA_POR_TEMA } from '../../tablet.config'
 import PainelBandeja from '../PainelBandeja/PainelBandeja'
 
 // Uma notificação: de onde veio + "agora", título, texto, barrinha (enquanto está em andamento) e botão de ação.
-// aoFechar: o "×" do canto; aoAgir(acao): botão de ação (ex.: "Experimentar")
+// aoFechar: o "×" do canto; aoAgir(acao, notificacao): botão de ação (ex.: "Experimentar")
 const CartaoNotificacao = ({ notificacao, aoFechar, aoAgir }) => {
     const { t } = useIdioma()
     const { tema } = useSistemaTablet()
@@ -21,7 +21,7 @@ const CartaoNotificacao = ({ notificacao, aoFechar, aoAgir }) => {
             <div className='cartao-notificacao-texto'>{t(texto)}</div>
             {progresso && <div className='cartao-notificacao-progresso' />}
             {acao && (
-                <button type='button' className='cartao-notificacao-acao' onClick={() => aoAgir(acao)}>
+                <button type='button' className='cartao-notificacao-acao' onClick={() => aoAgir(acao, notificacao)}>
                     {t(rotuloAcao)}
                 </button>
             )}

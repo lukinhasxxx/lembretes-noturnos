@@ -43,6 +43,21 @@
     pointer-events: none;
 }
 
+/* PixelOS: hover num quadro reto com um claro leve e borda creme, e o nome com sombra de pixel para ler em cima do
+   céu claro do wallpaper */
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .icone-area-de-trabalho {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .icone-area-de-trabalho:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(246, 231, 161, 0.85);
+}
+
+.tablet-tela[data-tema='pixel'] .area-de-trabalho .icone-area-de-trabalho span {
+    text-shadow: 1px 1px 0 #1f3a24;
+}
+
 /* tema noturno: hover em vidro lilás, desenho com um brilho lilás e o nome em branco-lavanda */
 .tablet-tela[data-tema='noturno'] .area-de-trabalho .icone-area-de-trabalho:hover {
     background-color: rgba(138, 120, 255, 0.16);
