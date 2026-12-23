@@ -5,10 +5,14 @@ import { FiltroPixelar } from '../../sistema/TelaBoot/PixelarTela'
 // troca de tema com a tela pixelada. Entrando no PixelOS: a tela do tema atual pixela, o tema troca no auge dos
 // blocos (com tudo irreconhecível) e a do PixelOS despixela. Saindo: o tema novo entra com a animação dele e a tela
 // só despixela, rápido (sem a parte de pixelar)
-export const ENTRANDO_NO_PIXEL = { pixelandoMs: 1400, despixelandoMs: 840 }
-export const SAINDO_DO_PIXEL = { pixelandoMs: 0, despixelandoMs: 600 }
-// os tamanhos de bloco do começo ao auge (o despixelando faz o caminho de volta)
-const BLOCOS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22]
+// celular (tela de toque): o filtro de pixelar roda no processador e cada tamanho de bloco é um quadro pesado; lá a
+// troca é mais curta, com menos degraus e sem a parte de reduzir as cores
+const CELULAR = typeof window !== 'undefined' && window.matchMedia?.('(hover: none) and (pointer: coarse)').matches
+export const ENTRANDO_NO_PIXEL = CELULAR ? { pixelandoMs: 900, despixelandoMs: 550 } : { pixelandoMs: 1400, despixelandoMs: 840 }
+export const SAINDO_DO_PIXEL = CELULAR ? { pixelandoMs: 0, despixelandoMs: 400 } : { pixelandoMs: 0, despixelandoMs: 600 }
+// os tamanhos de bloco do começo ao auge (o despixelando faz o caminho de volta). No celular pula os blocos médios
+// exatos (4 a 6), que são os mais caros do filtro
+const BLOCOS = CELULAR ? [1, 2, 3, 8, 12, 16, 22] : [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22]
 // as cores somem junto: do auge (poucos tons) até a tela cheia de cores
 const TONS_NO_AUGE = 8
 const TONS_NO_COMECO = 32
@@ -19,7 +23,7 @@ const ID_DO_FILTRO = 'filtro-trocar-tema'
 const quadroNo = (caminho) => {
     const bloco = BLOCOS[Math.min(BLOCOS.length - 1, Math.floor(caminho * BLOCOS.length))]
     // as cores só começam a sumir depois de um terço, quando os blocos já aparecem
-    const niveis = caminho < 0.33 ? undefined : Math.round(TONS_NO_COMECO + (TONS_NO_AUGE - TONS_NO_COMECO) * (caminho - 0.33) / 0.67)
+    const niveis = CELULAR || caminho < 0.33 ? undefined : Math.round(TONS_NO_COMECO + (TONS_NO_AUGE - TONS_NO_COMECO) * (caminho - 0.33) / 0.67)
     return { bloco, niveis }
 }
 
