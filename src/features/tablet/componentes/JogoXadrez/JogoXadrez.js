@@ -228,7 +228,8 @@ const CATEGORIA_POR_ID = Object.fromEntries(CATEGORIAS.map((categoria) => [categ
 //   início, abandonar) fica no menu ☰. Lado a lado não tem lateral: o ☰ fica em cima, entre os tabuleiros,
 //   e o menu abre no meio da tela.
 // - Fim: quadro com as estatísticas e o elo (só contra o computador); aí libera rever a partida inteira.
-const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
+// embutido: dentro do Navegador (xadrez.lan), sem a barra da janela nem os controles do modo jogo
+const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao, embutido = false }) => {
     const { tema, telaAtiva } = useSistemaTablet()
     // partidas salvas, uma por modo (assim "Continuar" de 2 jogadores nunca abre uma contra o computador e
     // trocar de modo não perde a outra): { lances: [{ from, to, promotion }], inicio, fimEm, abandonou, e
@@ -880,8 +881,8 @@ const JogoXadrez = ({ fecharApp, minimizarApp, classeAnimacao }) => {
                 : vezDaPessoa ? textoDaVez : '')
 
     // modo jogo: a janela cobre a tela inteira do tablet (sem a barra da janela nem a barra de tarefas)
-    const classeJanela = `janela-xadrez${modoJogo ? ' janela-modo-jogo' : ''} ${classeAnimacao}`
-    const barraDaJanela = !modoJogo && (
+    const classeJanela = `janela-xadrez${modoJogo ? ' janela-modo-jogo' : ''}${embutido ? ' xadrez-embutido' : ''} ${classeAnimacao}`
+    const barraDaJanela = !modoJogo && !embutido && (
         <WindowBar fecharApp={fecharApp} minimizarApp={minimizarApp} idDoAppPraFechar='app_xadrez' escura={tema === TEMAS.noturno} />
     )
 

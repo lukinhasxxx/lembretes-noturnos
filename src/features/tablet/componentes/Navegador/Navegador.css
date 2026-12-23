@@ -1,0 +1,856 @@
+/* Navegador: mesmo tamanho da Loja (665x319 abaixo da barra da janela). Cores de cada tema nas variáveis do
+   .navegador-corpo */
+.navegador-titulo-janela {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    margin-left: 10px;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+}
+
+.tablet-tela .janela-navegador .window-bar .navegador-titulo-janela img {
+    width: 16px;
+    height: 16px;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+    cursor: inherit;
+}
+
+.navegador-titulo-janela p {
+    margin: 0;
+}
+
+.navegador-corpo {
+    --nav-destaque: #6a4cff;
+    --nav-titulo: #2a1d80;
+    --nav-texto-suave: #5d5778;
+    --nav-cartao: rgba(255, 255, 255, 0.55);
+    --nav-borda: rgba(75, 47, 214, 0.22);
+    --nav-campo: rgba(255, 255, 255, 0.8);
+
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 665px;
+    height: 319px;
+    background: linear-gradient(160deg, #d9d3f8 0%, #c9c3f0 45%, #b9eef0 100%);
+    color: #2a1d80;
+    font-family: var(--fonte-sistema);
+    font-size: 12px;
+}
+
+.tablet-tela[data-tema='noturno'] .navegador-corpo {
+    --nav-destaque: #b98cff;
+    --nav-titulo: #f1eaff;
+    --nav-texto-suave: #9d97cf;
+    --nav-cartao: rgba(138, 120, 255, 0.1);
+    --nav-borda: rgba(185, 140, 255, 0.3);
+    --nav-campo: rgba(10, 8, 30, 0.7);
+    background: linear-gradient(160deg, #0d0b24 0%, #15123a 100%);
+    color: #e6dcff;
+}
+
+.tablet-tela[data-tema='pixel'] .navegador-corpo {
+    --nav-destaque: #ffd166;
+    --nav-titulo: #ffd166;
+    --nav-texto-suave: #c8d8a8;
+    --nav-cartao: rgba(255, 243, 176, 0.08);
+    --nav-borda: rgba(246, 231, 161, 0.4);
+    --nav-campo: rgba(4, 18, 10, 0.5);
+    background: #1f4d26;
+    color: #fff7d6;
+}
+
+.navegador-barra {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--nav-borda);
+}
+
+.navegador-botao {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.navegador-botao:hover:not(:disabled) {
+    background: var(--nav-cartao);
+}
+
+.navegador-botao:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.navegador-endereco {
+    flex: 1;
+    height: 26px;
+    margin-left: 4px;
+    padding: 0 12px;
+    border: 1px solid var(--nav-borda);
+    border-radius: 13px;
+    background: var(--nav-campo);
+    color: inherit;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+}
+
+.navegador-endereco:focus {
+    border-color: var(--nav-destaque);
+}
+
+/* barrinha fina embaixo da barra de endereço enquanto o site carrega */
+.navegador-carregando {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 2;
+    height: 2px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.navegador-carregando.ativo span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 30%;
+    background: var(--nav-destaque);
+    animation: navegador-correr 1s ease-in-out infinite;
+}
+
+@keyframes navegador-correr {
+    from { left: -30%; }
+    to { left: 100%; }
+}
+
+.navegador-paginas {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+/* cada aba é uma página montada; as de trás ficam escondidas (o site continua onde estava) */
+.navegador-pagina {
+    position: absolute;
+    inset: 0;
+}
+
+.navegador-pagina.escondida {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.navegador-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #fff;
+}
+
+.navegador-nota {
+    margin: 10px 0 0;
+    font-size: 10px;
+    color: var(--nav-texto-suave);
+}
+
+.navegador-bloqueado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0 40px;
+}
+
+.navegador-bloqueado strong {
+    font-size: 15px;
+}
+
+.navegador-bloqueado p {
+    margin: 0;
+    color: var(--nav-texto-suave);
+}
+
+.navegador-botao-texto {
+    margin-top: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--nav-destaque);
+    color: #fff;
+    text-decoration: none;
+}
+
+.tablet-tela[data-tema='pixel'] .navegador-botao-texto {
+    color: #1f2a12;
+}
+
+/* PixelOS: cantos retos */
+.tablet-tela[data-tema='pixel'] :is(.navegador-favorito, .navegador-favorito-letra, .navegador-endereco, .navegador-botao, .navegador-botao-texto) {
+    border-radius: 0;
+}
+
+/* site que não respondeu (ou sem internet): tentar de novo ou voltar ao início */
+.navegador-falhou-botoes {
+    display: flex;
+    gap: 8px;
+}
+
+.navegador-falhou button.navegador-botao-texto {
+    border: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.navegador-botao-texto.secundario {
+    background: transparent;
+    color: inherit;
+    box-shadow: inset 0 0 0 1px var(--nav-texto-suave);
+}
+
+/* ---------- abas ---------- */
+
+.navegador-abas {
+    /* as abas ficam na própria barra da janela, como no Chrome (sobra espaço à direita para minimizar e fechar) */
+    --nav-destaque: #6a4cff;
+    --nav-cartao: rgba(255, 255, 255, 0.35);
+    --nav-fundo-aba: #d9d3f8;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 34px;
+    padding: 0 92px 0 8px;
+    box-sizing: border-box;
+    color: #2a1d80;
+    font-family: var(--fonte-sistema);
+}
+
+.tablet-tela .window-bar .navegador-abas-icone,
+.tablet-tela .window-bar .navegador-abas-icone:hover {
+    align-self: center;
+    width: 16px;
+    height: 16px;
+    margin-right: 5px;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+    cursor: default;
+}
+
+.navegador-aba {
+    display: flex;
+    align-items: center;
+    width: 128px;
+    min-width: 0;
+    height: 27px;
+    border-radius: 8px 8px 0 0;
+    background: rgba(255, 255, 255, 0.25);
+    opacity: 0.75;
+    transition: background-color 0.15s, opacity 0.15s;
+}
+
+.navegador-aba:hover {
+    opacity: 1;
+}
+
+.navegador-aba.ativa {
+    /* a aba da frente tem a cor do começo da página: parece "sair" dela, como no Chrome */
+    background: var(--nav-fundo-aba);
+    opacity: 1;
+    box-shadow: inset 0 2px 0 var(--nav-destaque);
+}
+
+.navegador-aba button {
+    border: none;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.navegador-aba-nome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 0 0 9px;
+    overflow: hidden;
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+
+.navegador-aba-ponto {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--nav-destaque);
+}
+
+.navegador-aba-fechar {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-right: 2px;
+    border-radius: 5px;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.navegador-aba-fechar:hover {
+    background: rgba(0, 0, 0, 0.12);
+}
+
+.navegador-aba-nova {
+    align-self: center;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.navegador-aba-nova:hover:not(:disabled) {
+    background: var(--nav-cartao);
+}
+
+.navegador-aba-nova:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.navegador-aviso {
+    position: absolute;
+    z-index: 3;
+    top: 40px;
+    right: 10px;
+    padding: 2px 8px;
+    border-radius: 9px;
+    background: var(--nav-destaque);
+    color: #fff;
+    font-size: 10px;
+    white-space: nowrap;
+    animation: navegador-aviso-entrar 0.2s ease-out;
+}
+
+@keyframes navegador-aviso-entrar {
+    from { opacity: 0; transform: translateY(3px); }
+}
+
+/* voltar grande e destacado: o botão mais importante dentro de um site */
+.navegador-voltar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 12px 0 9px;
+    border: none;
+    border-radius: 13px;
+    background: var(--nav-destaque);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.15s, opacity 0.15s;
+}
+
+.navegador-voltar span {
+    font-size: 14px;
+}
+
+.navegador-voltar:hover:not(:disabled) {
+    filter: brightness(1.12);
+}
+
+.navegador-voltar:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* ---------- página inicial: guia de canais ---------- */
+
+.navegador-inicio {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px 10px;
+    overflow-y: auto;
+    user-select: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--nav-borda) transparent;
+}
+
+.navegador-inicio-topo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--nav-borda);
+}
+
+.navegador-inicio-topo div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.navegador-inicio-hora {
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.5px;
+}
+
+.navegador-inicio-data {
+    color: var(--nav-texto-suave);
+    font-size: 11px;
+}
+
+.navegador-inicio-topo p {
+    margin: 0;
+    color: var(--nav-texto-suave);
+    font-size: 11px;
+    text-align: right;
+}
+
+.navegador-faixa h4 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 5px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--nav-titulo);
+}
+
+/* fio da cor de destaque antes do título da seção, para ler como título */
+.navegador-faixa h4::before {
+    content: '';
+    width: 3px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--secao-cor, var(--nav-destaque));
+    box-shadow: 0 0 6px var(--secao-cor, transparent);
+}
+
+.navegador-ao-vivo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px 1px 5px;
+    border-radius: 3px;
+    background: #d93b3b;
+    color: #fff;
+    font-size: 9px;
+    letter-spacing: 0.8px;
+}
+
+.navegador-ao-vivo::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    animation: navegador-piscar-ao-vivo 1.4s ease-in-out infinite;
+}
+
+@keyframes navegador-piscar-ao-vivo {
+    50% { opacity: 0.25; }
+}
+
+/* canais numerados em grade de 5, como um guia de TV */
+.navegador-canais {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.navegador-canal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 6px 9px 7px 11px;
+    border: 1px solid var(--nav-borda);
+    border-radius: 6px;
+    background: var(--nav-cartao);
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+/* a cor do site numa faixa na esquerda, que acende no hover */
+.navegador-canal::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--canal-cor);
+    transition: width 0.15s;
+}
+
+.navegador-canal:hover {
+    border-color: var(--canal-cor);
+}
+
+.navegador-canal:hover::before {
+    width: 5px;
+}
+
+.navegador-canal-numero {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 9px;
+    color: var(--nav-texto-suave);
+}
+
+.navegador-canal strong {
+    overflow: hidden;
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.navegador-canal small {
+    overflow: hidden;
+    font-size: 10px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--nav-texto-suave);
+}
+
+/* ---------- xadrez.lan: o app de Xadrez dentro da página, um pouco menor para caber ---------- */
+
+.navegador-xadrez {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+}
+
+.navegador-xadrez .janela-xadrez {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%) scale(0.87);
+    transform-origin: top center;
+}
+
+.navegador-xadrez .controles-modo-jogo {
+    display: none;
+}
+
+.navegador-xadrez-carregando {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--nav-texto-suave);
+}
+
+/* ---------- cara de cada tema ---------- */
+
+.tablet-tela[data-tema='noturno'] .navegador-abas {
+    --nav-destaque: #b98cff;
+    --nav-cartao: rgba(138, 120, 255, 0.15);
+    --nav-fundo-aba: #0d0b24;
+    color: #e6dcff;
+}
+
+.tablet-tela[data-tema='noturno'] .navegador-aba {
+    background: rgba(138, 120, 255, 0.08);
+}
+
+.tablet-tela[data-tema='noturno'] .navegador-voltar {
+    color: #120f2e;
+    box-shadow: 0 0 10px rgba(185, 140, 255, 0.45);
+}
+
+/* CyberOS: aba ativa com o fio neon e o voltar com brilho ciano */
+.tablet-tela[data-tema='padrao'] .navegador-aba.ativa {
+    box-shadow: inset 0 2px 0 #6ef0ff;
+}
+
+.tablet-tela[data-tema='padrao'] .navegador-voltar {
+    background: linear-gradient(90deg, #6a4cff, #3fb8d6);
+    box-shadow: 0 0 8px rgba(110, 240, 255, 0.35);
+}
+
+/* PixelOS: abas e botões quadrados, de jogo */
+.tablet-tela[data-tema='pixel'] .navegador-abas {
+    --nav-destaque: #ffd166;
+    --nav-cartao: rgba(255, 243, 176, 0.15);
+    --nav-fundo-aba: #1f4d26;
+    color: #fff7d6;
+    padding-bottom: 3px;
+}
+
+.tablet-tela[data-tema='pixel'] .navegador-aba,
+.tablet-tela[data-tema='pixel'] .navegador-voltar,
+.tablet-tela[data-tema='pixel'] .navegador-canal,
+.tablet-tela[data-tema='pixel'] .navegador-aviso,
+.tablet-tela[data-tema='pixel'] .navegador-ao-vivo {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='pixel'] .navegador-aba {
+    background: rgba(255, 243, 176, 0.08);
+}
+
+.tablet-tela[data-tema='pixel'] .navegador-voltar {
+    color: #143a1a;
+    box-shadow: 2px 2px 0 #0b2410;
+}
+
+/* TerminalOS: tela cheia por cima do terminal (como o Arquivos), fósforo verde em fundo preto e fonte mono */
+.tablet-tela[data-tema='terminal'] .janela-navegador {
+    top: 0 !important;
+    left: 0 !important;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100% - 32px);
+    border: none;
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='terminal'] .navegador-corpo {
+    --nav-destaque: #39ff88;
+    --nav-titulo: #39ff88;
+    --nav-texto-suave: #2fa862;
+    --nav-cartao: rgba(57, 255, 136, 0.05);
+    --nav-borda: rgba(57, 255, 136, 0.35);
+    --nav-campo: #000;
+    --nav-fundo-aba: #000;
+    flex: 1;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    background: #000;
+    color: #b8ffd4;
+    font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.tablet-tela[data-tema='terminal'] .navegador-abas {
+    --nav-fundo-aba: #000;
+    --nav-destaque: #39ff88;
+    --nav-borda: rgba(57, 255, 136, 0.35);
+    font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.tablet-tela[data-tema='terminal'] .navegador-voltar {
+    background: transparent;
+    border: 1px solid #39ff88;
+    border-radius: 0;
+    box-shadow: none;
+    color: #39ff88;
+}
+
+.tablet-tela[data-tema='terminal'] .navegador-canal {
+    border-radius: 0;
+}
+
+.tablet-tela[data-tema='terminal'] .janela-navegador .window-bar {
+    background: #000;
+    border-bottom: 1px solid rgba(57, 255, 136, 0.35);
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='terminal'] .janela-navegador .window-bar button {
+    background: transparent;
+    border: 1px solid rgba(57, 255, 136, 0.5);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.tablet-tela[data-tema='terminal'] .navegador-aba-nova,
+.tablet-tela[data-tema='terminal'] .navegador-aba {
+    color: #39ff88;
+}
+
+.tablet-tela[data-tema='terminal'] .janela-navegador .navegador-abas button {
+    border: none;
+}
+
+/* histórico: "Você viu" com os últimos favoritos abertos */
+.navegador-historico {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 2px;
+}
+
+.navegador-historico > span {
+    margin-right: 2px;
+    color: var(--nav-titulo);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.navegador-historico button {
+    padding: 3px 9px 3px 7px;
+    border: 1px solid var(--nav-borda);
+    border-left: 3px solid var(--canal-cor);
+    border-radius: 12px;
+    background: var(--nav-cartao);
+    color: inherit;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.navegador-historico button:hover {
+    border-color: var(--nav-destaque);
+    border-left-color: var(--canal-cor);
+}
+
+.navegador-historico small {
+    color: var(--nav-texto-suave);
+}
+
+.tablet-tela[data-tema='pixel'] .navegador-historico button,
+.tablet-tela[data-tema='terminal'] .navegador-historico button {
+    border-radius: 0;
+}
+
+/* cada seção com a sua cor: um painel levemente tingido, fio na esquerda e o título puxado para a cor dela */
+.navegador-faixa {
+    margin-top: 8px;
+    padding: 2px 8px 8px;
+    border-left: 3px solid var(--secao-cor);
+    border-radius: 0 8px 8px 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--secao-cor) 14%, transparent), color-mix(in srgb, var(--secao-cor) 3%, transparent) 70%);
+}
+
+.navegador-faixa h4 {
+    color: color-mix(in srgb, var(--secao-cor) 55%, var(--nav-titulo));
+}
+
+.navegador-faixa h4::before {
+    display: none;
+}
+
+.navegador-faixa-legenda {
+    margin-left: 4px;
+    color: var(--nav-texto-suave);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.navegador-faixa .navegador-canal:hover {
+    border-color: var(--secao-cor);
+}
+
+.tablet-tela[data-tema='pixel'] .navegador-faixa,
+.tablet-tela[data-tema='terminal'] .navegador-faixa {
+    border-radius: 0;
+}
+
+/* seções que abrem: fechadas mostram só a faixa (título, legenda, "6 canais ▸"); clicou, abre e os canais entram em cascata */
+.navegador-faixa-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.navegador-faixa-topo h4 {
+    margin: 7px 0;
+}
+
+.navegador-faixa-contagem {
+    color: var(--nav-texto-suave);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.navegador-faixa-seta {
+    display: inline-block;
+    margin-left: 3px;
+    color: var(--secao-cor);
+    transition: transform 0.2s ease;
+}
+
+.navegador-faixa.aberta .navegador-faixa-seta {
+    transform: rotate(90deg);
+}
+
+.navegador-faixa {
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.navegador-faixa:not(.aberta):hover {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--secao-cor) 26%, transparent), color-mix(in srgb, var(--secao-cor) 6%, transparent) 75%);
+    box-shadow: -3px 0 10px -4px var(--secao-cor);
+}
+
+.navegador-faixa-gaveta {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.22s ease;
+}
+
+.navegador-faixa.aberta .navegador-faixa-gaveta {
+    grid-template-rows: 1fr;
+}
+
+.navegador-faixa-gaveta > .navegador-canais {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.navegador-faixa:not(.aberta) {
+    padding-bottom: 2px;
+}
+
+.navegador-faixa .navegador-canal {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+}
+
+.navegador-faixa.aberta .navegador-canal {
+    animation: navegador-canal-entra 0.22s ease-out both;
+    animation-delay: calc(60ms + var(--ordem) * 45ms);
+}
+
+@keyframes navegador-canal-entra {
+    from { opacity: 0; transform: translateY(6px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+}
